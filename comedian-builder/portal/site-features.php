@@ -129,6 +129,36 @@ function cpPossibleGigDuplicates(string $siteId,string $date,string $venue,strin
  $q=cpFeatureDb()->prepare('SELECT id,gig_date,venue,town,start_time FROM manual_gigs WHERE site_id=? AND gig_date=? AND lower(venue)=lower(?) AND id<>?');
  $q->execute([$siteId,$date,$venue,$exclude]);return $q->fetchAll();
 }
+/** Designer-only per-section overrides; blank values inherit site-wide design. */
+function cpSectionStylesInit(): void {
+ cpDb()->exec("CREATE TABLE IF NOT EXISTS site_section_styles (
+  site_id TEXT NOT NULL REFERENCES sites(id), section_key TEXT NOT NULL,
+  background TEXT NOT NULL DEFAULT '', text_colour TEXT NOT NULL DEFAULT '',
+  accent TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(site_id,section_key)
+ )");
+}
+function cpSectionStyle(string $siteId,string $key): array {
+ cpSectionStylesInit();
+ if(!isset(CP_SECTIONS[$key]))throw new RuntimeException('Unknown section');
+ $q=cpDb()->prepare('SELECT background,text_colour,accent FROM site_section_styles WHERE site_id=? AND section_key=?');
+ $q->execute([$siteId,$key]);
+ return $q->fetch()?:['background'=>'','text_colour'=>'','accent'=>''];
+}
+function cpSaveSectionStyle(array $site,array $data): void {
+ cpSectionStylesInit();
+ $key=(string)($data['section_key']??'');
+ if(!isset(CP_SECTIONS[$key]) || !in_array($key,cpFeatureSettings($site)['allowed'],true))throw new RuntimeException('Section not available for this website');
+ $out=[];
+ foreach(['background','text_colour','accent'] as $f){
+  $value=strtolower(trim((string)($data[$f]??'')));
+  if($value!=='' && !preg_match('/^#[0-9a-f]{6}$/D',$value))throw new RuntimeException('Use a six-digit hex colour or leave blank to inherit');
+  $out[$f]=$value;
+ }
+ $db=cpDb();
+ $db->prepare('INSERT INTO site_section_styles(site_id,section_key,background,text_colour,accent) VALUES(?,?,?,?,?) ON CONFLICT(site_id,section_key) DO UPDATE SET background=excluded.background,text_colour=excluded.text_colour,accent=excluded.accent,updated_at=CURRENT_TIMESTAMP')
+ ->execute([$site['id'],$key,$out['background'],$out['text_colour'],$out['accent']]);
+}
 function cpGigVenueSuggestions(string $siteId): array {
  $q=cpFeatureDb()->prepare('SELECT venue,town FROM manual_gigs WHERE site_id=? ORDER BY updated_at DESC LIMIT 250');
  $q->execute([$siteId]);$seen=[];$venues=[];
