@@ -1,0 +1,6 @@
+{
+  "name": "rockcentral/comedian-portfolio",
+  "description": "Central designer and backstage sign-in",
+  "type": "project",
+  "require": {"php": "^8.4", "ext-pdo_sqlite": "*", "ext-mbstring": "*", "google/apiclient": "^2.19"}
+}
