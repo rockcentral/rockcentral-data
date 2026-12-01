@@ -1,11 +1,12 @@
 'use strict';
 (() => {
- const form=document.getElementById('standard-section-form');
- if(!form)return;
- const type=form.dataset.section;
+ const forms=[...document.querySelectorAll('#standard-section-form,[data-section-content]')];
+ if(!forms.length)return;
+ for(const form of forms){
+ const type=form.dataset.section||form.dataset.sectionContent;
  const title=form.querySelector('input[name="title"]');
- const head=document.querySelector('.standard-preview-title');
- const preview=document.getElementById('standard-preview-body');
+ const head=form.querySelector('.standard-preview-title');
+ const preview=form.querySelector('#standard-preview-body');
  const make=(tag,text)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;};
  const safeHtml=raw=>{
   const parsed=new DOMParser().parseFromString(raw||'','text/html');
@@ -25,10 +26,10 @@
   }
   [...parsed.body.childNodes].forEach(n=>copy(n,holder));return holder;
  };
- const rich=document.getElementById('about-rich-editor');
- const hidden=document.getElementById('about-html-value');
+ const rich=form.querySelector('#about-rich-editor');
+ const hidden=form.querySelector('#about-html-value');
  if(rich&&hidden){
-  for(const button of document.querySelectorAll('[data-rich-command]')){
+  for(const button of form.querySelectorAll('[data-rich-command]')){
    button.addEventListener('click',()=>{
     rich.focus();
     if(button.dataset.richCommand==='createLink'){
@@ -46,12 +47,12 @@
   });
   rich.addEventListener('input',update);
  }
- const quotes=document.getElementById('quote-editor-rows');
+ const quotes=form.querySelector('#quote-editor-rows');
  let nextQuote=100000;
- const add=document.getElementById('add-quote');
+ const add=form.querySelector('#add-quote');
  if(add&&quotes){
   add.addEventListener('click',()=>{
-   const template=document.getElementById('quote-row-template');
+   const template=form.querySelector('#quote-row-template');
    const clone=template.content.firstElementChild.cloneNode(true);
    clone.querySelectorAll('[name]').forEach(el=>el.name=el.name.replace('[99999]','['+(nextQuote++)+']'));
    quotes.append(clone);clone.querySelector('textarea')?.focus();update();
@@ -104,4 +105,5 @@
  form.addEventListener('input',update);form.addEventListener('change',update);
  form.addEventListener('submit',()=>{if(hidden&&rich)hidden.value=rich.innerHTML});
  update();
+ }
 })();
