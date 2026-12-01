@@ -13,7 +13,7 @@ $method=$_SERVER['REQUEST_METHOD']??'GET';
 $error='';$notice='';$current=cpCurrentUser();
 function cpFormToken(): string {return '<input type="hidden" name="csrf" value="'.cpEscape(cpCsrf()).'">';}
 function cpPage(string $title,string $body,?array $user=null): never {
- $css='/comedian-assets/style.css';
+ $css='/comedian-assets/style.css?v=20261201-timeline2';
  $top='<header><div class="wrap top"><a class="brand" href="/backstage/">RockCentral <span>websites</span></a><nav>';
  if($user){if(cpDesigner($user))$top.='<a href="/designer/">designer</a> ';$top.='<a href="/backstage/">backstage</a> <form method="post" action="/backstage/logout/">'.cpFormToken().'<button class="plain">Sign out</button></form>';}
  else $top.='<a href="/backstage/login/">Sign in</a>';
