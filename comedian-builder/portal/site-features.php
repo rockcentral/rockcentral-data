@@ -129,6 +129,16 @@ function cpPossibleGigDuplicates(string $siteId,string $date,string $venue,strin
  $q=cpFeatureDb()->prepare('SELECT id,gig_date,venue,town,start_time FROM manual_gigs WHERE site_id=? AND gig_date=? AND lower(venue)=lower(?) AND id<>?');
  $q->execute([$siteId,$date,$venue,$exclude]);return $q->fetchAll();
 }
+function cpGigVenueSuggestions(string $siteId): array {
+ $q=cpFeatureDb()->prepare('SELECT venue,town FROM manual_gigs WHERE site_id=? ORDER BY updated_at DESC LIMIT 250');
+ $q->execute([$siteId]);$seen=[];$venues=[];
+ foreach($q->fetchAll() as $row){
+  $key=mb_strtolower(trim((string)$row['venue']));
+  if($key===''||isset($seen[$key]))continue;
+  $seen[$key]=true;$venues[]=['venue'=>(string)$row['venue'],'town'=>(string)$row['town']];
+ }
+ return $venues;
+}
 function cpPublicManualGigs(array $site,string $area='page'): array {
  $prefs=cpFeatureSettings($site)['gig_prefs'][$area]??cpDefaultGigPrefs()[$area];
  $sql="SELECT gig_date,start_time,venue,town,ticket_url FROM manual_gigs WHERE site_id=? AND status='published'";
