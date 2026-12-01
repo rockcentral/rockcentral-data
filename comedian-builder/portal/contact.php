@@ -15,7 +15,7 @@ function cpDefaultContact(array $site): array {
     return ['heading'=>'Contact & bookings','intro'=>'','method'=>'website',
         'button_text'=>'Booking enquiries','booking_url'=>'','email'=>''];
 }
-function cpContactNormalise(array $input): array {
+function cpContactNormalise(array $input,bool $requireWorking=true): array {
     $data=[];
     $limits=['heading'=>100,'intro'=>800,'button_text'=>90,'booking_url'=>1000,'email'=>254];
     foreach($limits as $field=>$limit){
@@ -27,14 +27,14 @@ function cpContactNormalise(array $input): array {
     if(!in_array($method,['website','email','both'],true))throw new RuntimeException('Choose how people should contact you.');
     $data['method']=$method;
     if($data['heading']==='')throw new RuntimeException('Enter a heading.');
-    if(in_array($method,['website','both'],true)){
+    if(in_array($method,['website','both'],true) && ($requireWorking || $data['booking_url']!=='')){
         $url=$data['booking_url'];
         if(!filter_var($url,FILTER_VALIDATE_URL) || strtolower((string)parse_url($url,PHP_URL_SCHEME))!=='https'
            || !parse_url($url,PHP_URL_HOST) || preg_match('/[\r\n]/',$url))
             throw new RuntimeException('Enter a valid HTTPS booking website.');
-        if($data['button_text']==='')throw new RuntimeException('Enter the booking-button text.');
+        if($requireWorking && $data['button_text']==='')throw new RuntimeException('Enter the booking-button text.');
     }
-    if(in_array($method,['email','both'],true) && !filter_var($data['email'],FILTER_VALIDATE_EMAIL))
+    if(in_array($method,['email','both'],true) && ($requireWorking || $data['email']!=='') && !filter_var($data['email'],FILTER_VALIDATE_EMAIL))
         throw new RuntimeException('Enter a valid public booking email address.');
     return $data;
 }
@@ -66,7 +66,7 @@ function cpContactPublic(array $site): array {
 }
 function cpContactSave(array $site,array $input,string $action): void {
     if(!in_array($action,['draft','publish'],true))throw new RuntimeException('Invalid contact action.');
-    $values=cpContactNormalise($input);cpContactSettings($site);
+    $values=cpContactNormalise($input,$action==='publish');cpContactSettings($site);
     $json=json_encode($values,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     $db=cpContactDb();
     if($action==='draft'){
