@@ -85,3 +85,11 @@ Every site has a distinct immutable, opaque **site ID** (UUID or database-genera
 **Standard Studio discovery**: every registered primary domain supports `/studio/`; RockCentral-hosted previews also support `/<canonical-slug>/studio/`. Both lead to the single central authenticated Studio. Existing lowercase first-name routes may remain aliases but new releases should always use full-name canonical paths.
 
 As of this update this is an approved migration specification, **not a claim that redirects or file migrations were deployed**.
+
+## Interface naming decision (1 December 2026)
+
+- **Backstage** is the client-facing name for each comedian's private publishing tools. Use it in navigation, sign-in text, help material and handover guides. Default entry route on each verified website/domain: `/backstage/`; old `/studio/` links must remain compatible where used, especially Richard's existing Studio URL.
+- **Designer** is Anthony's privileged management access across the entire comedian website portfolio, with full Backstage content controls plus layout, typography, hero positioning, domain/site configuration and publishing approval.
+- Neither role should hijack the existing LearningSetlist at `https://rockcentralpromotions.com/studio/`; this path was confirmed to be already occupied. Select and verify a separate unoccupied canonical Designer route before implementation.
+- The terms Backstage and Designer describe user-facing access. Permissions are enforced server-side, not just via hidden navigation items.
+- Update earlier proposals referencing a new central `/studio/` portal or client `/studio/` as the default: those are superseded by this decision. Do not break existing bookmarks during rollout.
