@@ -5,6 +5,7 @@ require_once __DIR__.'/design.php';
 require_once __DIR__.'/richard.php';
 require_once __DIR__.'/feature-pages.php';
 require_once __DIR__.'/client-dashboard.php';
+require_once __DIR__.'/content-previews.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
