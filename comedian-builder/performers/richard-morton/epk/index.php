@@ -4,19 +4,62 @@ declare(strict_types=1);
  * until an editor explicitly publishes the structured press kit in backstage. */
 require '/home/sites/33b/7/78a0ecb40e/.comedian-builder/performer-sites/richard-morton/core.php';
 require '/home/sites/33b/7/78a0ecb40e/.comedian-builder/performer-sites/richard-morton/epk-core.php';
+require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/contact.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 $template=file_get_contents(__DIR__.'/index-reference.html');
 if($template===false){http_response_code(503);exit('EPK template unavailable');}
 $db=siteDB('richard');$profile=epkProfile($db);
-if(($profile['status']??'draft')!=='published'){echo $template;exit;}
 $doc=new DOMDocument('1.0','UTF-8');
 $oldErrors=libxml_use_internal_errors(true);
 $ok=$doc->loadHTML('<?xml encoding="UTF-8"?>'.$template,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);
 libxml_clear_errors();libxml_use_internal_errors($oldErrors);
 if(!$ok){http_response_code(503);exit('EPK renderer unavailable');}
 $xpath=new DOMXPath($doc);
+// The public EPK and homepage share one approved contact record, independent of EPK copy status.
+cpSeedSites();
+$site=cpSite('richard-morton');
+if(!$site){http_response_code(503);exit('Site unavailable');}
+$contact=cpContactPublic($site);
+$booking=$doc->getElementById('booking');
+if($booking){
+ $heading=$xpath->query('.//h2',$booking)->item(0);
+ if($heading && $contact['heading']!=='')$heading->textContent=$contact['heading'];
+ $intro=$xpath->query('.//p[1]',$booking)->item(0);
+ if($intro)$intro->textContent=$contact['intro'];
+ $link=$xpath->query('.//a[contains(@class,"ticket-stub") or contains(@href,"thecomedyclub.co.uk")]',$booking)->item(0);
+ if(!$link)$link=$xpath->query('.//span[contains(@class,"ticket")]//a',$booking)->item(0);
+ $method=$contact['method'];
+ $hasWeb=in_array($method,['website','both'],true) && preg_match('#^https://#i',$contact['booking_url']);
+ $hasMail=in_array($method,['email','both'],true) && filter_var($contact['email'],FILTER_VALIDATE_EMAIL);
+ if($link){
+  if($hasWeb){
+   $link->setAttribute('href',$contact['booking_url']);
+   $link->textContent=$contact['button_text'];
+   $link->setAttribute('target','_blank');
+   $link->setAttribute('rel','noopener noreferrer');
+  }elseif($hasMail){
+   $link->setAttribute('href','mailto:'.$contact['email']);
+   $link->textContent='Email bookings';
+   $link->removeAttribute('target');
+   $link->removeAttribute('rel');
+  }
+  if($hasWeb&&$hasMail){
+   $extra=$doc->createElement('p');
+   $secondary=$doc->createElement('a','Or email bookings');
+   $secondary->setAttribute('href','mailto:'.$contact['email']);
+   $extra->appendChild($secondary);
+   $link->parentNode->parentNode->appendChild($extra);
+  }
+ }
+}
+if(($profile['status']??'draft')!=='published'){
+ $output=$doc->saveHTML();
+ echo preg_replace('/^<\\?xml[^>]+>\\s*/','',$output)??$output;
+ exit;
+}
+
 function epkPublicParagraphs(DOMDocument $doc,DOMNode $into,string $value):void {
  while($into->firstChild)$into->removeChild($into->firstChild);
  foreach(preg_split('/\R\s*\R/u',trim($value))?:[] as $part){
@@ -72,11 +115,6 @@ if($photos){
   }
   $placeholder->parentNode->replaceChild($gallery,$placeholder);
  }
-}
-$bookingUrl=trim((string)($profile['booking_url']??''));
-if($bookingUrl!==''&&safeUrl($bookingUrl)!==''){
- $links=$xpath->query('//*[@id="booking"]//a[contains(@href,"thecomedyclub.co.uk")]');
- if($links->length)$links->item(0)->setAttribute('href',$bookingUrl);
 }
 $videoUrl=trim((string)(preg_split('/\R/u',(string)($profile['video_urls']??''))[0]??''));
 if($videoUrl!==''&&safeUrl($videoUrl)!==''){
