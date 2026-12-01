@@ -66,3 +66,22 @@ Do not infer a domain's control or DNS target from a domain name alone; verify c
 - Domain or hosting changes require only registry updates plus verified DNS/SSL routing, not a second copy of Studio.
 
 **Implementation note:** The EPK prototype in `comedian-builder/` is still repository-only; Richard's existing Studio is password-based. Neither a shared auth system nor custom-domain Studio redirects are live as of this specification.
+
+## Permanent site identity and lowercase URL standard (approved 1 December 2026)
+
+The live host was checked: `/Richard/` returns HTTP 200, `/richard/` returns HTTP 404, and `/Richard/studio/` returns HTTP 200. The current GitHub publisher manifest is **revision 144**, and historical records show separate PHP/HTML deployments, so repository contents must not be treated as the complete current live site.
+
+**Canonical public paths for the managed portfolio** use full-name, lower-case ASCII slugs: `/richard-morton/`, `/kevin-daniel/`, `/anthony-williams/`, `/dawn-bailey/` (the latter three are planned routes only, not live changes). This avoids ambiguous first-name-only identifiers. For duplicate full names use a confirmed differentiator chosen with the performer, for example `/richard-morton-comedy/`; verify uniqueness case-insensitively and never reuse retired slugs.
+
+Every site has a distinct immutable, opaque **site ID** (UUID or database-generated identifier), unrelated to its slug, full name or domain. Internal foreign keys, content ownership, files, authentication grants, migrations and backups use that site ID. Slugs are unique and changeable aliases. The registry must track `site_id`, `display_name`, `canonical_slug`, `legacy_slugs`, `primary_domain`, `domain_aliases`, `hosted_path`, `owner_user_id`, `status` and timestamps. Enforce uniqueness at database level for both slug and verified host aliases. A slug rename records permanent redirects, and must not cross site boundaries.
+
+**Richard's path migration must be staged and content-preserving**, not a case-only rename of the existing `Richard` directory:
+1. Inspect the actual live filesystem and database and take tested backups (including PHP, news, timeline, EPK and private media). Resolve live code differences from old GitHub snapshots.
+2. Configure lowercase canonical `/richard-morton/` to serve exactly the same content without copying the database. Refactor hard-coded `/Richard/` URLs, PHP includes, session cookie paths, article slugs, JS fetches, media paths and SEO metadata to resolve from the registry. Keep all legacy article and media URLs responding with redirects or compatible aliases.
+3. Keep `/Richard/`, `/richard/` and `/Richard/studio/` usable while migrating. Once lowercase site is tested, issue permanent 301/308 redirects for public GET pages, preserving subpaths and query strings. Use HTTP-safe redirects for Studio sign-in and POST operations; avoid blindly redirecting live form submissions. Update Studio entry to the central service rather than duplicating login/cookies.
+4. Verify old and new addresses, including each article, images, timeline, signed-in edits, password reset, EPK and Google callback. Confirm no duplicate content/SEO canonicals, no broken linked CSS, redirects without loops and both case-sensitive and case-insensitive clients.
+5. Only after acceptance, retire uppercase as a primary publishing target. Do not let the legacy publisher silently recreate stale capital-R content.
+
+**Standard Studio discovery**: every registered primary domain supports `/studio/`; RockCentral-hosted previews also support `/<canonical-slug>/studio/`. Both lead to the single central authenticated Studio. Existing lowercase first-name routes may remain aliases but new releases should always use full-name canonical paths.
+
+As of this update this is an approved migration specification, **not a claim that redirects or file migrations were deployed**.
