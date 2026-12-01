@@ -18,7 +18,10 @@ function cpSectionRows(array $site,array $settings): string {
   $body.='<label class="homepage-visibility" title="Display '.cpEscape($label).'"><input type="checkbox" form="homepage-layout-form" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked ':'').(!$isAllowed?'disabled ':'').'><span class="visually-hidden">Show '.cpEscape($label).'</span></label></div>';
   $body.='<input type="hidden" form="homepage-layout-form" name="order[]" value="'.cpEscape($key).'">';
   $body.='<div class="homepage-card-toolbar"><button type="button" class="move-up subtle" aria-label="Move '.cpEscape($label).' up">↑ Up</button><button type="button" class="move-down subtle" aria-label="Move '.cpEscape($label).' down">↓ Down</button>';
-  if($isAllowed)$body.='<button type="button" class="homepage-expand subtle" aria-expanded="false" aria-controls="homepage-details-'.cpEscape($key).'">Edit content <span aria-hidden="true">⌄</span></button>';
+  if($isAllowed){
+   $actionLabel=isset(CP_EDITABLE_SECTIONS[$key])||$key==='contact'?'Edit content':(in_array($key,['gigs','news','timeline'],true)?'Manage content':'Details');
+   $body.='<button type="button" class="homepage-expand subtle" aria-expanded="false" aria-controls="homepage-details-'.cpEscape($key).'">'.cpEscape($actionLabel).' <span aria-hidden="true">⌄</span></button>';
+  }
   $body.='</div>';
   if(($site['adapter']??'')==='richard'){
    $companions=['about'=>'Also moves: In Richard’s own words (bespoke)','testimonials'=>'Also moves: Music & Radio and archive preview (bespoke)'];
@@ -83,7 +86,7 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   if(isset($_GET['saved']))$body.=cpAlert($_GET['saved']==='publish'?'Homepage layout published.':'Homepage layout draft saved.','notice');
   if(isset($_GET['content_saved']))$body.=cpAlert($_GET['content_saved']==='publish'?'Section content published.':'Section content draft saved; the public page is unchanged.','notice');
   $body.='<p>Everything in one place. Reorder sections, switch them on or off, and expand to change their content. Your website’s design is protected.</p>';
-  $body.='<p><a class="button subtle" href="/backstage/preview/?site='.$sid.'">Preview homepage layout</a></p>';
+  if(!empty($site['public_url']))$body.='<p><a class="button subtle" href="'.cpEscape($site['public_url']).'" target="_blank" rel="noopener noreferrer">View live website</a> <span class="hint">Unpublished layout or content drafts are not shown on the live website.</span></p>';
   $body.='<form id="homepage-layout-form" method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"></form>';
   $body.=cpSectionRows($site,$settings);
   $body.='<div class="homepage-layout-actions"><button form="homepage-layout-form" name="action" value="save">Save layout draft</button><button form="homepage-layout-form" name="action" value="publish" class="subtle">Publish layout</button></div>';
