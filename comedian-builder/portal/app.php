@@ -96,10 +96,12 @@ if($path==='/designer/site/' || $path==='/backstage/site/'){
  $site=cpRequireSite($user,(string)($_GET['id']??''));
  $area=$path==='/designer/site/'?'designer':'backstage';
  $body='<p class="lead">'.cpEscape($site['name']).' · '.cpEscape($site['slug']).'</p><div class="cards">';
- foreach(['articles'=>'News','gigs'=>'Live dates','timeline'=>'Career timeline'] as $kind=>$label){
- $body.='<a class="card" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind='.$kind.'"><strong>'.cpEscape($label).'</strong><span>Edit content</span></a>';
+ if($site['adapter']==='richard'){
+  foreach(['articles'=>'News','timeline'=>'Career timeline'] as $kind=>$label){
+   $body.='<a class="card" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind='.$kind.'"><strong>'.cpEscape($label).'</strong><span>Edit content</span></a>';
+  }
  }
- $body.='<a class="card" href="/backstage/epk/?site='.rawurlencode($site['id']).'"><strong>Press kit</strong><span>Biographies and publicity</span></a>';
+ if($site['adapter']==='richard')$body.='<a class="card" href="/backstage/epk/?site='.rawurlencode($site['id']).'"><strong>Press kit</strong><span>Biographies and publicity</span></a>';
  $body.='<a class="card" href="/backstage/layout/?site='.rawurlencode($site['id']).'"><strong>Homepage sections</strong><span>Choose and arrange sections</span></a>';
  $body.='<a class="card" href="/backstage/gigs/?site='.rawurlencode($site['id']).'"><strong>Manual gigs</strong><span>Add, edit and publish gig records</span></a></div>';
  if($site['adapter']!=='richard')$body.='<p class="notice">This site is registered. Content migration is not enabled yet; the public website has not changed.</p>';
