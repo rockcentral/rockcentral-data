@@ -24,8 +24,6 @@ if(!$site){http_response_code(503);exit('Site unavailable');}
 $contact=cpContactPublic($site);
 $booking=$doc->getElementById('booking');
 if($booking){
- $heading=$xpath->query('.//h2',$booking)->item(0);
- if($heading && $contact['heading']!=='')$heading->textContent=$contact['heading'];
  $intro=$xpath->query('.//p[1]',$booking)->item(0);
  if($intro)$intro->textContent=$contact['intro'];
  $link=$xpath->query('.//a[contains(@class,"ticket-stub") or contains(@href,"thecomedyclub.co.uk")]',$booking)->item(0);
