@@ -52,3 +52,14 @@ CLI bootstrap via `php cli.php seed` and `php cli.php bootstrap-designer`, with 
 ## Known limits of this first development candidate
 
 The private design settings are stored and previewed but not connected to each site's published templates. The Richard adapter exposes only fields supported by the safe initial bridge, not every feature of his existing Studio. Other three site content adapters are not yet connected. Password-recovery and invitation sending require hosting mail configuration; Google sign-in requires a dedicated OAuth client and installed library. Custom-domain `/backstage/` redirects and canonical lowercase site paths are subsequent migration/release stages. **Don't represent any of these as live or completed.**
+
+## Google Cloud OAuth setup receipt (1 December 2026)
+
+- Separate Google Cloud project **RockCentral Comedian Websites** created under the RockCentral organisation. This does not modify LearningSetlist's OAuth project or existing client.
+- Google Auth Platform application name: **RockCentral backstage**; audience: **External**; publishing status: **Testing**.
+- OAuth 2.0 client name: **RockCentral backstage web**; type: **Web application**; authorised JavaScript origin: `https://rockcentralpromotions.com`.
+- Exact authorised callback: `https://rockcentralpromotions.com/backstage/google/callback/`.
+- Test user registered: `info@rockcentralpromotions.com`. Google client is enabled in Google Cloud, but **the application itself is not yet deployed**, so end-to-end Google sign-in remains untested.
+- OAuth client ID stored in the connected laptop's user-private `%LOCALAPPDATA%\\RockCentral\\comedian-sites\\google-client-id.txt`. Client secret is stored only as a **Windows user-DPAPI-encrypted** value in `google-client-secret.dpapi` in the same folder. Never add either to Git, print the secret into logs, put it under public_html, or email it.
+- Next deployment task: install the OAuth client ID and secret directly into the hosting application's private configuration. Implement a release-time read of the DPAPI-encrypted secret on the connected authorised Windows account, transfer it through a secure channel to private server configuration without logging, and verify server-side token validation. Keep Google disabled on the public login screen until this is tested.
+- The app remains in testing mode. Before inviting other comedians, review the authorised domains, branding, production publishing requirements and any Google test-user limitations.
