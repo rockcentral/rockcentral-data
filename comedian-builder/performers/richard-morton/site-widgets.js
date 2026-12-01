@@ -11,6 +11,39 @@
   if(!response.ok)throw Error('Site content unavailable');
   const data=await response.json(),s=data.sections||{};
   for(const [id,key] of [['top','hero'],['about','about'],['contact','contact']])visible(byId(id),s[key]!==false);
+  // Keep Richard's bespoke contact layout; only replace its structured, published details.
+  const contact=byId('contact'),booking=data.contact||{};
+  if(contact){
+    const heading=byId('contact-title');
+    if(heading&&booking.heading)heading.textContent=booking.heading;
+    const introduction=contact.querySelector('.contact-grid > div:first-child > p');
+    if(introduction)introduction.textContent=booking.intro||'';
+    const action=contact.querySelector('.contact-action');
+    const actionText=action?.querySelector(':scope > p');
+    if(actionText)actionText.textContent=booking.intro||'';
+    const bookingButton=action?.querySelector('.ticket-shell a');
+    const method=booking.method||'website';
+    const hasWeb=['website','both'].includes(method)&&/^https:\/\//i.test(booking.booking_url||'');
+    const hasEmail=['email','both'].includes(method)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(booking.email||'');
+    if(bookingButton){
+      if(hasWeb){
+        bookingButton.href=booking.booking_url;
+        bookingButton.textContent=booking.button_text||'Booking enquiries';
+        bookingButton.target='_blank';bookingButton.rel='noopener noreferrer';
+      }else if(hasEmail){
+        bookingButton.href='mailto:'+booking.email;bookingButton.textContent='Email bookings';
+        bookingButton.removeAttribute('target');bookingButton.removeAttribute('rel');
+      }
+    }
+    action?.querySelector('.contact-secondary-email')?.remove();
+    if(hasWeb&&hasEmail&&action){
+      const extra=document.createElement('a');
+      extra.className='contact-secondary-email';extra.href='mailto:'+booking.email;
+      extra.textContent='Or email bookings';extra.style.display='inline-block';
+      extra.style.marginTop='15px';action.append(extra);
+    }
+  }
+
   for(const section of ['reviews','watch']){
    visible(byId(section),s[section]!==false);
    visible(document.querySelector('[data-nav-section="'+section+'"]'),s[section]!==false);
