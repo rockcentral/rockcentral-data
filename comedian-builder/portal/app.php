@@ -27,6 +27,13 @@ function cpField(string $label,string $name,string $value='',string $type='text'
 function cpArea(string $label,string $name,string $value='',int $rows=4): string {
  return '<label class="field">'.cpEscape($label).'<textarea name="'.cpEscape($name).'" rows="'.$rows.'">'.cpEscape($value).'</textarea></label>';
 }
+function cpRequestedSite(): string {
+ $query=(string)($_GET['site']??'');$posted=(string)($_POST['site']??'');
+ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST' && $query!=='' && $posted!=='' && !hash_equals($query,$posted)){
+   http_response_code(404);exit('Site not found');
+ }
+ return $posted!==''?$posted:$query;
+}
 function cpSiteSelect(array $user): array {
  if(cpDesigner($user))return cpSites();
  $q=cpDb()->prepare('SELECT s.* FROM sites s JOIN memberships m ON m.site_id=s.id WHERE m.user_id=? ORDER BY s.name');$q->execute([$user['id']]);return $q->fetchAll();
@@ -103,7 +110,7 @@ if($path==='/designer/design/'){
  cpPage('designer · design draft',$body,$user);
 }
 if($path==='/backstage/epk/'){
- $site=cpRequireSite($user,(string)($_GET['site']??$_POST['site']??''));
+ $site=cpRequireSite($user,cpRequestedSite());
  if($site['adapter']!=='richard'){http_response_code(409);cpPage('Not migrated',cpAlert('This website is not connected for press-kit editing yet.'),$user);}
  try{$db=cpRichardEpkDb();}catch(Throwable $e){http_response_code(503);cpPage('Integration unavailable',cpAlert('The private press-kit module is not connected to this installation.'),$user);}
  if($method==='POST')try{
@@ -129,7 +136,7 @@ if($path==='/backstage/epk/'){
  cpPage('backstage · press kit',$body,$user);
 }
 if($path==='/backstage/content/'){
- $site=cpRequireSite($user,(string)($_GET['site']??$_POST['site']??''));
+ $site=cpRequireSite($user,cpRequestedSite());
  if($site['adapter']!=='richard'){http_response_code(409);cpPage('Not migrated',cpAlert('This website is not connected for content editing yet.'),$user);}
  if(!cpRichardAvailable()){http_response_code(503);cpPage('Integration unavailable',cpAlert('Richard’s existing private CMS has not been connected to this installation.'),$user);}
  $kind=(string)($_GET['kind']??$_POST['kind']??'articles');
