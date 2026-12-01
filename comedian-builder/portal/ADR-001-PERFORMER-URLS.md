@@ -59,4 +59,4 @@ This rule applies to **all** future comedian websites, including the first clean
 This is an acceptance requirement for the common platform, not a promise that an export implementation has already shipped.
 
 ## Documentation precedence
-This ADR is authoritative over shorthand paths in earlier README or deployment receipts. The registry's current `public_url` and `hosted_path` still refer to existing `/Richard/` and must NOT be mistaken for the agreed destination. Change those at tested cutover, not at documentation-only stage.
+This ADR is authoritative over shorthand paths in earlier README or deployment receipts. As of the first-client technical migration on 1 December 2026, the registry's `public_url` and `hosted_path` now identify `/performers/richard-morton/`. The original `/Richard/` remains online as a reference, with no permanent redirects or deletion yet. Technical migration is not client handover; see `RICHARD-FIRST-CLIENT-RECEIPT-20261201.md` for incomplete acceptance work.
