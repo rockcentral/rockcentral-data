@@ -97,3 +97,15 @@ As of this update this is an approved migration specification, **not a claim tha
 ## Exact lowercase naming convention (1 December 2026)
 
 **Mandatory presentation and support rule:** Always write and refer to the client area as **`backstage`** and Anthony's access as **`designer`**, using lowercase even at the start of a sentence or in a title, label, heading, email, invitation, screenshot annotation, onboarding guide or phone support script. This is an intentional usability decision, not a grammar mistake. It must exactly match the URL segment users are told to type: `/backstage/` or `/designer/` once the corresponding routes have been verified and implemented. Do not title-case or capitalise these names for decoration or copy editing. Existing old-path compatibility remains necessary.
+
+
+## Development delivery receipt: 1 December 2026
+
+Stages 1–4 have a **source implementation and local acceptance candidate** in [draft PR #3](https://github.com/rockcentral/rockcentral-data/pull/3), branch `feat/comedians-backstage-designer-20261201`. This is **not yet deployed to production**.
+
+- Registry: Richard Morton, Kevin Daniel, Dawn Bailey, Anthony Williams, immutable UUIDs, case-insensitive full-name slugs and protected aliases/domains.
+- Identity: scoped comedian editor and global designer roles; password hashing, invite and reset tokens, session and CSRF protection, audit log and optional Google OAuth code. Credentials and mail delivery deliberately remain unconfigured.
+- `designer`: four-site management dashboard and per-site private design drafts. `backstage`: restricted client experience.
+- Richard: existing private CMS adapters for articles, gigs, timeline and EPK, tested against isolated copied core/database. Other comedians' content adapters are intentionally not migrated yet.
+- **Passed on RockCentral-2:** PHP 8.4 syntax checks; SQLite/identity and permissions tests; separate Richard content and EPK integration tests; local HTTP login, 403 designer denial, 404 cross-site denial, editor saves and private design draft. A mismatched form site ID issue was found and fixed during acceptance.
+- **Next controlled release gates:** reconcile current live Richard source vs historical repository copy, backup live private SQLite/media, verify hosting module paths and image/GD limits, set authenticated mail delivery and dedicated Google OAuth callback, deploy to isolated non-public staging, complete signed-in acceptance/rollback. Keep existing `/Richard/studio/` and all public sites unchanged until signed off.
