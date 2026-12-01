@@ -80,6 +80,12 @@ function cpInvite(string $email,string $name,string $siteId): array {
     $db->prepare("INSERT INTO memberships(user_id,site_id,role) VALUES(?,?,'editor') ON CONFLICT(user_id,site_id) DO UPDATE SET role='editor'")->execute([$id,$siteId]);
     return ['user_id'=>$id,'token'=>cpMakeToken($id,'invite',48*3600)];
 }
+function cpMailReady(): bool {
+    return (bool)filter_var(cpConfig('MAIL_FROM'),FILTER_VALIDATE_EMAIL)
+        && cpConfig('SMTP_HOST')!=='' && cpConfig('SMTP_USERNAME')!==''
+        && cpConfig('SMTP_PASSWORD')!==''
+        && is_file(__DIR__.'/vendor/autoload.php');
+}
 function cpSendEmail(string $to,string $subject,string $body): bool {
     $sender=cpConfig('MAIL_FROM');
     if(!filter_var($sender,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Email sender is not configured');
@@ -111,6 +117,7 @@ function cpSendEmail(string $to,string $subject,string $body): bool {
     return $mail->send();
 }
 function cpSendInvite(string $email,string $name,string $siteId): void {
+    if(!cpMailReady())throw new RuntimeException('Email invitations have not been configured.');
     $invite=cpInvite($email,$name,$siteId);
     $url=cpOrigin().'/backstage/set-password/?token='.$invite['token'];
     if(!cpSendEmail($email,'Your backstage invitation',"Hello ".$name."\n\nSet up your backstage account using this secure link (expires in 48 hours):\n".$url."\n\nIf this was unexpected, you can ignore this message."))throw new RuntimeException('Invitation email could not be sent');
