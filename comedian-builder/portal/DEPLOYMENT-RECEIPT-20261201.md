@@ -38,3 +38,18 @@ This is an owner-only pilot release, not final client handover.
 ## Post-deployment safety improvement
 
 After the successful owner Google sign-in, the live password recovery/invitation UI was updated to detect unconfigured SMTP and avoid falsely implying an email was sent. The reset route now returns HTTP 503 with a truthful notice until mail is ready; the login page does not advertise a broken recovery link, and invite actions are disabled rather than creating unsent client invitations. The original application files were saved as `initial-auth.php` and `initial-app.php` in the private backup folder before this change. Targeted PHP syntax checks and the foundation test suite passed; subsequent HTTPS checks returned login 200, reset 503, LearningSetlist 200 and Richard home 200.
+
+
+## Richard timeline photographs restored in backstage
+
+Feedback during pilot: Richard's bespoke timeline had editable text in new backstage but no photographs. The old `/Richard/studio/` did include timeline image upload, preview and removal.
+
+Deployed an adapter correction to `.comedian-builder/portfolio/richard.php` and form/UI change to `.comedian-builder/portfolio/app.php`:
+- Original timeline entries now display thumbnail previews in backstage.
+- Editing a milestone includes an optional JPEG/PNG/WebP photo upload, current photo preview, detach-photo checkbox, accessible alt text, and same-year sort order.
+- Uses the **existing** `uploadSiteImage()` function, existing Richard media path and existing timeline SQLite records. Uploaded replacements are subject to legacy server validation; an unchanged photo is retained automatically.
+- Removing a photo detaches it from that milestone when saving a draft. Published entries require an approved image path and non-empty alt text. No live photographs were deleted or uploaded as part of this release.
+- PHP lint, foundation test suite and disposable-CMS integration tests passed, including existing-image preservation, sort-order editing, detach-photo behaviour and publication validation. The signed-in browser verified Richard's existing image previews and photo editor on the live site.
+- Preserved rollback copies of `app.php` and `richard.php` in the private portfolio backup directory.
+
+A real image-upload-to-live-content acceptance test is still outstanding. Don't create or replace Richard's real photographs solely for testing without approval.
