@@ -65,7 +65,7 @@ function cpRichardSave(string $kind,array $data,array $files=[]): void {
         }
         if(!empty($data['remove_image']))$image='';
         $sort=max(-1000,min(1000,(int)($data['sort_order']??($old['sort_order']??0))));
-        if($status==='published' && (!preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)||$alt===''))
+        if($status==='published' && (!preg_match('#^/performers/richard-morton/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)||$alt===''))
             throw new RuntimeException('Publishing requires a timeline photo and meaningful description');
         if($id)$db->prepare('UPDATE timeline SET year=?,date_label=?,title=?,caption=?,image=?,image_alt=?,sort_order=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$year,$label,$title,$caption,$image,$alt,$sort,$status,$id]);
         else $db->prepare('INSERT INTO timeline(year,date_label,title,caption,image,image_alt,sort_order,status) VALUES(?,?,?,?,?,?,?,?)')->execute([$year,$label,$title,$caption,$image,$alt,$sort,$status]);
