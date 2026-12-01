@@ -145,3 +145,33 @@ summary{cursor:pointer;font-weight:650}
 .bespoke-companion-note{flex:1 0 100%;font-size:12px;color:#c6b09a;padding-left:34px;order:2}
 .section-sort-row .section-actions{margin-left:auto}
 .section-content-edit-link{font-size:12px;color:#ffad65;text-decoration:underline;white-space:nowrap}
+
+/* Unified one-stop homepage editor. Other backstage forms retain their original design. */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.homepage-section-list{gap:13px}
+.homepage-section-list .homepage-section-card{display:block;min-height:0;padding:0;background:#f4f3f1;color:#242628;border:1px solid #d5d5d3;border-radius:12px;overflow:hidden}
+.homepage-section-card.unavailable{opacity:.56}
+.homepage-card-heading{display:flex;align-items:center;gap:13px;padding:15px 19px 4px}
+.homepage-section-card .drag-handle{display:inline-flex;align-items:center;justify-content:center;color:#6b7075;font-size:22px;flex:0 0 21px;cursor:grab}
+.homepage-card-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.homepage-card-copy strong{font-size:16px;color:#202224}
+.homepage-card-copy small{font-size:13px;color:#63686a}
+.homepage-visibility{margin:0;display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;cursor:pointer}
+.homepage-visibility input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;width:23px;height:23px;border-radius:50%;border:1.5px solid #999;cursor:pointer;background:#fff;padding:0;position:relative}
+.homepage-visibility input[type=checkbox]:checked{background:#242628;border-color:#242628}
+.homepage-visibility input[type=checkbox]:checked::after{content:"";position:absolute;left:6px;top:3px;width:7px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.homepage-visibility input:focus-visible{outline:3px solid #db8438;outline-offset:3px}
+.homepage-card-toolbar{display:flex;justify-content:flex-end;gap:7px;padding:5px 14px 13px;flex-wrap:wrap}
+.homepage-card-toolbar button{border:1px solid #c8c8c8;background:#fff;color:#404448;border-radius:999px;font-size:12px;font-weight:700;padding:6px 11px;min-height:34px}
+.homepage-card-toolbar button:hover{border-color:#b76d27;background:#fff3e6}
+.homepage-section-card .bespoke-companion-note{display:block;flex:auto;order:initial;margin:0;padding:1px 19px 13px 53px;color:#676260;font-size:12px}
+.homepage-card-content{border-top:1px solid #d5d5d3;background:#222427;color:#f5f1eb;padding:21px 23px}
+.homepage-card-content[hidden]{display:none}
+.homepage-card-content .homepage-content-form,.homepage-card-content .homepage-contact-form{display:block}
+.homepage-card-content .field{margin:13px 0}
+.homepage-card-content .editor-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 9px}
+.homepage-card-content .contact-live-preview{--contact-bg:#ec963e;--contact-ink:#21180f;--contact-button:#24201e}
+.homepage-layout-actions{display:flex;gap:11px;margin:20px 0;flex-wrap:wrap}
+.homepage-layout-actions button{min-height:44px}
+.homepage-card-content .standard-live-preview h3,.homepage-card-content .contact-live-preview h3{margin:0 0 12px}
+@media(max-width:600px){.homepage-card-heading{padding:13px 12px 3px;gap:8px}.homepage-card-toolbar{padding:6px 11px 12px}.homepage-section-card .bespoke-companion-note{padding-left:42px}.homepage-card-content{padding:16px}.homepage-card-toolbar button{font-size:12px}}
