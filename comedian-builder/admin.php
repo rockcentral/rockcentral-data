@@ -204,6 +204,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px;bord
 <label class="checkbox"><input type="checkbox" name="sections[<?=esc($key)?>]" value="1" <?=$sections[$key]?'checked':''?>><span><?=esc($label)?></span></label>
 <?php endforeach ?></div><button type="submit">Save section visibility</button></form>
 </section>
+<section class="panel"><div class="stack space"><h2>Electronic Press Kit</h2><a class="button" href="/Richard/studio/epk/">Manage press kit</a></div><p class="small">Edit biographies, credits, approved publicity photographs and booking details. Keep the press kit private until it is ready.</p></section>
 <section class="panel" id="articles"><div class="stack space"><h2>Latest News</h2><a href="/Richard/news/" target="_blank">View public news</a></div>
 <p class="small">Drafts stay private. Publish when ready and share the permanent article URL. The homepage shows the newest published items when Latest News is enabled.</p>
 <?php if($articles):?><div style="overflow:auto"><table><thead><tr><th>Article</th><th>Status</th><th>Link</th><th>Edit</th></tr></thead><tbody>
