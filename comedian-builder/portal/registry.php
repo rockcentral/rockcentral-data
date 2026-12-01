@@ -4,7 +4,7 @@ require_once __DIR__.'/bootstrap.php';
 function cpSeedSites(): void {
     // Stable randomly issued IDs: never derived from person names or URLs.
     $sites = [
-        ['6f7b14de-1b85-495d-8092-607a2442d901','richard-morton','Richard Morton','https://rockcentralpromotions.com/Richard/','/Richard/','richard','pilot',['Richard','richard']],
+        ['6f7b14de-1b85-495d-8092-607a2442d901','richard-morton','Richard Morton','https://rockcentralpromotions.com/performers/richard-morton/','/performers/richard-morton/','richard','pilot',['Richard','richard']],
         ['c0fc3789-cdc2-4277-a9f7-75672b06d920','kevin-daniel','Kevin Daniel','https://rockcentralpromotions.com/kevin/','/kevin/','pending','pending',['kevin']],
         ['ef861064-c383-4c86-bcf5-d0827df6f814','dawn-bailey','Dawn Bailey','','','pending','pending',[]],
         ['f63a3c4c-6d47-43ae-a987-0c082b3a71bd','anthony-williams','Anthony Williams','https://anthonywilliamscomedy.com/','/anthony/','pending','pending',['anthony']],
