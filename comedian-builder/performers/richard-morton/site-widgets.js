@@ -11,6 +11,61 @@
   if(!response.ok)throw Error('Site content unavailable');
   const data=await response.json(),s=data.sections||{};
   for(const [id,key] of [['top','hero'],['about','about'],['contact','contact']])visible(byId(id),s[key]!==false);
+  // Standard section content, shown only after a deliberate backstage publish.
+  // Bespoke interviews, radio features and archive blocks are not overwritten.
+  const managed=data.standardContent||{};
+  const about=managed.about;
+  if(about){
+   const heading=byId('about-title');if(heading)heading.textContent=about.title;
+   const container=document.querySelector('#about .about-text');
+   if(container){
+    // The API sanitises the rich text. Parse again and keep only approved elements.
+    const parsed=new DOMParser().parseFromString(about.body||'','text/html');
+    const safe=document.createDocumentFragment();
+    const allowed=new Set(['P','B','STRONG','I','EM','BR','UL','OL','LI','A']);
+    function clone(src,target){
+     if(src.nodeType===Node.TEXT_NODE){target.append(document.createTextNode(src.textContent||''));return;}
+     if(src.nodeType!==Node.ELEMENT_NODE || ['SCRIPT','STYLE','IFRAME','OBJECT','SVG','IMG'].includes(src.tagName))return;
+     const item=allowed.has(src.tagName)?document.createElement(src.tagName.toLowerCase()):document.createDocumentFragment();
+     if(item instanceof HTMLAnchorElement){
+      try{const targetUrl=new URL(src.getAttribute('href')||'');if(targetUrl.protocol==='https:'){item.href=targetUrl.href;item.rel='noopener noreferrer';item.target='_blank';}}catch{}
+     }
+     [...src.childNodes].forEach(child=>clone(child,item));target.append(item);
+    }
+    [...parsed.body.childNodes].forEach(child=>clone(child,safe));
+    const existing=[...container.children].filter(element=>!element.classList.contains('ticket-shell'));
+    const first=existing[0]||container.querySelector('.ticket-shell');
+    if(first)container.insertBefore(safe,first);else container.append(safe);
+    existing.forEach(element=>element.remove());
+   }
+  }
+  const video=managed.video;
+  if(video){
+   const heading=byId('watch-title');if(heading)heading.textContent=video.title;
+   const frame=document.querySelector('#watch .video-frame iframe');
+   if(frame && /^[A-Za-z0-9_-]{11}$/.test(video.video_id||'')){
+    frame.src='https://www.youtube-nocookie.com/embed/'+video.video_id;
+   }
+   const link=document.querySelector('#watch a[href*="youtube.com/@"]');
+   if(link){
+    if(video.channel_url){link.href=video.channel_url;link.textContent=video.channel_label||'Watch more videos';link.hidden=false;}
+    else link.hidden=true;
+   }
+  }
+  const testimonials=managed.testimonials;
+  if(testimonials){
+   const heading=byId('reviews-title');if(heading)heading.textContent=testimonials.title;
+   const grid=document.querySelector('#reviews .review-grid');
+   if(grid){
+    const limit=Math.min(10,Math.max(1,Number(data.quotesVisible)||3));
+    const cards=(testimonials.quotes||[]).slice(0,limit).map(entry=>{
+      const card=el('div',null,'review');
+      card.append(el('blockquote','“'+entry.quote+'”'),el('cite',entry.source));
+      return card;
+    });
+    grid.replaceChildren(...cards);
+   }
+  }
   // Keep Richard's bespoke contact layout; only replace its structured, published details.
   const contact=byId('contact'),booking=data.contact||{};
   if(contact){
@@ -122,7 +177,7 @@
    for(const m of (track.dataset.featuredOnly==="true"?homeEvents:events)){
     const year=Number(m.year);
     if(!Number.isInteger(year)||year<1950||year>2100)continue;
-    if(!/^\/Richard\/media\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(m.image||''))continue;
+    if(!/^\/performers\/richard-morton\/media\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(m.image||''))continue;
     const decade=Math.floor(year/10)*10;
     if(priorDecade!==decade){
      const decadeWrap=el('div',null,'timeline-decade');
@@ -187,7 +242,7 @@
     const card=el('article',null,'builder-news-card');
     const anchor=el('a',null,'builder-news-link');
     anchor.href=a.slug?'/performers/richard-morton/news/#story-'+encodeURIComponent(a.slug):'/performers/richard-morton/news/';
-    if(a.image&&/^\/Richard\/media\/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(a.image)){
+    if(a.image&&/^\/performers\/richard-morton\/media\/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(a.image)){
      const img=el('img');img.src=a.image;img.alt='';img.loading='lazy';anchor.append(img);
     }
     anchor.append(el('h3',a.title));
