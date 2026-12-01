@@ -35,6 +35,9 @@ t(count(cpPublicManualGigs($kevin)['shown'])===0,'other tenant gigs isolated');
 cpGigPrefsSave($richard,['home'=>['hide_past'=>1,'limit'=>'5'],'page'=>['hide_past'=>1,'limit'=>'all','show_more'=>1]]);
 t(cpFeatureSettings($richard)['gig_prefs']['page']['show_more']===false,'show more disabled when all gigs visible');
 t(cpFeatureSettings($richard)['gig_prefs']['home']['limit']===5,'homepage limit independent');
+cpSaveSectionStyle($richard,['section_key'=>'gigs','background'=>'#ff0099','text_colour'=>'#00ff00','accent'=>'#2200ff']);
+t(cpSectionStyle($richard['id'],'gigs')['background']==='#ff0099','designer per-section background stored');
+t(cpSectionStyle($kevin['id'],'gigs')['background']==='','section appearance is isolated by tenant');
+try{cpSaveSectionStyle($richard,['section_key'=>'gigs','background'=>'red;position:absolute']);throw new RuntimeException('unsafe CSS colour accepted');}catch(RuntimeException $e){t(str_contains($e->getMessage(),'six-digit hex'),'unsafe style values rejected');}
+try{cpSaveSectionStyle($kevin,['section_key'=>'timeline','background'=>'#ffffff']);throw new RuntimeException('bespoke style accepted for unavailable feature');}catch(RuntimeException $e){t(str_contains($e->getMessage(),'not available'),'cannot style unavailable section');}
 echo "ALL PORTFOLIO FEATURE TESTS PASSED\n";
-
-[executed on device: RockCentral-2 (92d6d538-bc0b-4e66-96ef-8bcf9445c1c7)]
