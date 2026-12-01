@@ -1,3 +1,5 @@
+> **Richard Morton first-client migration update, 1 December 2026:** `/performers/richard-morton/` is now online and its migrated content is connected to `backstage`. `/Richard/` remains online as a reference. Client invitations, full editable bespoke homepage content, isolation/deletion test and handover are **not complete**. See [RICHARD-FIRST-CLIENT-RECEIPT-20261201.md](RICHARD-FIRST-CLIENT-RECEIPT-20261201.md) for verified status and outstanding requirements.
+
 > **Canonical URL decision (1 December 2026):** New hosted public performer websites belong under `/performers/{full-name-slug}/`, e.g. `/performers/richard-morton/`. The current `/Richard/` address is legacy/reference during migration. See [ADR-001-PERFORMER-URLS.md](ADR-001-PERFORMER-URLS.md). Older mentions of `/richard-morton/` as a top-level canonical URL are superseded. No public URL cutover has happened yet.
 
 # RockCentral comedian portfolio, `designer` and `backstage`
