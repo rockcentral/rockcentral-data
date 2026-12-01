@@ -1,0 +1,182 @@
+/* Richard Morton pilot: public reader for Comedian Site Builder v0.1.
+ * Existing homepage stays presentation-only; content lives in the protected CMS.
+ */
+(async function(){
+ const byId=id=>document.getElementById(id);
+ function el(tag,text,cls){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;}
+ function visible(node,yes){if(node)node.hidden=!yes;}
+ function sameSiteUrl(url){try{const u=new URL(url,location.origin);return ['http:','https:'].includes(u.protocol)?u.href:null}catch{return null}}
+ try{
+  const response=await fetch('/performers/richard-morton/site-data.php',{credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)throw Error('Site content unavailable');
+  const data=await response.json(),s=data.sections||{};
+  for(const [id,key] of [['top','hero'],['about','about'],['contact','contact']])visible(byId(id),s[key]!==false);
+  for(const section of ['reviews','watch']){
+   visible(byId(section),s[section]!==false);
+   visible(document.querySelector('[data-nav-section="'+section+'"]'),s[section]!==false);
+  }
+  visible(byId("radio"),s.music!==false);
+  visible(document.querySelector('[data-nav-section="music"]'),s.music!==false);
+  const showGigs=!!s.gigs;
+  visible(byId('dates'),showGigs);
+  visible(document.querySelector('[data-nav-section="gigs"]'),showGigs);
+  if(showGigs){
+   const list=byId('builder-gigs');
+   if(list){
+    list.replaceChildren();
+    const gigs=Array.isArray(data.gigs)?data.gigs:[];
+    if(!gigs.length){list.append(el('p','No confirmed dates currently listed. Please check back.','builder-empty'));}
+    const requestedLimit=data.gigLimit==='all'?gigs.length:Number(data.gigLimit);
+    const initialLimit=Number.isFinite(requestedLimit)&&requestedLimit>=0?requestedLimit:5;
+    let gigNumber=0;
+    for(const gig of gigs){
+     const box=el('article',null,'builder-gig');
+     const dt=el('div',null,'builder-gig-date');
+     const date=new Date(gig.date+'T12:00:00');
+     dt.textContent=Number.isNaN(date.getTime())?gig.date:new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(date);
+     const place=el('div',null,'builder-gig-place');
+     place.append(el('strong',gig.venue||'Venue to be confirmed'));
+     if(gig.town)place.append(el('span',gig.town));
+     const action=el('div',null,'builder-gig-action');
+     if(gig.time)action.append(el('span',gig.time+' · '));
+     const href=gig.ticket_url?sameSiteUrl(gig.ticket_url):null;
+     if(href){const a=el('a','Book tickets');a.href=href;a.rel='noopener noreferrer';a.target='_blank';action.append(a);}
+     else action.append(el('span','Ticket information to follow'));
+     box.append(dt,place,action);
+     if(++gigNumber>initialLimit)box.style.display='none';
+     list.append(box);
+    }
+   }
+   if(data.moreGigs && gigs.length>initialLimit){
+    const more=document.createElement('button');
+    more.type='button';more.className='btn btn--dark';more.textContent='Show more gigs';
+    let visibleCount=initialLimit;
+    more.addEventListener('click',()=>{
+     visibleCount+=initialLimit;
+     [...list.querySelectorAll('.builder-gig')].forEach((gig,index)=>{gig.style.display=index<visibleCount?'':'none'});
+     if(visibleCount>=gigs.length)more.remove();
+    });
+    list.after(more);
+   }
+   if(data.showAllGigsLink){
+    const all=el('a','See all gigs','btn btn--dark');
+    all.href='/performers/richard-morton/gigs/';
+    all.style.marginTop='18px';
+    list.after(all);
+   }
+  }
+
+  // Published, curated career milestones, oldest first.
+  const events=Array.isArray(data.timeline)?data.timeline:[];
+  const timeline=byId('career-timeline'),track=byId('builder-timeline');
+  const showTimeline=!!s.timeline && events.length>0;
+  visible(timeline,showTimeline);
+  visible(document.querySelector('[data-nav-section="timeline"]'),showTimeline);
+  if(showTimeline && track){
+   track.replaceChildren();
+   // Six highlights for the homepage; full history has its own page.
+   const shortlist=[[1986,/panic brothers/i],[1990,/cutting edge/i],[1992,/time out/i],[1994,/headline tour/i],[1998,/radio 2/i],[2002,/comedy on tap/i]];
+   const featured=shortlist.map(pair=>events.find(e=>Number(e.year)===pair[0]&&pair[1].test(e.title||""))).filter(Boolean);
+   const homeEvents=featured.length===6?featured:events.filter((event,index)=>index===0||index===events.length-1||index%3===0).slice(0,6);
+   let priorDecade=null;
+   for(const m of (track.dataset.featuredOnly==="true"?homeEvents:events)){
+    const year=Number(m.year);
+    if(!Number.isInteger(year)||year<1950||year>2100)continue;
+    if(!/^\/Richard\/media\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(m.image||''))continue;
+    const decade=Math.floor(year/10)*10;
+    if(priorDecade!==decade){
+     const decadeWrap=el('div',null,'timeline-decade');
+     const title=el('h3');title.append(el('span',decade+'s'));decadeWrap.append(title);
+     track.append(decadeWrap);priorDecade=decade;
+    }
+    const item=el('article',null,'timeline-milestone'),card=el('div',null,'timeline-card');
+    const image=el('img');image.src=m.image;image.alt=m.image_alt||m.title||'Archive image';
+    image.loading='lazy';image.decoding='async';
+    const media=el('a',null,'timeline-card-media');
+    media.href=m.image;media.target='_blank';media.rel='noopener noreferrer';
+    media.setAttribute('aria-label','View full image: '+(m.title||'Career milestone'));
+    media.append(image,el('span','View photo','timeline-image-action'));
+    const inside=el('div',null,'timeline-card-content');
+    const importedLabel=String(m.date_label||'').trim();
+    const displayLabel=importedLabel.replace(/\s*[·–-]\s*archive label\b/gi,'').trim()||String(year);
+    const badge=el('time',displayLabel,'timeline-card-time');
+    badge.dateTime=String(year);
+    inside.append(badge,el('h3',m.title||'Career milestone'));
+    if(m.caption)inside.append(el('p',m.caption));
+    card.append(media,inside);item.append(card);track.append(item);
+   }
+   // In-page dialog keeps the user's position in the timeline.
+   const viewer=byId('timeline-lightbox'),photo=byId('timeline-lightbox-image');
+   const gallery=[...track.querySelectorAll('.timeline-card-media')];
+   if(viewer && photo && typeof viewer.showModal==='function' && gallery.length){
+     const heading=byId('timeline-lightbox-title'),caption=byId('timeline-lightbox-caption');
+     const counter=byId('timeline-lightbox-count'),close=viewer.querySelector('.lightbox-close');
+     const previous=viewer.querySelector('.lightbox-previous'),next=viewer.querySelector('.lightbox-next');
+     let current=0,lastFocus=null;
+     const show=index=>{
+       current=(index+gallery.length)%gallery.length;
+       const entry=gallery[current],img=entry.querySelector('img'),card=entry.closest('.timeline-card');
+       photo.src=entry.href;photo.alt=img?.alt||'Original archive image';
+       heading.textContent=card?.querySelector('h3')?.textContent||'Archive photograph';
+       caption.textContent=card?.querySelector('.timeline-card-time')?.textContent||'';
+       counter.textContent=(current+1)+' of '+gallery.length;
+     };
+     gallery.forEach((link,index)=>link.addEventListener('click',ev=>{
+       if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+       ev.preventDefault();lastFocus=link;show(index);viewer.showModal();close.focus();
+     }));
+     close.addEventListener('click',()=>viewer.close());
+     previous.addEventListener('click',()=>show(current-1));
+     next.addEventListener('click',()=>show(current+1));
+     viewer.addEventListener('click',ev=>{if(ev.target===viewer)viewer.close()});
+     viewer.addEventListener('keydown',ev=>{
+       if(ev.key==='ArrowLeft'){ev.preventDefault();show(current-1)}
+       if(ev.key==='ArrowRight'){ev.preventDefault();show(current+1)}
+     });
+     viewer.addEventListener('close',()=>{photo.removeAttribute('src');if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})});
+   }
+  }
+  const news=byId('latest-news'),items=byId('builder-news');
+  visible(news,!!s.news);
+  visible(document.querySelector('[data-nav-section="news"]'),!!s.news);
+  if(s.news && items){
+   items.replaceChildren();
+   const articles=Array.isArray(data.articles)?data.articles:[];
+   if(!articles.length){items.append(el('p','Richard has not published an update yet.'));}
+   for(const a of articles){
+    const card=el('article',null,'builder-news-card');
+    const anchor=el('a',null,'builder-news-link');
+    anchor.href=a.slug?'/performers/richard-morton/news/#story-'+encodeURIComponent(a.slug):'/performers/richard-morton/news/';
+    if(a.image&&/^\/Richard\/media\/[a-f0-9]{32}\.(jpg|jpeg|png|webp)$/.test(a.image)){
+     const img=el('img');img.src=a.image;img.alt='';img.loading='lazy';anchor.append(img);
+    }
+    anchor.append(el('h3',a.title));
+    const read=el('a','Read story','builder-news-read');read.href=anchor.href;read.setAttribute('aria-label','Read '+a.title);
+    const readShell=el('span',null,'ticket-shell ticket-shell--news-card');readShell.append(read);card.append(anchor,el('p',a.excerpt||''),readShell);items.append(card);
+   }
+  }
+  // Apply backstage's published homepage ordering while keeping bespoke static
+  // sections anchored in their original slots.
+  const ids={hero:'top',video:'watch',news:'latest-news',about:'about',
+   testimonials:'reviews',timeline:'career-timeline',gigs:'dates',contact:'contact'};
+  const original=Object.keys(ids).filter(key=>byId(ids[key]));
+  const wanted=Array.isArray(data.layoutOrder)?data.layoutOrder.filter(key=>original.includes(key)):[];
+  const desired=[...wanted,...original.filter(key=>!wanted.includes(key))];
+  const detached=Object.fromEntries(original.map(key=>[key,byId(ids[key])]));
+  const slots=original.map(key=>{
+   const node=byId(ids[key]),placeholder=document.createComment('section-slot');
+   node.parentNode.insertBefore(placeholder,node);node.remove();return placeholder;
+  });
+  desired.forEach((key,index)=>slots[index].replaceWith(detached[key]));
+  // Designer-only section style overrides. Server validates these as hex colours.
+  for(const [key,style] of Object.entries(data.sectionStyles||{})){
+   const section=byId(ids[key]);if(!section||!style)continue;
+   if(/^#[0-9a-f]{6}$/i.test(style.background||''))section.style.backgroundColor=style.background;
+   if(/^#[0-9a-f]{6}$/i.test(style.text_colour||''))section.style.color=style.text_colour;
+   if(/^#[0-9a-f]{6}$/i.test(style.accent||''))section.style.setProperty('--orange',style.accent);
+  }
+ }catch(error){
+  console.warn('Richard content engine could not be loaded:',error);
+  // Optional content stays hidden if the feed is unavailable.
+ }
+})();
