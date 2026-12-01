@@ -89,7 +89,7 @@ if($path==='/designer/invite/'){
  $options='';foreach(cpSites() as $site)$options.='<option value="'.cpEscape($site['id']).'">'.cpEscape($site['name']).'</option>';
  cpPage('Invite a comedian',cpAlert($error).cpAlert($notice,'notice').'<section class="panel compact"><form method="post">'.cpFormToken().cpField('Name','name','','text',true).cpField('Email','email','','email',true).'<label class="field">Website<select name="site">'.$options.'</select></label><button>Send invitation</button></form></section>',$user);
 }
-if(in_array($path,['/backstage/layout/','/backstage/gigs/','/designer/features/','/designer/gigs-preferences/'],true))cpFeatureRoute($path,$method,$user,$isDesigner);
+if(in_array($path,['/backstage/layout/','/backstage/preview/','/backstage/gigs/','/designer/features/','/designer/gigs-preferences/'],true))cpFeatureRoute($path,$method,$user,$isDesigner);
 if($path==='/backstage/')cpPage('backstage','<p class="lead">Your private publishing area. Choose your website to update its content.</p>'.cpSiteCards(cpSiteSelect($user),'backstage'),$user);
 if($path==='/designer/site/' || $path==='/backstage/site/'){
  if($path==='/designer/site/' && !$isDesigner){http_response_code(403);exit('Forbidden');}
