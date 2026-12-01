@@ -53,12 +53,12 @@
   visible(document.querySelector('[data-nav-section="gigs"]'),showGigs);
   if(showGigs){
    const list=byId('builder-gigs');
+   const gigs=Array.isArray(data.gigs)?data.gigs:[];
+   const requestedLimit=data.gigLimit==='all'?gigs.length:Number(data.gigLimit);
+   const initialLimit=Number.isFinite(requestedLimit)&&requestedLimit>0?requestedLimit:5;
    if(list){
     list.replaceChildren();
-    const gigs=Array.isArray(data.gigs)?data.gigs:[];
     if(!gigs.length){list.append(el('p','No confirmed dates currently listed. Please check back.','builder-empty'));}
-    const requestedLimit=data.gigLimit==='all'?gigs.length:Number(data.gigLimit);
-    const initialLimit=Number.isFinite(requestedLimit)&&requestedLimit>=0?requestedLimit:5;
     let gigNumber=0;
     for(const gig of gigs){
      const box=el('article',null,'builder-gig');
@@ -78,7 +78,7 @@
      list.append(box);
     }
    }
-   if(data.moreGigs && gigs.length>initialLimit){
+   if(list && data.moreGigs && gigs.length>initialLimit){
     const more=document.createElement('button');
     more.type='button';more.className='btn btn--dark';more.textContent='Show more gigs';
     let visibleCount=initialLimit;
@@ -89,7 +89,7 @@
     });
     list.after(more);
    }
-   if(data.showAllGigsLink){
+   if(list && data.showAllGigsLink){
     const all=el('a','See all gigs','btn btn--dark');
     all.href='/performers/richard-morton/gigs/';
     all.style.marginTop='18px';
