@@ -3,8 +3,8 @@ declare(strict_types=1);
 /** Shared site layout and manual gig data. Stored separately from older single-site CMS data. */
 require_once __DIR__.'/auth.php';
 const CP_SECTIONS = [
- 'hero'=>'Introduction','about'=>'About / biography','gigs'=>'Upcoming gigs',
- 'video'=>'Videos','news'=>'Latest news','testimonials'=>'Testimonials',
+ 'hero'=>'Introduction','about'=>'About me','gigs'=>'Upcoming gigs',
+ 'video'=>'Videos','news'=>'Latest news','testimonials'=>'Quotes & testimonials',
  'timeline'=>'Career timeline','contact'=>'Contact / bookings'
 ];
 function cpFeatureDb(): PDO {
