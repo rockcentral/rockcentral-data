@@ -3,17 +3,17 @@ declare(strict_types=1);
 require_once __DIR__.'/site-features.php';
 function cpSectionRows(array $site,array $settings): string {
  $allowed=$settings['allowed'];$draft=$settings['draft'];$body='<div class="section-sort" id="section-sort" aria-label="Homepage section order">';
- $i=0;
  foreach($draft as $key=>$visible){
   if(!isset(CP_SECTIONS[$key]))continue;
   $isAllowed=in_array($key,$allowed,true);
-  $body.='<div class="section-sort-row'.(!$isAllowed?' unavailable':'').'" draggable="true" data-key="'.cpEscape($key).'"><span class="drag-handle" title="Drag to reorder">☷</span><input type="hidden" name="order[]" value="'.cpEscape($key).'"><label class="check-inline"><input type="checkbox" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked':'').' '.(!$isAllowed?'disabled':'').'>'.cpEscape(CP_SECTIONS[$key]).'</label><span class="section-actions"><button type="button" class="plain move-up" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' up">↑</button><button type="button" class="plain move-down" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' down">↓</button></span></div>';
-  if($isAllowed && isset(CP_EDITABLE_SECTIONS[$key])){
-   $body.='<p class="section-edit-content"><a href="/backstage/section-content/?site='.rawurlencode($site['id']).'&section='.rawurlencode($key).'">Edit '.cpEscape(CP_EDITABLE_SECTIONS[$key]).' content</a></p>';
-  }
-  $i++;
+  $body.='<div class="section-sort-row'.(!$isAllowed?' unavailable':'').'" draggable="true" data-key="'.cpEscape($key).'">';
+  $body.='<span class="drag-handle" title="Drag to reorder">☷</span><input type="hidden" name="order[]" value="'.cpEscape($key).'">';
+  $body.='<label class="check-inline"><input type="checkbox" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked':'').' '.(!$isAllowed?'disabled':'').'>'.cpEscape(CP_SECTIONS[$key]).'</label>';
+  if($isAllowed && isset(CP_EDITABLE_SECTIONS[$key]))
+    $body.='<a class="section-content-edit-link" href="/backstage/section-content/?site='.rawurlencode($site['id']).'&section='.rawurlencode($key).'">Edit content</a>';
+  $body.='<span class="section-actions"><button type="button" class="plain move-up" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' up">↑</button><button type="button" class="plain move-down" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' down">↓</button></span></div>';
  }
- $body.='</div><p class="hint">Drag sections into position, or use the arrow buttons. Unavailable sections cannot be switched on until enabled in designer.</p>';
+ $body.='</div><p class="hint">Drag sections into position, or use the arrow buttons. Bespoke content moves intact with its assigned parent; styling remains under designer control.</p>';
  return $body;
 }
 function cpAreaPrefsForm(string $name,array $prefs): string {
