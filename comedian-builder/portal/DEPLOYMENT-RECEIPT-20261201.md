@@ -53,3 +53,9 @@ Deployed an adapter correction to `.comedian-builder/portfolio/richard.php` and 
 - Preserved rollback copies of `app.php` and `richard.php` in the private portfolio backup directory.
 
 A real image-upload-to-live-content acceptance test is still outstanding. Don't create or replace Richard's real photographs solely for testing without approval.
+
+## Richard timeline filter update
+
+Added two independent **Published** and **Draft** checkbox filters above the timeline table (both checked by default). An external same-origin JavaScript file applies the filters immediately without a reload; either, both or neither may be selected. The live count of visible milestones updates as the selections change. Filter applies only to the displayed timeline table, not to the database or public publication status. CSS explicitly hides filtered rows and styles inline checkboxes.
+
+Deployed: `.comedian-builder/portfolio/app.php`, `public_html/comedian-assets/style.css`, `public_html/comedian-assets/timeline-filter.js`, with previous app and CSS backed up in the private release backup directory. PHP lint and the portfolio foundation tests passed. The JavaScript was exercised under Node with both/published-only/draft-only/neither filter states and returned PASS. The deployed asset returns HTTP 200. Existing timeline data is unchanged.
