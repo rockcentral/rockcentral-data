@@ -16,7 +16,7 @@ function cpRichardList(string $kind): array {
     $sql=match($kind){
         'articles'=>'SELECT id,title,status,updated_at FROM articles ORDER BY updated_at DESC LIMIT 100',
         'gigs'=>'SELECT id,date,venue,town,status FROM gigs ORDER BY date DESC LIMIT 100',
-        'timeline'=>'SELECT id,year,title,status FROM timeline ORDER BY year DESC,id DESC LIMIT 100',
+        'timeline'=>'SELECT id,year,title,image,image_alt,sort_order,status FROM timeline ORDER BY year DESC,sort_order,id DESC LIMIT 100',
         default=>throw new RuntimeException('Unsupported content type')
     };
     return $db->query($sql)->fetchAll();
