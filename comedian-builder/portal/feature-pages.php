@@ -1,25 +1,33 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/site-features.php';
+require_once __DIR__.'/homepage-inline.php';
 function cpSectionRows(array $site,array $settings): string {
- $allowed=$settings['allowed'];$draft=$settings['draft'];$body='<div class="section-sort" id="section-sort" aria-label="Homepage section order">';
+ $allowed=$settings['allowed'];$draft=$settings['draft'];
+ $body='<div class="section-sort homepage-section-list" id="section-sort" aria-label="Homepage sections">';
  foreach($draft as $key=>$visible){
   if(!isset(CP_SECTIONS[$key]))continue;
-  $isAllowed=in_array($key,$allowed,true);
-  $body.='<div class="section-sort-row'.(!$isAllowed?' unavailable':'').'" draggable="true" data-key="'.cpEscape($key).'">';
-  $body.='<span class="drag-handle" title="Drag to reorder">☷</span><input type="hidden" name="order[]" value="'.cpEscape($key).'">';
-  $body.='<label class="check-inline"><input type="checkbox" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked':'').' '.(!$isAllowed?'disabled':'').'>'.cpEscape(CP_SECTIONS[$key]).'</label>';
-  // Bespoke companions are visible as a clear movement rule, not a hidden surprise.
+  $isAllowed=in_array($key,$allowed,true);$label=CP_SECTIONS[$key];
+  $notes=['hero'=>'Your main introduction and image','gigs'=>'Upcoming dates from your gig list',
+   'video'=>'Featured performance video and channel','news'=>'Your published articles',
+   'about'=>'Your biography and photograph','testimonials'=>'Selected quotes from reviews',
+   'timeline'=>'Your career milestones','contact'=>'How promoters get in touch'];
+  $body.='<section class="homepage-section-card section-sort-row'.(!$isAllowed?' unavailable':'').'" data-key="'.cpEscape($key).'">';
+  $body.='<div class="homepage-card-heading"><span class="drag-handle" draggable="true" title="Drag to reorder" aria-label="Move '.cpEscape($label).'">⠿</span>';
+  $body.='<div class="homepage-card-copy"><strong>'.cpEscape($label).'</strong><small>'.cpEscape($notes[$key]??'Website content').'</small></div>';
+  $body.='<label class="homepage-visibility" title="Display '.cpEscape($label).'"><input type="checkbox" form="homepage-layout-form" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked ':'').(!$isAllowed?'disabled ':'').'><span class="visually-hidden">Show '.cpEscape($label).'</span></label></div>';
+  $body.='<input type="hidden" form="homepage-layout-form" name="order[]" value="'.cpEscape($key).'">';
+  $body.='<div class="homepage-card-toolbar"><button type="button" class="move-up subtle" aria-label="Move '.cpEscape($label).' up">↑ Up</button><button type="button" class="move-down subtle" aria-label="Move '.cpEscape($label).' down">↓ Down</button>';
+  if($isAllowed)$body.='<button type="button" class="homepage-expand subtle" aria-expanded="false" aria-controls="homepage-details-'.cpEscape($key).'">Edit content <span aria-hidden="true">⌄</span></button>';
+  $body.='</div>';
   if(($site['adapter']??'')==='richard'){
-   $companions=['about'=>'Includes bespoke interview section','testimonials'=>'Includes bespoke Music & Radio and archive preview'];
-   if(isset($companions[$key]))$body.='<span class="bespoke-companion-note" title="These bespoke sections move with this section and cannot be edited here">'.cpEscape($companions[$key]).'</span>';
+   $companions=['about'=>'Also moves: In Richard’s own words (bespoke)','testimonials'=>'Also moves: Music & Radio and archive preview (bespoke)'];
+   if(isset($companions[$key]))$body.='<p class="bespoke-companion-note">'.cpEscape($companions[$key]).'</p>';
   }
-  if($isAllowed && isset(CP_EDITABLE_SECTIONS[$key]))
-    $body.='<a class="section-content-edit-link" href="/backstage/section-content/?site='.rawurlencode($site['id']).'&section='.rawurlencode($key).'">Edit content</a>';
-  $body.='<span class="section-actions"><button type="button" class="plain move-up" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' up">↑</button><button type="button" class="plain move-down" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' down">↓</button></span></div>';
+  if($isAllowed)$body.='<div class="homepage-card-content" id="homepage-details-'.cpEscape($key).'" hidden>'.cpHomepageEditorFields($site,$key).'</div>';
+  $body.='</section>';
  }
- $body.='</div><p class="hint">Drag sections into position, or use the arrow buttons. Bespoke content moves intact with its assigned parent; styling remains under designer control.</p>';
- return $body;
+ return $body.'</div><p class="hint">Arrange the sections, switch them on or off, and expand a section to edit its content. Colours and layouts remain in designer.</p>';
 }
 function cpAreaPrefsForm(string $name,array $prefs): string {
  $labels=['home'=>'Homepage','page'=>'Full gigs page'];
@@ -53,18 +61,35 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   cpPage('backstage · layout preview','<p><a href="/backstage/layout/?site='.$sid.'">← Back to layout</a></p>'.cpLayoutPreview($site,$settings),$user);
  }
  if($path==='/backstage/layout/'){
-  if($method==='POST')try{
-   cpCheckCsrf();$act=(string)($_POST['action']??'save');
-   cpSaveLayout($site,$_POST,$act);cpAudit($user['id'],$site['id'],'layout.'.$act);
-   cpRedirect('/backstage/layout/?site='.$sid.'&saved='.$act);
+  $opened='';
+  if($method==='POST')try {
+   cpCheckCsrf();
+   if(isset($_POST['content_key'])){
+    $key=(string)$_POST['content_key'];$opened=$key;
+    $action=(string)($_POST['content_action']??'draft');
+    if(isset(CP_EDITABLE_SECTIONS[$key]))cpStandardSectionSave($site,$key,$_POST,$action);
+    elseif($key==='contact')cpContactSave($site,$_POST,$action);
+    else throw new RuntimeException('This content section cannot be edited here.');
+    cpAudit($user['id'],$site['id'],'homepage.content.'.$key.'.'.$action);
+    cpRedirect('/backstage/layout/?site='.$sid.'&content_saved='.$action.'&open='.rawurlencode($key));
+   }
+   $action=(string)($_POST['action']??'save');
+   cpSaveLayout($site,$_POST,$action);
+   cpAudit($user['id'],$site['id'],'layout.'.$action);
+   cpRedirect('/backstage/layout/?site='.$sid.'&saved='.$action);
   }catch(Throwable $e){$alert=$e->getMessage();}
   $settings=cpFeatureSettings($site);
-  $body=cpAlert($alert).(isset($_GET['saved'])?cpAlert('Homepage section choices saved.','notice'):'');
-  $body.='<p>Choose which sections appear and in what order. Design, colours and typography are managed in designer.</p>';
-  $body.='<p class="notice">This controls the portfolio layout configuration. The existing public website does not change until its renderer is connected.</p>';
-  $body.='<p><a class="button subtle" href="/backstage/preview/?site='.$sid.'">Preview section order</a></p>';
-  $body.='<section class="panel"><form method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'">'.cpSectionRows($site,$settings).'<div class="form-actions"><button type="submit" name="action" value="save">Save draft</button><button type="submit" name="action" value="publish" class="subtle">Approve layout configuration</button></div></form></section>';
-  cpPage('backstage · homepage layout',$body,$user);
+  $body=cpAlert($alert);
+  if(isset($_GET['saved']))$body.=cpAlert($_GET['saved']==='publish'?'Homepage layout published.':'Homepage layout draft saved.','notice');
+  if(isset($_GET['content_saved']))$body.=cpAlert($_GET['content_saved']==='publish'?'Section content published.':'Section content draft saved; the public page is unchanged.','notice');
+  $body.='<p>Everything in one place. Reorder sections, switch them on or off, and expand to change their content. Your website’s design is protected.</p>';
+  $body.='<p><a class="button subtle" href="/backstage/preview/?site='.$sid.'">Preview homepage layout</a></p>';
+  $body.='<form id="homepage-layout-form" method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"></form>';
+  $body.=cpSectionRows($site,$settings);
+  $body.='<div class="homepage-layout-actions"><button form="homepage-layout-form" name="action" value="save">Save layout draft</button><button form="homepage-layout-form" name="action" value="publish" class="subtle">Publish layout</button></div>';
+  $open=(string)($_GET['open']??$opened);
+  if(isset(CP_SECTIONS[$open]))$body.='<script>document.addEventListener("DOMContentLoaded",()=>document.querySelector(\'[aria-controls="homepage-details-'.cpEscape($open).'"]\')?.click());</script>';
+  cpPage('backstage · Edit homepage',$body,$user);
  }
  if($path==='/designer/features/'){
   if(!$designer){http_response_code(403);exit('Forbidden');}
