@@ -87,13 +87,15 @@
      [...list.querySelectorAll('.builder-gig')].forEach((gig,index)=>{gig.style.display=index<visibleCount?'':'none'});
      if(visibleCount>=gigs.length)more.remove();
     });
-    list.after(more);
+    more.style.justifySelf='start';more.style.maxWidth='max-content';
+    list.append(more);
    }
    if(list && data.showAllGigsLink){
     const all=el('a','See all gigs','btn btn--dark');
     all.href='/performers/richard-morton/gigs/';
     all.style.marginTop='18px';
-    list.after(all);
+    all.style.justifySelf='start';all.style.maxWidth='max-content';
+    list.append(all);
    }
   }
 
