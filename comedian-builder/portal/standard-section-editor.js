@@ -70,8 +70,22 @@
    preview.append(safeHtml(rich?.innerHTML||''));
   }else if(type==='video'){
    const url=current('video_url');
-   const display=make('div',url?'Featured video: '+url:'Add a featured YouTube video');
-   display.className='standard-video-preview';preview.append(display);
+   const display=make('div');display.className='standard-video-preview';
+   let id='';
+   try{
+    const parsed=new URL(url);
+    const host=parsed.hostname.toLowerCase(),parts=parsed.pathname.split('/').filter(Boolean);
+    if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com'].includes(host)){
+     id=parsed.searchParams.get('v')||(parts[0]==='embed'||parts[0]==='shorts'?parts[1]:'')||'';
+    }else if(host==='youtu.be')id=parts[0]||'';
+   }catch{}
+   if(/^[A-Za-z0-9_-]{11}$/.test(id)){
+    const frame=document.createElement('iframe');
+    frame.src='https://www.youtube-nocookie.com/embed/'+id;
+    frame.title='Featured video preview';frame.loading='lazy';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+    display.append(frame);
+   }else display.textContent=url?'Enter a valid YouTube video URL':'Add a featured YouTube video';
+   preview.append(display);
    const channel=current('channel_url');
    if(channel)preview.append(make('p',current('channel_label')||'Visit my channel'));
   }else if(type==='testimonials'){
