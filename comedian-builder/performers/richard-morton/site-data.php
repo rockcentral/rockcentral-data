@@ -4,6 +4,7 @@ declare(strict_types=1);
 require '/home/sites/33b/7/78a0ecb40e/.comedian-builder/performer-sites/richard-morton/core.php';
 require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/site-features.php';
 require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/contact.php';
+require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/standard-sections.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
@@ -33,6 +34,7 @@ echo json_encode([
  'layoutOrder'=>array_keys($home),
  'sectionStyles'=>array_reduce(array_keys(CP_SECTIONS),static function($all,$key)use($site){$all[$key]=cpSectionStyle($site['id'],$key);return $all;},[]),
  'contact'=>cpContactPublic($site),
+ 'standardContent'=>array_reduce(array_keys(CP_EDITABLE_SECTIONS),static function($all,$key)use($site){$all[$key]=cpStandardSectionPublic($site,$key);return $all;},[]),
  'articles'=>$legacy['news']?publicArticles('richard',3):[],
  'gigs'=>$legacy['gigs']?$gigs:[],
  'gigLimit'=>$homePrefs['limit'],
