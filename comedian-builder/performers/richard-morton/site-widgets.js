@@ -186,19 +186,33 @@
     const readShell=el('span',null,'ticket-shell ticket-shell--news-card');readShell.append(read);card.append(anchor,el('p',a.excerpt||''),readShell);items.append(card);
    }
   }
-  // Apply backstage's published homepage ordering while keeping bespoke static
-  // sections anchored in their original slots.
+  // Move whole sections together in the exact order saved in backstage.
+  // Richard-only bespoke sections follow their associated managed section,
+  // and do not become individually editable or disappear when rearranged.
   const ids={hero:'top',video:'watch',news:'latest-news',about:'about',
    testimonials:'reviews',timeline:'career-timeline',gigs:'dates',contact:'contact'};
-  const original=Object.keys(ids).filter(key=>byId(ids[key]));
-  const wanted=Array.isArray(data.layoutOrder)?data.layoutOrder.filter(key=>original.includes(key)):[];
-  const desired=[...wanted,...original.filter(key=>!wanted.includes(key))];
-  const detached=Object.fromEntries(original.map(key=>[key,byId(ids[key])]));
-  const slots=original.map(key=>{
-   const node=byId(ids[key]),placeholder=document.createComment('section-slot');
-   node.parentNode.insertBefore(placeholder,node);node.remove();return placeholder;
-  });
-  desired.forEach((key,index)=>slots[index].replaceWith(detached[key]));
+  const main=byId('main');
+  if(main){
+   const original=[...main.children].filter(node=>node.tagName==='SECTION');
+   const keys=Object.keys(ids);
+   const chosen=Array.isArray(data.layoutOrder)?data.layoutOrder.filter(key=>keys.includes(key)):[];
+   const desired=[...new Set([...chosen,...keys])];
+   const managedById=Object.fromEntries(keys.map(key=>[ids[key],key]));
+   const bespokeAnchors={'in-conversation':'about','radio':'testimonials','archive-preview':'testimonials'};
+   const groups=Object.fromEntries(keys.map(key=>[key,[]]));
+   let lastManaged='hero';
+   for(const section of original){
+    const known=managedById[section.id];
+    if(known){lastManaged=known;groups[known].push(section);}
+    else {
+     const owner=bespokeAnchors[section.id]||lastManaged;
+     groups[owner]?.push(section);
+    }
+   }
+   // DOM nodes are moved, not cloned. Existing media, links and listeners stay intact.
+   const arranged=desired.flatMap(key=>groups[key]||[]);
+   for(const section of arranged)main.appendChild(section);
+  }
   // Designer-only section style overrides. Server validates these as hex colours.
   for(const [key,style] of Object.entries(data.sectionStyles||{})){
    const section=byId(ids[key]);if(!section||!style)continue;
