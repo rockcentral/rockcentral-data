@@ -18,7 +18,7 @@ function cpPage(string $title,string $body,?array $user=null): never {
  if($user){if(cpDesigner($user))$top.='<a href="/designer/">designer</a> ';$top.='<a href="/backstage/">backstage</a> <form method="post" action="/backstage/logout/">'.cpFormToken().'<button class="plain">Sign out</button></form>';}
  else $top.='<a href="/backstage/login/">Sign in</a>';
  $top.='</nav></div></header>';
- echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
+ echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"><script defer src="/comedian-assets/timeline-filter.js"></script></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
 }
 function cpAlert(string $message,string $class='error'): string {return $message!==''?'<p role="alert" class="'.cpEscape($class).'">'.cpEscape($message).'</p>':'';}
 function cpField(string $label,string $name,string $value='',string $type='text',bool $required=false): string {
@@ -149,10 +149,15 @@ if($path==='/backstage/content/'){
  $id=max(0,(int)($_GET['record']??0));$record=$id?cpRichardGet($kind,$id):[];
  if($id&&!$record){http_response_code(404);exit('Record not found');}
  $body=cpAlert($error).(isset($_GET['saved'])?cpAlert('Changes saved.','notice'):'');
- $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Website overview</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2><table><thead><tr><th>Item</th><th>Status</th><th></th></tr></thead><tbody>';
+ $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Website overview</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2>';
+ if($kind==='timeline'){
+   $body.='<fieldset id="timeline-status-filters" class="timeline-status-filters"><legend>Show milestones</legend><label class="check-inline"><input type="checkbox" name="show_published" checked> Published</label><label class="check-inline"><input type="checkbox" name="show_draft" checked> Draft</label><span id="timeline-filter-count" role="status" aria-live="polite"></span></fieldset>';
+ }
+ $body.='<table id="'.($kind==='timeline'?'timeline-records':'content-records').'"><thead><tr><th>Item</th><th>Status</th><th></th></tr></thead><tbody>';
  foreach(cpRichardList($kind) as $item){$label=$item['title']??($item['date'].' · '.$item['venue']);$thumbnail='';
   if($kind==='timeline'){$photo=(string)($item['image']??'');$thumbnail=preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$photo)?'<img src="'.cpEscape($photo).'" alt="" loading="lazy" width="88" height="62" style="width:88px;height:62px;object-fit:cover;margin-right:12px;vertical-align:middle">':'<span class="hint" style="margin-right:10px">No photo</span>';}
-  $body.='<tr><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
+  $statusAttr=$kind==='timeline'?' data-status="'.cpEscape($item['status']).'"':'';
+  $body.='<tr'.$statusAttr.'><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
  }
  $body.='</tbody></table></section><section class="panel"><h2>'.($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s')).'</h2><form method="post"'.($kind==='timeline'?' enctype="multipart/form-data"':'').'>'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
  if($kind==='articles')$body.=cpField('Title','title',$record['title']??'','text',true).cpArea('Article text (safe HTML: paragraphs, bold, links)','body',$record['body']??'',10);
