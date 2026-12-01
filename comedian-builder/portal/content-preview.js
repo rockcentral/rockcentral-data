@@ -8,7 +8,7 @@
   function update(){
    const date=(find('gig_date')?.value||'').trim();
    let day='--',month='DATE';
-   if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date)){
     const dt=new Date(date+'T12:00:00');
     if(!Number.isNaN(dt.getTime())){day=new Intl.DateTimeFormat('en-GB',{day:'2-digit'}).format(dt);month=new Intl.DateTimeFormat('en-GB',{month:'short'}).format(dt).toUpperCase()}
    }
@@ -41,7 +41,7 @@
     const element=permitted.has(tag)?document.createElement(tag.toLowerCase()):document.createDocumentFragment();
     if(tag==='A' && element instanceof HTMLAnchorElement){
       const rawHref=(node.getAttribute('href')||'').trim();
-      if(/^https?:\\/\\//i.test(rawHref)){element.href=rawHref;element.rel='noopener noreferrer';element.target='_blank';}
+      if(/^https?:\/\//i.test(rawHref)){element.href=rawHref;element.rel='noopener noreferrer';element.target='_blank';}
     }
     [...node.childNodes].forEach(child=>append(element,child));
     parent.append(element);
@@ -54,7 +54,7 @@
     const raw=body?.value||'';
     target('news-title').textContent=heading;
     const doc=new DOMParser().parseFromString(raw,'text/html');
-    const excerpt=(doc.body.textContent||'').replace(/\\s+/g,' ').trim();
+    const excerpt=(doc.body.textContent||'').replace(/\s+/g,' ').trim();
     target('news-excerpt').textContent=excerpt?(excerpt.length>155?excerpt.slice(0,152).trimEnd()+'…':excerpt):'The opening of your article will appear here.';
     const full=target('news-body');if(full)copySafeRichText(raw,full);
     const stamp=target('news-date');
