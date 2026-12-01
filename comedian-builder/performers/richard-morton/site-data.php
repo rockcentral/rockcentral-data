@@ -30,7 +30,7 @@ $gigs=array_map(static fn($g)=>[
 ],$homeGigs['shown']);
 echo json_encode([
  'sections'=>$legacy,
- 'layoutOrder'=>array_keys(array_filter($home,static fn($enabled)=>$enabled)),
+ 'layoutOrder'=>array_keys($home),
  'sectionStyles'=>array_reduce(array_keys(CP_SECTIONS),static function($all,$key)use($site){$all[$key]=cpSectionStyle($site['id'],$key);return $all;},[]),
  'contact'=>cpContactPublic($site),
  'articles'=>$legacy['news']?publicArticles('richard',3):[],
