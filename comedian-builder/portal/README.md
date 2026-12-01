@@ -77,3 +77,7 @@ The client JSON was downloaded through the signed-in Google Cloud UI and moved t
 **Not yet complete:** copy the credentials securely to hosting environment variables on deployment, install Composer libraries on the target, perform a signed-in browser login round trip, and test the correct pre-existing invited account linking. The OAuth client existing in Google is not evidence that production sign-in works. The separate LearningSetlist project's OAuth configuration was not changed.
 
 The Google project remains in Testing until the client area is live, privacy/brand configuration is complete and launch acceptance has passed. Do not add the comedians as OAuth test users or send invitations prematurely.
+
+
+## 1 December 2026: layout and manual-gig pilot
+The authenticated section selector/order editor, manual gig catalogue, site-scoped gig display preferences, designer-only available sections and per-section colour overrides are now deployed in private management. See [FEATURES-RELEASE-20261201.md](FEATURES-RELEASE-20261201.md) for tested behaviour and important public-renderer limitations. This does **not** yet replace any existing comedian's public gig feed or homepage markup.
