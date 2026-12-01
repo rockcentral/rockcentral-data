@@ -14,3 +14,17 @@
 
 /* Keep the visible milestone count below both status controls at all widths. */
 #timeline-filter-count{display:block;flex-basis:100%;width:100%;margin-left:0}
+
+/* Site section controls and manual gig editor. */
+.section-sort{display:grid;gap:9px;margin:20px 0}
+.section-sort-row{display:flex;align-items:center;gap:14px;background:#292c30;border:1px solid #555c63;border-radius:9px;padding:12px;min-height:62px}
+.section-sort-row.dragging{opacity:.55;border-color:#ffab5b}
+.section-sort-row.unavailable{opacity:.55}
+.section-sort-row .check-inline{margin:0;flex:1;min-width:0}
+.drag-handle{font-size:24px;cursor:grab;color:#c6c5c1;user-select:none}
+.section-actions{display:flex;gap:12px}
+.section-actions button{font-size:22px;padding:5px 12px;border:1px solid #74777d;border-radius:6px}
+.form-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+details{margin:20px 0;padding:14px 18px;border:1px solid #555c63;border-radius:8px}
+summary{cursor:pointer;font-weight:650}
+@media(max-width:600px){.section-sort-row{gap:8px;padding:9px}.section-actions{gap:5px}.section-actions button{padding:3px 7px}table{display:block;overflow-x:auto}}
