@@ -45,3 +45,11 @@ This receipt follows ADR-001-PERFORMER-URLS.md. It is a factual state record, no
 
 ## Clean-room Sarah Johnson test
 The new `public-gigs.php` is reusable without changing its code. The remaining homepage/press-site adapter should be generalised before evaluating Sarah's setup as code-free. Do not confuse a copied bespoke Richard homepage with a reusable site template.
+
+## 1 December 2026: homepage order regression fix
+- A live manual gig was published for 1 December 2026, but it appeared at the previous static gig section position, rather than directly after the introduction as selected in `backstage`.
+- Root causes: the JavaScript gig-list code referenced block-scoped `gigs`, `initialLimit` and `list` variables outside their scope, throwing before it reached section ordering. The original order implementation also substituted sections into their previous slots, leaving bespoke sections between supposedly adjacent managed sections.
+- Fix: move gig variables to the correct scope, send all saved section keys (including disabled sections), and move complete section DOM nodes in the selected order. Bespoke `in-conversation`, music/radio and archive preview sections stay attached to their logical parent section rather than being deleted or made editable. Timeline and news media paths were also updated to the new performer namespace.
+- Retest: JavaScript syntax checks; two standalone DOM-order regression checks for gigs after the introduction and gigs near the bottom; live browser confirmed Introduction → Live dates → Watch Richard, with the existing published gig intact.
+- Corrected the oversized `See all gigs` action, keeping it under the gig listing in the right column; verified the compact link visually in the browser.
+- Backups retained under `.comedian-builder/backups/portfolio-20261201/richard-gig-layout-fix/`. No gig records or published homepage preferences were changed.
