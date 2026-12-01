@@ -9,6 +9,11 @@ function cpSectionRows(array $site,array $settings): string {
   $body.='<div class="section-sort-row'.(!$isAllowed?' unavailable':'').'" draggable="true" data-key="'.cpEscape($key).'">';
   $body.='<span class="drag-handle" title="Drag to reorder">☷</span><input type="hidden" name="order[]" value="'.cpEscape($key).'">';
   $body.='<label class="check-inline"><input type="checkbox" name="enabled['.cpEscape($key).']" value="1" '.($visible&&$isAllowed?'checked':'').' '.(!$isAllowed?'disabled':'').'>'.cpEscape(CP_SECTIONS[$key]).'</label>';
+  // Bespoke companions are visible as a clear movement rule, not a hidden surprise.
+  if(($site['adapter']??'')==='richard'){
+   $companions=['about'=>'Includes bespoke interview section','testimonials'=>'Includes bespoke Music & Radio and archive preview'];
+   if(isset($companions[$key]))$body.='<span class="bespoke-companion-note" title="These bespoke sections move with this section and cannot be edited here">'.cpEscape($companions[$key]).'</span>';
+  }
   if($isAllowed && isset(CP_EDITABLE_SECTIONS[$key]))
     $body.='<a class="section-content-edit-link" href="/backstage/section-content/?site='.rawurlencode($site['id']).'&section='.rawurlencode($key).'">Edit content</a>';
   $body.='<span class="section-actions"><button type="button" class="plain move-up" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' up">↑</button><button type="button" class="plain move-down" aria-label="Move '.cpEscape(CP_SECTIONS[$key]).' down">↓</button></span></div>';
