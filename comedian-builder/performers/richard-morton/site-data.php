@@ -35,6 +35,7 @@ echo json_encode([
  'sectionStyles'=>array_reduce(array_keys(CP_SECTIONS),static function($all,$key)use($site){$all[$key]=cpSectionStyle($site['id'],$key);return $all;},[]),
  'contact'=>cpContactPublic($site),
  'standardContent'=>array_reduce(array_keys(CP_EDITABLE_SECTIONS),static function($all,$key)use($site){$all[$key]=cpStandardSectionPublic($site,$key);return $all;},[]),
+ 'quotesVisible'=>cpQuoteDisplayLimit($site),
  'articles'=>$legacy['news']?publicArticles('richard',3):[],
  'gigs'=>$legacy['gigs']?$gigs:[],
  'gigLimit'=>$homePrefs['limit'],
