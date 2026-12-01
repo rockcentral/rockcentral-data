@@ -74,7 +74,7 @@ function epkUploadPhoto(PDO $db, array $file, string $site='richard'): int {
     $info=@getimagesize((string)$file['tmp_name']);
     $mime=$info['mime']??'';
     $extension=match($mime){'image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp',default=>''};
-    if(!$extension || ($info[0]??0)<500 || ($info[1]??0)<500 || ($info[0]??0)>10000 || ($info[1]??0)>10000)
+    if(!$extension || ($info[0]??0)<500 || ($info[1]??0)<500 || ($info[0]??0)>10000 || ($info[1]??0)>10000 || (($info[0]??0)*($info[1]??0))>36000000)
         throw new RuntimeException('Upload a valid image between 500 and 10,000 pixels in each dimension');
     $root=epkPhotoRoot($site);
     if(!is_dir($root) && !mkdir($root,0700,true))throw new RuntimeException('Cannot prepare private photo storage');
