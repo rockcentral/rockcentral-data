@@ -151,6 +151,8 @@ if($path==='/backstage/content/'){
  $body=cpAlert($error).(isset($_GET['saved'])?cpAlert('Changes saved.','notice'):'');
  $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Website overview</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2>';
  if($kind==='timeline'){
+   $newUrl='/backstage/content/?site='.rawurlencode($site['id']).'&kind=timeline#timeline-editor';
+   $body.='<p class="timeline-add-action"><a class="button" href="'.cpEscape($newUrl).'">+ Add milestone</a></p>';
    $body.='<fieldset id="timeline-status-filters" class="timeline-status-filters"><legend>Show milestones</legend><label class="check-inline"><input type="checkbox" name="show_published" checked> Published</label><label class="check-inline"><input type="checkbox" name="show_draft" checked> Draft</label><span id="timeline-filter-count" role="status" aria-live="polite"></span></fieldset>';
  }
  $body.='<table id="'.($kind==='timeline'?'timeline-records':'content-records').'"><thead><tr><th>Item</th><th>Status</th><th></th></tr></thead><tbody>';
@@ -159,7 +161,9 @@ if($path==='/backstage/content/'){
   $statusAttr=$kind==='timeline'?' data-status="'.cpEscape($item['status']).'"':'';
   $body.='<tr'.$statusAttr.'><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
  }
- $body.='</tbody></table></section><section class="panel"><h2>'.($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s')).'</h2><form method="post"'.($kind==='timeline'?' enctype="multipart/form-data"':'').'>'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
+ $body.='</tbody></table></section><section class="panel"'.($kind==='timeline'?' id="timeline-editor"':'').'><h2>'.($kind==='timeline'?($id?'Edit milestone':'Add milestone'):($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s'))).'</h2>';
+ if($kind==='timeline' && $id){$body.='<p><a class="button subtle" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind=timeline#timeline-editor">+ Add a different milestone</a></p>';}
+ $body.='<form method="post"'.($kind==='timeline'?' enctype="multipart/form-data"':'').'>'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
  if($kind==='articles')$body.=cpField('Title','title',$record['title']??'','text',true).cpArea('Article text (safe HTML: paragraphs, bold, links)','body',$record['body']??'',10);
  elseif($kind==='gigs')$body.=cpField('Date','date',$record['date']??'','date',true).cpField('Time','time',$record['time']??'','time').cpField('Venue','venue',$record['venue']??'','text',true).cpField('Town','town',$record['town']??'').cpField('Ticket link','ticket_url',$record['ticket_url']??'','url');
  else {
