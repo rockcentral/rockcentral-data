@@ -113,3 +113,7 @@ summary{cursor:pointer;font-weight:650}
 .contact-live-preview p{margin:0 0 20px;color:inherit;max-width:63ch}
 .contact-preview-actions{display:flex;flex-wrap:wrap;gap:11px}
 .contact-preview-button{background:var(--contact-button);color:#fff;border:1px solid #1a1a1a;border-radius:5px;padding:12px 16px;font-weight:800;font-size:13px;overflow-wrap:anywhere}
+
+.contact-method-fieldset{display:grid;gap:8px}
+.contact-method-fieldset .check-inline{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:7px 4px!important;text-align:left!important;width:100%!important}
+.contact-method-fieldset .check-inline input[type="radio"]{display:inline-block!important;position:static!important;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;flex:0 0 18px!important;margin:0!important;padding:0!important;accent-color:#ff922b}
