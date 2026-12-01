@@ -88,7 +88,7 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   $body.=cpSectionRows($site,$settings);
   $body.='<div class="homepage-layout-actions"><button form="homepage-layout-form" name="action" value="save">Save layout draft</button><button form="homepage-layout-form" name="action" value="publish" class="subtle">Publish layout</button></div>';
   $open=(string)($_GET['open']??$opened);
-  if(isset(CP_SECTIONS[$open]))$body.='<script>document.addEventListener("DOMContentLoaded",()=>document.querySelector(\'[aria-controls="homepage-details-'.cpEscape($open).'"]\')?.click());</script>';
+  if(isset(CP_SECTIONS[$open]))$body.='<span id="homepage-open-section" data-open="'.cpEscape($open).'" hidden></span>';
   cpPage('backstage · Edit homepage',$body,$user);
  }
  if($path==='/designer/features/'){
