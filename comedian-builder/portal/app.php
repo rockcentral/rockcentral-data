@@ -189,7 +189,12 @@ if($path==='/backstage/content/'){
    }else{$body.='<p class="hint">No photograph on this milestone yet.</p>';}
    $body.=cpField('Photo description for screen readers','image_alt',$record['image_alt']??'').cpField('Order within the same year','sort_order',(string)($record['sort_order']??0),'number');
  }
- $status=$record['status']??'draft';$body.='<label class="field">Status<select name="status"><option value="draft" '.($status==='draft'?'selected':'').'>Private draft</option><option value="published" '.($status==='published'?'selected':'').'>Published</option></select></label><button>Save</button></form></section>';
+ $status=$record['status']??'draft';
+ if($kind==='articles'){
+  $body.='<div class="form-actions"><button type="submit" name="status" value="published">Save and publish</button><button type="submit" name="status" value="draft" class="subtle">Save as draft</button></div></form></section>';
+ }else{
+  $body.='<label class="field">Status<select name="status"><option value="draft" '.($status==='draft'?'selected':'').'>Private draft</option><option value="published" '.($status==='published'?'selected':'').'>Published</option></select></label><button>Save</button></form></section>';
+ }
  cpPage('backstage · '.$site['name'].' · '.$kind,$body,$user);
 }
 http_response_code(404);cpPage('Not found',cpAlert('This page does not exist.'),$user);
