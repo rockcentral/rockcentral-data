@@ -1,3 +1,5 @@
+> **Canonical URL decision (1 December 2026):** New hosted public performer websites belong under `/performers/{full-name-slug}/`, e.g. `/performers/richard-morton/`. The current `/Richard/` address is legacy/reference during migration. See [ADR-001-PERFORMER-URLS.md](ADR-001-PERFORMER-URLS.md). Older mentions of `/richard-morton/` as a top-level canonical URL are superseded. No public URL cutover has happened yet.
+
 # RockCentral comedian portfolio, `designer` and `backstage`
 
 **Status (1 December 2026): owner-only live pilot deployed and Google sign-in accepted.** See [DEPLOYMENT-RECEIPT-20261201.md](DEPLOYMENT-RECEIPT-20261201.md) for verified routes, backup receipt, remaining email/invitation and domain migration work. Public website content and LearningSetlist were not changed.
