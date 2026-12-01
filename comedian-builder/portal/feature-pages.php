@@ -70,6 +70,29 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   $body.='<button>Save available sections</button></form></section>';
   cpPage('designer · available sections',$body,$user);
  }
+ if($path==='/designer/section-style/'){
+  if(!$designer){http_response_code(403);exit('Forbidden');}
+  $available=$settings['allowed'];
+  $section=(string)($_POST['section_key']??$_GET['section']??($available[0]??'hero'));
+  if(!in_array($section,$available,true)){http_response_code(404);exit('Section unavailable');}
+  if($method==='POST')try{
+   cpCheckCsrf();cpSaveSectionStyle($site,$_POST);cpAudit($user['id'],$site['id'],'section.appearance.saved',$section);
+   cpRedirect('/designer/section-style/?site='.$sid.'&section='.rawurlencode($section).'&saved=1');
+  }catch(Throwable $e){$alert=$e->getMessage();}
+  $appearance=cpSectionStyle($site['id'],$section);
+  $body=cpAlert($alert).(isset($_GET['saved'])?cpAlert('Private section appearance saved.','notice'):'');
+  $body.='<p>Set the colours for an individual section. Leave a field blank to inherit the website design. Comedians cannot change these settings.</p>';
+  $body.='<p class="notice">A design draft only. The current public website does not change until its renderer is connected.</p>';
+  $body.='<section class="panel"><form method="get"><input type="hidden" name="site" value="'.cpEscape($site['id']).'"><label class="field">Choose section<select name="section">';
+  foreach($available as $key)$body.='<option value="'.cpEscape($key).'" '.($key===$section?'selected':'').'>'.cpEscape(CP_SECTIONS[$key]).'</option>';
+  $body.='</select></label><button class="subtle">Choose section</button></form>';
+  $body.='<form method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="section_key" value="'.cpEscape($section).'">';
+  $body.=cpField('Background colour (optional)','background',$appearance['background']).cpField('Text colour (optional)','text_colour',$appearance['text_colour']).cpField('Accent colour (optional)','accent',$appearance['accent']);
+  $body.='<button>Save section appearance</button></form></section>';
+  $style='background:'.cpEscape($appearance['background']?:'#222427').';color:'.cpEscape($appearance['text_colour']?:'#f5f1eb').';border-left:8px solid '.cpEscape($appearance['accent']?:'#ff922b').';';
+  $body.='<section class="panel"><h2>Private appearance sample</h2><div style="'. $style .'padding:28px;border-radius:8px"><strong>'.cpEscape(CP_SECTIONS[$section]).'</strong><p>Section colour preview. Not a live rendering of the site.</p></div></section>';
+  cpPage('designer · section appearance',$body,$user);
+ }
  if($path==='/designer/gigs-preferences/'){
   if(!$designer){http_response_code(403);exit('Forbidden');}
   if($method==='POST')try{cpCheckCsrf();cpGigPrefsSave($site,$_POST);cpAudit($user['id'],$site['id'],'gigs.display.updated');cpRedirect('/designer/gigs-preferences/?site='.$sid.'&saved=1');}catch(Throwable $e){$alert=$e->getMessage();}
