@@ -22,10 +22,28 @@ function cpAreaPrefsForm(string $name,array $prefs): string {
  $body.='</select></label><label class="check-inline"><input type="checkbox" name="'.cpEscape($name).'[show_more]" value="1" '.(!empty($prefs['show_more'])?'checked':'').'> '.($name==='home'?'Allow a Show more button':'Display Show more button').'</label></fieldset>';
  return $body;
 }
+function cpLayoutPreview(array $site,array $settings): string {
+ $body='<p class="notice">Private structural preview only. Your public website keeps its current look until its renderer is integrated.</p><section class="panel"><div class="preview-structure">';
+ foreach($settings['draft'] as $key=>$enabled){
+  if(!$enabled || !in_array($key,$settings['allowed'],true) || !isset(CP_SECTIONS[$key]))continue;
+  $body.='<section class="preview-section"><h2>'.cpEscape(CP_SECTIONS[$key]).'</h2>';
+  if($key==='gigs'){
+   $gigs=cpPublicManualGigs($site,'home');
+   if(!$gigs['shown'])$body.='<p>No published manual gigs yet.</p>';
+   else foreach($gigs['shown'] as $gig)$body.='<p>'.cpEscape($gig['gig_date']).' · '.cpEscape($gig['venue']).($gig['town']!==''?' · '.cpEscape($gig['town']):'').'</p>';
+   if($gigs['has_more'])$body.='<p class="hint">More gigs available</p>';
+  }else $body.='<p class="hint">Content for this section is provided by the site.</p>';
+  $body.='</section>';
+ }
+ return $body.'</div></section>';
+}
 function cpFeatureRoute(string $path,string $method,array $user,bool $designer): void {
  $site=cpRequireSite($user,cpRequestedSite());
  $settings=cpFeatureSettings($site);
  $sid=rawurlencode($site['id']);$alert='';$notice='';
+ if($path==='/backstage/preview/'){
+  cpPage('backstage · layout preview','<p><a href="/backstage/layout/?site='.$sid.'">← Back to layout</a></p>'.cpLayoutPreview($site,$settings),$user);
+ }
  if($path==='/backstage/layout/'){
   if($method==='POST')try{
    cpCheckCsrf();$act=(string)($_POST['action']??'save');
@@ -36,6 +54,7 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   $body=cpAlert($alert).(isset($_GET['saved'])?cpAlert('Homepage section choices saved.','notice'):'');
   $body.='<p>Choose which sections appear and in what order. Design, colours and typography are managed in designer.</p>';
   $body.='<p class="notice">This controls the portfolio layout configuration. The existing public website does not change until its renderer is connected.</p>';
+  $body.='<p><a class="button subtle" href="/backstage/preview/?site='.$sid.'">Preview section order</a></p>';
   $body.='<section class="panel"><form method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'">'.cpSectionRows($site,$settings).'<div class="form-actions"><button type="submit" name="action" value="save">Save draft</button><button type="submit" name="action" value="publish" class="subtle">Approve layout configuration</button></div></form></section>';
   cpPage('backstage · homepage layout',$body,$user);
  }
