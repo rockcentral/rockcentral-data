@@ -102,3 +102,14 @@ summary{cursor:pointer;font-weight:650}
 .archive-list-item strong{overflow-wrap:anywhere}
 .archive-list-item small{color:#bcbebf}
 .archive-editor-photo img{display:block;max-width:100%;max-height:320px;object-fit:contain;border-radius:6px;background:#131415}
+
+/* Contact and booking editor. Presentation-only preview, controlled by designer palette. */
+.contact-method-fieldset{border:1px solid #5f6265;border-radius:8px;padding:13px 16px;margin:17px 0}
+.contact-method-fieldset legend{font-weight:750;padding:0 7px}
+.contact-method-fieldset label{margin:9px 0}
+[data-contact-fields][hidden],.contact-preview-button[hidden]{display:none!important}
+.contact-live-preview{background:var(--contact-bg);color:var(--contact-ink);padding:clamp(20px,3vw,36px);border-radius:9px}
+.contact-live-preview h2{margin:0 0 12px;color:inherit;font-size:clamp(27px,3vw,38px)}
+.contact-live-preview p{margin:0 0 20px;color:inherit;max-width:63ch}
+.contact-preview-actions{display:flex;flex-wrap:wrap;gap:11px}
+.contact-preview-button{background:var(--contact-button);color:#fff;border:1px solid #1a1a1a;border-radius:5px;padding:12px 16px;font-weight:800;font-size:13px;overflow-wrap:anywhere}
