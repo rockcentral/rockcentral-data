@@ -7,6 +7,7 @@ require_once __DIR__.'/feature-pages.php';
 require_once __DIR__.'/client-dashboard.php';
 require_once __DIR__.'/content-previews.php';
 require_once __DIR__.'/archive-pages.php';
+require_once __DIR__.'/contact-pages.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
@@ -17,12 +18,12 @@ $method=$_SERVER['REQUEST_METHOD']??'GET';
 $error='';$notice='';$current=cpCurrentUser();
 function cpFormToken(): string {return '<input type="hidden" name="csrf" value="'.cpEscape(cpCsrf()).'">';}
 function cpPage(string $title,string $body,?array $user=null): never {
- $css='/comedian-assets/style.css?v=20261201-clientux2';
+ $css='/comedian-assets/style.css?v=20261201-contact1';
  $top='<header><div class="wrap top"><a class="brand" href="/backstage/">RockCentral <span>websites</span></a><nav>';
  if($user){if(cpDesigner($user))$top.='<a href="/designer/">designer</a> ';$top.='<a href="/backstage/">backstage</a> <form method="post" action="/backstage/logout/">'.cpFormToken().'<button class="plain">Sign out</button></form>';}
  else $top.='<a href="/backstage/login/">Sign in</a>';
  $top.='</nav></div></header>';
- echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"><script defer src="/comedian-assets/timeline-filter.js"></script><script defer src="/comedian-assets/section-order.js"></script><script defer src="/comedian-assets/gig-form.js"></script><script defer src="/comedian-assets/gigs-preferences.js"></script><script defer src="/comedian-assets/content-preview.js"></script></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
+ echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"><script defer src="/comedian-assets/timeline-filter.js"></script><script defer src="/comedian-assets/section-order.js"></script><script defer src="/comedian-assets/gig-form.js"></script><script defer src="/comedian-assets/gigs-preferences.js"></script><script defer src="/comedian-assets/content-preview.js"></script><script defer src="/comedian-assets/contact-editor.js"></script></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
 }
 function cpAlert(string $message,string $class='error'): string {return $message!==''?'<p role="alert" class="'.cpEscape($class).'">'.cpEscape($message).'</p>':'';}
 function cpField(string $label,string $name,string $value='',string $type='text',bool $required=false): string {
@@ -93,6 +94,7 @@ if($path==='/designer/invite/'){
  cpPage('Invite a comedian',cpAlert($error).cpAlert($notice,'notice').'<section class="panel compact"><form method="post">'.cpFormToken().cpField('Name','name','','text',true).cpField('Email','email','','email',true).'<label class="field">Website<select name="site">'.$options.'</select></label><button>Send invitation</button></form></section>',$user);
 }
 if($path==='/backstage/archive/')cpArchiveRoute($method,$user);
+if($path==='/backstage/contact/')cpContactEditorRoute($method,$user);
 if(in_array($path,['/backstage/layout/','/backstage/preview/','/backstage/gigs/','/designer/features/','/designer/gigs-preferences/','/designer/section-style/'],true))cpFeatureRoute($path,$method,$user,$isDesigner);
 if($path==='/backstage/')cpPage('backstage','<p class="lead">Your private publishing area. Choose your website to update its content.</p>'.cpSiteCards(cpSiteSelect($user),'backstage'),$user);
 if($path==='/designer/site/' || $path==='/backstage/site/'){
@@ -108,6 +110,7 @@ if($path==='/designer/site/' || $path==='/backstage/site/'){
  }
  if($site['adapter']==='richard')$body.='<a class="card" href="/backstage/archive/?site='.rawurlencode($site['id']).'"><strong>Comedy archive</strong><span>Posters and memorabilia</span></a>';
  if($site['adapter']==='richard')$body.='<a class="card" href="/backstage/epk/?site='.rawurlencode($site['id']).'"><strong>Press kit</strong><span>Biographies and publicity</span></a>';
+ $body.='<a class="card" href="/backstage/contact/?site='.rawurlencode($site['id']).'"><strong>Contact &amp; bookings</strong><span>How people can book this comedian</span></a>';
  $body.='<a class="card" href="/backstage/layout/?site='.rawurlencode($site['id']).'"><strong>Homepage sections</strong><span>Choose and arrange sections</span></a>';
  $body.='<a class="card" href="/backstage/gigs/?site='.rawurlencode($site['id']).'"><strong>Manual gigs</strong><span>Add, edit and publish gig records</span></a></div>';
  if($site['adapter']!=='richard')$body.='<p class="notice">This site is registered. Content migration is not enabled yet; the public website has not changed.</p>';
