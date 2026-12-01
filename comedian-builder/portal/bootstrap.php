@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 /** Private comedian portfolio runtime. Keep the file and SQLite outside public_html. */
+// Optional private hosting configuration, not included in source control or release artifacts.
+if (is_file(__DIR__.'/config.local.php')) require_once __DIR__.'/config.local.php';
 function cpConfig(string $key, ?string $default = null): string {
     $value = getenv('COMEDIAN_'.strtoupper($key));
     return $value === false ? ($default ?? '') : $value;
