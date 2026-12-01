@@ -87,6 +87,7 @@ if($path==='/designer/invite/'){
 }
 if($path==='/backstage/')cpPage('backstage','<p class="lead">Your private publishing area. Choose your website to update its content.</p>'.cpSiteCards(cpSiteSelect($user),'backstage'),$user);
 if($path==='/designer/site/' || $path==='/backstage/site/'){
+ if($path==='/designer/site/' && !$isDesigner){http_response_code(403);exit('Forbidden');}
  $site=cpRequireSite($user,(string)($_GET['id']??''));
  $area=$path==='/designer/site/'?'designer':'backstage';
  $body='<p class="lead">'.cpEscape($site['name']).' · '.cpEscape($site['slug']).'</p><div class="cards">';
