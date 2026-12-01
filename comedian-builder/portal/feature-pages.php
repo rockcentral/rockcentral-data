@@ -75,7 +75,11 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
    }
    throw new RuntimeException('Unknown action');
   }catch(Throwable $e){$alert=$e->getMessage();}
-  if(isset($_GET['duplicate']) && $record){$record=cpGigDuplicate($record);$id='';}
+  if($method==='POST' && $alert!=='' && in_array((string)($_POST['action']??''),['publish','save_draft'],true)){
+   // Keep values entered by the comedian, especially when a duplicate warning appears.
+   $record=array_merge($record??[],array_intersect_key($_POST,array_flip(['gig_date','start_time','venue','town','ticket_url'])));
+  }
+  if(isset($_GET['duplicate']) && $record && $method!=='POST'){$record=cpGigDuplicate($record);$id='';}
   $today=(new DateTimeImmutable('today',new DateTimeZone('Europe/London')))->format('Y-m-d');
   $list=cpGigList($site['id']);
   $body=cpAlert($alert).(isset($_GET['saved'])?cpAlert('Gig saved to the site catalogue.','notice'):'');
