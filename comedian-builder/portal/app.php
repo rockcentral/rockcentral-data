@@ -4,6 +4,7 @@ require_once __DIR__.'/auth.php';
 require_once __DIR__.'/design.php';
 require_once __DIR__.'/richard.php';
 require_once __DIR__.'/feature-pages.php';
+require_once __DIR__.'/client-dashboard.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
@@ -14,12 +15,12 @@ $method=$_SERVER['REQUEST_METHOD']??'GET';
 $error='';$notice='';$current=cpCurrentUser();
 function cpFormToken(): string {return '<input type="hidden" name="csrf" value="'.cpEscape(cpCsrf()).'">';}
 function cpPage(string $title,string $body,?array $user=null): never {
- $css='/comedian-assets/style.css?v=20261201-features1';
+ $css='/comedian-assets/style.css?v=20261201-clientux1';
  $top='<header><div class="wrap top"><a class="brand" href="/backstage/">RockCentral <span>websites</span></a><nav>';
  if($user){if(cpDesigner($user))$top.='<a href="/designer/">designer</a> ';$top.='<a href="/backstage/">backstage</a> <form method="post" action="/backstage/logout/">'.cpFormToken().'<button class="plain">Sign out</button></form>';}
  else $top.='<a href="/backstage/login/">Sign in</a>';
  $top.='</nav></div></header>';
- echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"><script defer src="/comedian-assets/timeline-filter.js"></script><script defer src="/comedian-assets/section-order.js"></script><script defer src="/comedian-assets/gig-form.js"></script><script defer src="/comedian-assets/gigs-preferences.js"></script></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
+ echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.cpEscape($title).' | RockCentral</title><link rel="stylesheet" href="'.$css.'"><script defer src="/comedian-assets/timeline-filter.js"></script><script defer src="/comedian-assets/section-order.js"></script><script defer src="/comedian-assets/gig-form.js"></script><script defer src="/comedian-assets/gigs-preferences.js"></script><script defer src="/comedian-assets/content-preview.js"></script></head><body>'.$top.'<main class="wrap"><h1>'.cpEscape($title).'</h1>'.$body.'</main><footer class="wrap">Private comedian website management · RockCentral Promotions</footer></body></html>';exit;
 }
 function cpAlert(string $message,string $class='error'): string {return $message!==''?'<p role="alert" class="'.cpEscape($class).'">'.cpEscape($message).'</p>':'';}
 function cpField(string $label,string $name,string $value='',string $type='text',bool $required=false): string {
@@ -95,6 +96,7 @@ if($path==='/designer/site/' || $path==='/backstage/site/'){
  if($path==='/designer/site/' && !$isDesigner){http_response_code(403);exit('Forbidden');}
  $site=cpRequireSite($user,(string)($_GET['id']??''));
  $area=$path==='/designer/site/'?'designer':'backstage';
+ if($area==='backstage')cpPage('backstage · '.$site['name'],cpClientDashboard($site),$user);
  $body='<p class="lead">'.cpEscape($site['name']).' · '.cpEscape($site['slug']).'</p><div class="cards">';
  if($site['adapter']==='richard'){
   foreach(['articles'=>'News','timeline'=>'Career timeline'] as $kind=>$label){
@@ -155,7 +157,8 @@ if($path==='/backstage/content/'){
  $id=max(0,(int)($_GET['record']??0));$record=$id?cpRichardGet($kind,$id):[];
  if($id&&!$record){http_response_code(404);exit('Record not found');}
  $body=cpAlert($error).(isset($_GET['saved'])?cpAlert('Changes saved.','notice'):'');
- $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Website overview</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2>';
+ $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Your dashboard</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2>';
+ if($kind==='articles')$body.='<p><a class="button" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind=articles#article-editor">+ Add news</a></p>';
  if($kind==='timeline'){
    $newUrl='/backstage/content/?site='.rawurlencode($site['id']).'&kind=timeline#timeline-editor';
    $body.='<p class="timeline-add-action"><a class="button" href="'.cpEscape($newUrl).'">+ Add milestone</a></p>';
@@ -167,10 +170,14 @@ if($path==='/backstage/content/'){
   $statusAttr=$kind==='timeline'?' data-status="'.cpEscape($item['status']).'"':'';
   $body.='<tr'.$statusAttr.'><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
  }
- $body.='</tbody></table></section><section class="panel"'.($kind==='timeline'?' id="timeline-editor"':'').'><h2>'.($kind==='timeline'?($id?'Edit milestone':'Add milestone'):($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s'))).'</h2>';
+ $body.='</tbody></table></section><section class="panel"'.($kind==='timeline'?' id="timeline-editor"':($kind==='articles'?' id="article-editor"':'')).'><h2>'.($kind==='timeline'?($id?'Edit milestone':'Add milestone'):($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s'))).'</h2>';
  if($kind==='timeline' && $id){$body.='<p><a class="button subtle" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind=timeline#timeline-editor">+ Add a different milestone</a></p>';}
  $body.='<form method="post"'.($kind==='timeline'?' enctype="multipart/form-data"':'').'>'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
- if($kind==='articles')$body.=cpField('Title','title',$record['title']??'','text',true).cpArea('Article text (safe HTML: paragraphs, bold, links)','body',$record['body']??'',10);
+ if($kind==='articles'){
+   if($id)$body.='<p><a href="/backstage/content/?site='.rawurlencode($site['id']).'&kind=articles#article-editor">+ Write a different article</a></p>';
+   $body.=cpField('Headline','title',$record['title']??'','text',true).cpArea('Article text (paragraphs, bold and links)','body',$record['body']??'',10);
+   $body.=cpNewsPreviewMarkup($site);
+ }
  elseif($kind==='gigs')$body.=cpField('Date','date',$record['date']??'','date',true).cpField('Time','time',$record['time']??'','time').cpField('Venue','venue',$record['venue']??'','text',true).cpField('Town','town',$record['town']??'').cpField('Ticket link','ticket_url',$record['ticket_url']??'','url');
  else {
    $body.=cpField('Year','year',(string)($record['year']??''),'number',true).cpField('Date label','date_label',$record['date_label']??'').cpField('Title','title',$record['title']??'','text',true).cpArea('Caption','caption',$record['caption']??'');
