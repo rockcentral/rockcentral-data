@@ -125,8 +125,8 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   $today=(new DateTimeImmutable('today',new DateTimeZone('Europe/London')))->format('Y-m-d');
   $list=cpGigList($site['id']);
   $body=cpAlert($alert).(isset($_GET['saved'])?cpAlert('Gig saved to the site catalogue.','notice'):'');
-  $body.='<p>Keep gig details simple. Existing public websites retain their current gig feeds until the new display renderer has been connected.</p>';
-  $body.='<section class="panel"><h2>Manual gigs</h2><p><a class="button" href="/backstage/gigs/?site='.$sid.'#gig-editor">+ Add gig</a></p><table><thead><tr><th>Date</th><th>Venue</th><th>Town</th><th>Status</th><th></th></tr></thead><tbody>';
+  $body.='<p><a href="/backstage/site/?id='.$sid.'">← Your dashboard</a></p><p>Add a date in a few steps. The preview shows what visitors will see once the new gigs component is connected to your site.</p>';
+  $body.='<section class="panel"><h2>Your gigs</h2><p><a class="button" href="/backstage/gigs/?site='.$sid.'#gig-editor">+ Add gig</a></p><table><thead><tr><th>Date</th><th>Venue</th><th>Town</th><th>Status</th><th></th></tr></thead><tbody>';
   foreach($list as $gig){
    $gId=rawurlencode($gig['id']);$base='/backstage/gigs/?site='.$sid.'&id='.$gId;
    $body.='<tr><td>'.cpEscape($gig['gig_date']).'</td><td>'.cpEscape($gig['venue']).'</td><td>'.cpEscape($gig['town']).'</td><td>'.cpEscape($gig['status']).'</td><td><a href="'.$base.'#gig-editor">Edit</a> · <a href="'.$base.'&duplicate=1#gig-editor">Duplicate</a></td></tr>';
@@ -141,6 +141,7 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   }
   $body.='</datalist>'.cpField('Town or city','town',(string)($record['town']??'')).cpField('Ticket link (optional)','ticket_url',(string)($record['ticket_url']??''),'url');
   $body.='<details><summary>More options</summary>'.cpField('Start time (optional)','start_time',(string)($record['start_time']??''),'time').'</details>';
+  $body.=cpGigPreviewMarkup($site);
   if($alert!=='' && str_contains($alert,'Possible duplicate'))$body.='<label class="check-inline"><input type="checkbox" name="confirm_duplicate" value="1"> I have checked and these are separate performances</label>';
   $body.='<div class="form-actions"><button name="action" value="publish">Save as published</button><button class="subtle" name="action" value="save_draft">Save as draft</button></div></form></section>';
   cpPage('backstage · gigs',$body,$user);
