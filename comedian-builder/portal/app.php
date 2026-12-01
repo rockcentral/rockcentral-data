@@ -48,7 +48,8 @@ function cpSiteCards(array $sites,string $area): string {
 if($path==='/backstage/login/' || $path==='/'){
  if($current)cpRedirect(cpDesigner($current)?'/designer/':'/backstage/');
  if($method==='POST')try{cpCheckCsrf();if(cpLogin((string)($_POST['email']??''),(string)($_POST['password']??''),(string)($_SERVER['REMOTE_ADDR']??'')))cpRedirect(cpDesigner(cpCurrentUser())?'/designer/':'/backstage/');$error='Email or password not recognised.';}catch(Throwable $e){$error='Unable to sign in.';}
- $html=cpAlert($error).'<section class="panel compact"><h2>Sign in to backstage</h2><form method="post">'.cpFormToken().cpField('Email address','email','','email',true).'<label class="field">Password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form><p><a href="/backstage/reset/">Forgotten your password?</a></p>';
+ $html=cpAlert($error).'<section class="panel compact"><h2>Sign in to backstage</h2><form method="post">'.cpFormToken().cpField('Email address','email','','email',true).'<label class="field">Password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form>';
+ if(cpMailReady())$html.='<p><a href="/backstage/reset/">Forgotten your password?</a></p>';
  if(cpGoogleReady())$html.='<p><a class="button subtle" href="/backstage/google/">Continue with Google</a></p>';
  $html.='</section>';
  cpPage('backstage',$html);
@@ -57,6 +58,7 @@ if($path==='/backstage/logout/' && $method==='POST'){
  cpCheckCsrf();cpAudit($current['id']??null,null,'logout');cpLogout();cpRedirect('/backstage/login/');
 }
 if($path==='/backstage/reset/' && !isset($_GET['token'])){
+ if(!cpMailReady()){http_response_code(503);cpPage('Password reset',cpAlert('Email password recovery is being configured. Please contact RockCentral.'));}
  if($method==='POST')try{cpCheckCsrf();cpRequestReset((string)($_POST['email']??''),(string)($_SERVER['REMOTE_ADDR']??''));$notice='If the email belongs to an account, we have sent a reset link.';}catch(Throwable $e){$error='The reset email could not be sent. Please contact RockCentral.';}
  cpPage('Reset your password',cpAlert($error).cpAlert($notice,'notice').'<section class="panel compact"><p>Enter the email address used for your account.</p><form method="post">'.cpFormToken().cpField('Email address','email','','email',true).'<button>Send reset link</button></form></section>',$current);
 }
@@ -77,10 +79,11 @@ if($path==='/backstage/google/callback/'){
 $user=cpRequireUser();$isDesigner=cpDesigner($user);
 if($path==='/designer/'){
  if(!$isDesigner){http_response_code(403);cpPage('Not authorised',cpAlert('You do not have designer access.'),$user);}
- cpPage('designer','<p class="lead">Manage every website in the RockCentral comedian portfolio. Open a site to edit its content or prepare design changes.</p>'.cpSiteCards(cpSites(),'designer').'<section class="panel"><h2>Accounts</h2><p>Invite a comedian to their site. Their invitation gives them a private backstage account, not design access.</p><a class="button" href="/designer/invite/">Invite a comedian</a></section>',$user);
+ cpPage('designer','<p class="lead">Manage every website in the RockCentral comedian portfolio. Open a site to edit its content or prepare design changes.</p>'.cpSiteCards(cpSites(),'designer').'<section class="panel"><h2>Accounts</h2><p>Invite a comedian to their site. Their invitation gives them a private backstage account, not design access.</p>'.(cpMailReady()?'<a class="button" href="/designer/invite/">Invite a comedian</a>':'<p class="hint">Email invitations are being configured.</p>').'</section>',$user);
 }
 if($path==='/designer/invite/'){
  if(!$isDesigner){http_response_code(403);exit('Forbidden');}
+ if(!cpMailReady()){http_response_code(503);cpPage('Invitations unavailable',cpAlert('Email invitations are being configured and are not available yet.'),$user);}
  if($method==='POST')try{cpCheckCsrf();$site=cpSite((string)($_POST['site']??''));if(!$site)throw new RuntimeException('Unknown site');cpSendInvite((string)$_POST['email'],(string)$_POST['name'],$site['id']);$notice='Invitation email sent.';}catch(Throwable $e){$error=$e->getMessage();}
  $options='';foreach(cpSites() as $site)$options.='<option value="'.cpEscape($site['id']).'">'.cpEscape($site['name']).'</option>';
  cpPage('Invite a comedian',cpAlert($error).cpAlert($notice,'notice').'<section class="panel compact"><form method="post">'.cpFormToken().cpField('Name','name','','text',true).cpField('Email','email','','email',true).'<label class="field">Website<select name="site">'.$options.'</select></label><button>Send invitation</button></form></section>',$user);
