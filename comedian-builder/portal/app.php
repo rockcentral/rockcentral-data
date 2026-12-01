@@ -12,7 +12,7 @@ require_once __DIR__.'/standard-section-pages.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
-header('Content-Security-Policy: default-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; form-action \'self\'; base-uri \'none\'; object-src \'none\'; frame-ancestors \'none\'');
+header('Content-Security-Policy: default-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; form-action \'self\'; base-uri \'none\'; object-src \'none\'; frame-src https://www.youtube-nocookie.com; frame-ancestors \'none\'');
 cpStartSession();cpSeedSites();
 $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
 $method=$_SERVER['REQUEST_METHOD']??'GET';
