@@ -160,3 +160,16 @@ function cpStandardSectionPublic(array $site,string $key):?array {
  if($key==='video')$out['video_id']=cpVideoId($out['video_url']);
  return $out;
 }
+
+function cpQuoteDisplayLimit(array $site):int {
+ $db=cpSectionContentDb();
+ $db->exec("CREATE TABLE IF NOT EXISTS site_section_display (site_id TEXT PRIMARY KEY REFERENCES sites(id), quotes_visible INTEGER NOT NULL DEFAULT 3)");
+ $q=$db->prepare('SELECT quotes_visible FROM site_section_display WHERE site_id=?');$q->execute([$site['id']]);
+ $n=(int)($q->fetchColumn()?:3);return max(1,min(10,$n));
+}
+function cpSaveQuoteDisplayLimit(array $site,int $n):void {
+ if($n<1||$n>10)throw new RuntimeException('Choose between 1 and 10 visible quotes.');
+ cpQuoteDisplayLimit($site);
+ cpDb()->prepare('INSERT INTO site_section_display(site_id,quotes_visible) VALUES(?,?) ON CONFLICT(site_id) DO UPDATE SET quotes_visible=excluded.quotes_visible')
+ ->execute([$site['id'],$n]);
+}
