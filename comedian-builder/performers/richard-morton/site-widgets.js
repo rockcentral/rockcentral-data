@@ -19,8 +19,6 @@
     const introduction=contact.querySelector('.contact-grid > div:first-child > p');
     if(introduction)introduction.textContent=booking.intro||'';
     const action=contact.querySelector('.contact-action');
-    const actionText=action?.querySelector(':scope > p');
-    if(actionText)actionText.textContent=booking.intro||'';
     const bookingButton=action?.querySelector('.ticket-shell a');
     const method=booking.method||'website';
     const hasWeb=['website','both'].includes(method)&&/^https:\/\//i.test(booking.booking_url||'');
