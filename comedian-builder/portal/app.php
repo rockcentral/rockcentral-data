@@ -45,7 +45,7 @@ function cpSiteSelect(array $user): array {
 function cpSiteCards(array $sites,string $area): string {
  if(!$sites)return '<p class="hint">No websites have been assigned to this account.</p>';
  $html='<div class="cards">';foreach($sites as $s){
- $html.='<a class="card" href="/'.cpEscape($area).'/site/?id='.rawurlencode($s['id']).'"><strong>'.cpEscape($s['name']).'</strong><span>'.cpEscape('/'.$s['slug'].'/').'</span><small>'.cpEscape($s['status']).'</small></a>';
+ $html.='<a class="card" href="/'.cpEscape($area).'/site/?id='.rawurlencode($s['id']).'"><strong>'.cpEscape($s['name']).'</strong><span>'.cpEscape(($s['status']==='pending')?'Not connected yet':($s['hosted_path']?:'/performers/'.$s['slug'].'/')).'</span><small>'.cpEscape($s['status']).'</small></a>';
  }return $html.'</div>';
 }
 // Public account routes: do not show if already authenticated (except resets).
