@@ -35,3 +35,6 @@ Status: initial owner-only live pilot. Do not invite comedian users yet.
 6. Finish brand/privacy information and appropriate Google app publishing status before expanding beyond approved test users.
 
 This is an owner-only pilot release, not final client handover.
+## Post-deployment safety improvement
+
+After the successful owner Google sign-in, the live password recovery/invitation UI was updated to detect unconfigured SMTP and avoid falsely implying an email was sent. The reset route now returns HTTP 503 with a truthful notice until mail is ready; the login page does not advertise a broken recovery link, and invite actions are disabled rather than creating unsent client invitations. The original application files were saved as `initial-auth.php` and `initial-app.php` in the private backup folder before this change. Targeted PHP syntax checks and the foundation test suite passed; subsequent HTTPS checks returned login 200, reset 503, LearningSetlist 200 and Richard home 200.
