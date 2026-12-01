@@ -79,13 +79,27 @@ function epkUploadPhoto(PDO $db, array $file, string $site='richard'): int {
     $root=epkPhotoRoot($site);
     if(!is_dir($root) && !mkdir($root,0700,true))throw new RuntimeException('Cannot prepare private photo storage');
     $name=bin2hex(random_bytes(20)).'.'.$extension;
+    if(!function_exists('imagecreatefromstring') || !function_exists('imagejpeg'))
+        throw new RuntimeException('Image processing is unavailable on this server');
+    $source=@imagecreatefromstring((string)file_get_contents($file['tmp_name']));
+    if(!$source) throw new RuntimeException('Cannot decode this image');
+    $width=imagesx($source);$height=imagesy($source);
+    $scale=min(1,960/max($width,$height));
+    $preview=imagecreatetruecolor(max(1,(int)round($width*$scale)),max(1,(int)round($height*$scale)));
+    imagefill($preview,0,0,imagecolorallocate($preview,255,255,255));
+    imagecopyresampled($preview,$source,0,0,0,0,imagesx($preview),imagesy($preview),$width,$height);
+    $previewPath=$root.'/'.$name.'.preview.jpg';
+    $previewOK=imagejpeg($preview,$previewPath,78);
+    imagedestroy($preview);imagedestroy($source);
+    if(!$previewOK) throw new RuntimeException('Cannot generate web-sized preview');
+    chmod($previewPath,0600);
     if(!move_uploaded_file((string)$file['tmp_name'],$root.'/'.$name))
         throw new RuntimeException('Could not store original photograph');
     chmod($root.'/'.$name,0600);
     try {
         $db->prepare('INSERT INTO epk_photos(filename,mime) VALUES(?,?)')->execute([$name,$mime]);
         return (int)$db->lastInsertId();
-    } catch(Throwable $e) { @unlink($root.'/'.$name);throw $e; }
+    } catch(Throwable $e) { @unlink($root.'/'.$name);@unlink($previewPath);throw $e; }
 }
 function epkUpdatePhoto(PDO $db, array $data): void {
     epkSchema($db);
@@ -113,9 +127,9 @@ function epkServePhoto(PDO $db, int $id, bool $download=false, string $site='ric
     $photo=$q->fetch();
     if(!$photo || !preg_match('/^[a-f0-9]{40}\.(jpg|png|webp)$/D',$photo['filename']))
         {http_response_code(404);exit('Not found');}
-    $path=epkPhotoRoot($site).'/'.$photo['filename'];
+    $path=epkPhotoRoot($site).'/'.$photo['filename'].($download?'':'.preview.jpg');
     if(!is_file($path)){http_response_code(404);exit('Not found');}
-    header('Content-Type: '.$photo['mime']);
+    header('Content-Type: '.($download?$photo['mime']:'image/jpeg'));
     header('Content-Length: '.filesize($path));
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: public, max-age=3600');
