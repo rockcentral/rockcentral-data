@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+ob_start(); // CLI output must not be sent before session ID rotation.
 $dir=sys_get_temp_dir().'/comedian-portfolio-test-'.bin2hex(random_bytes(6));mkdir($dir,0700,true);
 putenv('COMEDIAN_PRIVATE_ROOT='.$dir);
 putenv('COMEDIAN_ORIGIN=http://127.0.0.1:8088');
@@ -42,3 +43,5 @@ ok(cpVerifiedHostSite('RICHARD.EXAMPLE.TEST')['id']===$r['id'],'verified domain 
 try{cpAssignHost($k['id'],'richard.example.test',true);throw new RuntimeException('Domain collision accepted');}catch(PDOException $e){ok(true,'domain cannot be assigned to a second performer');}
 try{cpSaveDesign($r['id'],['accent'=>'#zzzzzz']);throw new RuntimeException('Bad colour accepted');}catch(RuntimeException $e){ok($e->getMessage()==='Use a valid hex colour','designer settings validated');}
 echo "ALL PORTFOLIO FOUNDATION TESTS PASSED\n";
+
+ob_end_flush();
