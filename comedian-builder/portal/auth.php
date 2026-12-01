@@ -163,9 +163,12 @@ function cpGoogleComplete(string $code,string $state): bool {
     if(!$claims || empty($claims['email_verified']) || empty($claims['sub']))return false;
     $email=mb_strtolower((string)($claims['email']??''));
     if(!filter_var($email,FILTER_VALIDATE_EMAIL))return false;
-    $q=cpDb()->prepare('SELECT * FROM users WHERE email=? COLLATE NOCASE AND disabled_at IS NULL AND verified_at IS NOT NULL');$q->execute([$email]);$user=$q->fetch();
-    if(!$user)return false; // Invited accounts only: no self-registration.
+    $q=cpDb()->prepare('SELECT * FROM users WHERE email=? COLLATE NOCASE AND disabled_at IS NULL');$q->execute([$email]);$user=$q->fetch();
+    if(!$user)return false; // Pre-created accounts only: no self-registration.
     if($user['google_subject'] && !hash_equals($user['google_subject'],(string)$claims['sub']))return false;
-    if(!$user['google_subject'])cpDb()->prepare('UPDATE users SET google_subject=? WHERE id=?')->execute([(string)$claims['sub'],$user['id']]);
+    // A verified Google email can verify a pre-provisioned account without email delivery.
+    // Never change an already linked Google subject.
+    if(!$user['google_subject'])cpDb()->prepare('UPDATE users SET google_subject=?,verified_at=COALESCE(verified_at,CURRENT_TIMESTAMP) WHERE id=?')->execute([(string)$claims['sub'],$user['id']]);
+    else if(!$user['verified_at'])cpDb()->prepare('UPDATE users SET verified_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$user['id']]);
     cpEstablishSession($user['id']);cpAudit($user['id'],null,'login.google');return true;
 }
