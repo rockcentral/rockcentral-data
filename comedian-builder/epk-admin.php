@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,3).'/.comedian-builder/core.php';
-require dirname(__DIR__,3).'/.comedian-builder/epk-core.php';
+require dirname(__DIR__,4).'/.comedian-builder/core.php';
+require dirname(__DIR__,4).'/.comedian-builder/epk-core.php';
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
