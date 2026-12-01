@@ -169,7 +169,7 @@ function cpGigVenueSuggestions(string $siteId): array {
  }
  return $venues;
 }
-function cpPublicManualGigs(array $site,string $area='page'): array {
+function cpPublicManualGigs(array $site,string $area='page',bool $includeAll=false): array {
  $prefs=cpFeatureSettings($site)['gig_prefs'][$area]??cpDefaultGigPrefs()[$area];
  $sql="SELECT gig_date,start_time,venue,town,ticket_url FROM manual_gigs WHERE site_id=? AND status='published'";
  $args=[$site['id']];
@@ -177,5 +177,5 @@ function cpPublicManualGigs(array $site,string $area='page'): array {
  $sql.=' ORDER BY gig_date ASC,start_time ASC';
  $q=cpFeatureDb()->prepare($sql);$q->execute($args);$rows=$q->fetchAll();
  $limit=$prefs['limit']??10;
- return ['shown'=>$limit==='all'?$rows:array_slice($rows,0,(int)$limit),'total'=>count($rows),'has_more'=>$limit!=='all'&& !empty($prefs['show_more']) &&count($rows)>(int)$limit];
+ return ['shown'=>$includeAll||$limit==='all'?$rows:array_slice($rows,0,(int)$limit),'total'=>count($rows),'has_more'=>$limit!=='all'&& !empty($prefs['show_more']) &&count($rows)>(int)$limit];
 }
