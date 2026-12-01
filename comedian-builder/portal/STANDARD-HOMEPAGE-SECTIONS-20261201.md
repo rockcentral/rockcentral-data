@@ -15,7 +15,7 @@ Status: Live in backstage; public renderer connected; **existing public content 
 The layout engine orders **whole DOM sections**, preserving their images, embeds, event handlers, scripts and IDs. No editable section moves into a static "slot". The current Richard-specific bespoke group attachments are:
 - In Richard's own words (conversation/interview) follows **About me**
 - Music & Radio and Behind the shows (archive preview) follow **Quotes & testimonials**
-These attachments are intentionally site-specific, not features copied into every new comedian's site. They are **not visible as separate editable blocks** in backstage today; moving Quotes also moves the attached Music & Radio and archive preview. This rule is important to surface in a future UX review before granting clients independent layout control. Protected fixed-position bespoke blocks could be modelled as locked blocks in a future version, but have **not** been implemented in this release.
+These attachments are intentionally site-specific, not features copied into every new comedian's site. They are **not separate editable blocks**, but the homepage editor now explicitly labels these companion relationships beside About and Quotes. Moving Quotes also moves the attached Music & Radio and archive preview. This rule is important to surface in a future UX review before granting clients independent layout control. Protected fixed-position bespoke blocks could be modelled as locked blocks in a future version, but have **not** been implemented in this release.
 
 ## Safety and verification
 - Existing portfolio foundation suite and section feature tests passed.
