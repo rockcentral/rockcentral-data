@@ -1,6 +1,6 @@
 # RockCentral comedian portfolio, `designer` and `backstage`
 
-**Status (1 December 2026): source-built development candidate, not deployed to the live websites.** The first four phases are represented in code, but deployment, signed-in browser acceptance, domain mapping and Google credentials remain outstanding. Public content has not been changed.
+**Status (1 December 2026): owner-only live pilot deployed and Google sign-in accepted.** See [DEPLOYMENT-RECEIPT-20261201.md](DEPLOYMENT-RECEIPT-20261201.md) for verified routes, backup receipt, remaining email/invitation and domain migration work. Public website content and LearningSetlist were not changed.
 
 ## What is implemented
 
