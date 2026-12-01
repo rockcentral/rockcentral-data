@@ -97,6 +97,7 @@ if($path==='/designer/invite/'){
 if($path==='/backstage/archive/')cpArchiveRoute($method,$user);
 if($path==='/backstage/contact/')cpContactEditorRoute($method,$user);
 if($path==='/backstage/section-content/')cpStandardEditorRoute($method,$user);
+if($path==='/designer/section-display/')cpStandardDisplayRoute($method,$user);
 if(in_array($path,['/backstage/layout/','/backstage/preview/','/backstage/gigs/','/designer/features/','/designer/gigs-preferences/','/designer/section-style/'],true))cpFeatureRoute($path,$method,$user,$isDesigner);
 if($path==='/backstage/')cpPage('backstage','<p class="lead">Your private publishing area. Choose your website to update its content.</p>'.cpSiteCards(cpSiteSelect($user),'backstage'),$user);
 if($path==='/designer/site/' || $path==='/backstage/site/'){
@@ -116,7 +117,7 @@ if($path==='/designer/site/' || $path==='/backstage/site/'){
  $body.='<a class="card" href="/backstage/layout/?site='.rawurlencode($site['id']).'"><strong>Homepage sections</strong><span>Choose and arrange sections</span></a>';
  $body.='<a class="card" href="/backstage/gigs/?site='.rawurlencode($site['id']).'"><strong>Manual gigs</strong><span>Add, edit and publish gig records</span></a></div>';
  if($site['adapter']!=='richard')$body.='<p class="notice">This site is registered. Content migration is not enabled yet; the public website has not changed.</p>';
- if($isDesigner){$body.='<section class="panel"><h2>Designer tools</h2><p>Visual styling and feature availability remain under designer control.</p><div class="form-actions"><a class="button" href="/designer/design/?site='.rawurlencode($site['id']).'">Design draft</a><a class="button subtle" href="/designer/features/?site='.rawurlencode($site['id']).'">Available sections</a><a class="button subtle" href="/designer/section-style/?site='.rawurlencode($site['id']).'">Section appearance</a><a class="button subtle" href="/designer/gigs-preferences/?site='.rawurlencode($site['id']).'">Gig display preferences</a></div></section>';}
+ if($isDesigner){$body.='<section class="panel"><h2>Designer tools</h2><p>Visual styling and feature availability remain under designer control.</p><div class="form-actions"><a class="button" href="/designer/design/?site='.rawurlencode($site['id']).'">Design draft</a><a class="button subtle" href="/designer/features/?site='.rawurlencode($site['id']).'">Available sections</a><a class="button subtle" href="/designer/section-style/?site='.rawurlencode($site['id']).'">Section appearance</a><a class="button subtle" href="/designer/gigs-preferences/?site='.rawurlencode($site['id']).'">Gig display preferences</a><a class="button subtle" href="/designer/section-display/?site='.rawurlencode($site['id']).'">Quote display</a></div></section>';}
  if($site['public_url'])$body.='<p><a href="'.cpEscape($site['public_url']).'" target="_blank" rel="noopener noreferrer">Open public website</a></p>';
  cpPage($area.' · '.$site['name'],$body,$user);
 }
