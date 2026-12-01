@@ -11,3 +11,6 @@
 #timeline-filter-count{color:#c6c5c1;font-size:14px;margin-left:auto}
 #timeline-records tr[hidden]{display:none}
 @media(max-width:680px){#timeline-filter-count{width:100%;margin-left:0}}
+
+/* Keep the visible milestone count below both status controls at all widths. */
+#timeline-filter-count{display:block;flex-basis:100%;width:100%;margin-left:0}
