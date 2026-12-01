@@ -59,3 +59,21 @@ function cpQuoteEditorRow(int $i,array $quote):string {
  cpField('Source','quotes['.$i.'][source]',(string)($quote['source']??'')).
  '<label class="check-inline"><input type="checkbox" name="quotes['.$i.'][published]" value="1" '.(!empty($quote['published'])?'checked':'').'> Publish this quotation</label></div>';
 }
+
+function cpStandardDisplayRoute(string $method,array $user):never {
+ if(!cpDesigner($user)){http_response_code(403);exit('Forbidden');}
+ $site=cpRequireSite($user,cpRequestedSite());$sid=rawurlencode($site['id']);$error='';
+ if($method==='POST')try{
+  cpCheckCsrf();cpSaveQuoteDisplayLimit($site,(int)($_POST['quotes_visible']??0));
+  cpAudit($user['id'],$site['id'],'quotes.display.updated');
+  cpRedirect('/designer/section-display/?site='.$sid.'&saved=1');
+ }catch(Throwable $e){$error=$e->getMessage();}
+ $value=cpQuoteDisplayLimit($site);
+ $body=cpAlert($error).(isset($_GET['saved'])?cpAlert('Quote display settings saved.','notice'):'');
+ $body.='<p>Choose how many published quotations appear on the homepage. The comedian manages which quotes are published, but cannot change this design choice.</p>';
+ $body.='<form method="post" class="panel">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'">';
+ $body.='<label class="field">Number of quotes to show<select name="quotes_visible">';
+ foreach([1,2,3,4,5,6,8,10] as $number)$body.='<option value="'.$number.'" '.($number===$value?'selected':'').'>'.$number.'</option>';
+ $body.='</select></label><button>Save quote display</button></form>';
+ cpPage('designer · Quotes & testimonials',$body,$user);
+}
