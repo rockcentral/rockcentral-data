@@ -85,7 +85,30 @@ function cpSendEmail(string $to,string $subject,string $body): bool {
     if(!filter_var($sender,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Email sender is not configured');
     if(!filter_var($to,FILTER_VALIDATE_EMAIL))throw new RuntimeException('Invalid recipient');
     if(str_contains($subject,"\r")||str_contains($subject,"\n"))throw new RuntimeException('Invalid subject');
-    return mail($to,$subject,$body,['From'=>$sender,'Content-Type'=>'text/plain; charset=UTF-8']);
+    if(!is_file(__DIR__.'/vendor/autoload.php'))throw new RuntimeException('Mail library is not installed');
+    $host=cpConfig('SMTP_HOST');$user=cpConfig('SMTP_USERNAME');$password=cpConfig('SMTP_PASSWORD');
+    if($host===''||$user===''||$password==='')throw new RuntimeException('SMTP transport is not configured');
+    $port=(int)cpConfig('SMTP_PORT','587');
+    $encryption=strtolower(cpConfig('SMTP_ENCRYPTION','tls'));
+    if($port<1||$port>65535 || !in_array($encryption,['tls','ssl'],true))throw new RuntimeException('Invalid SMTP settings');
+    require_once __DIR__.'/vendor/autoload.php';
+    $mail=new PHPMailer\PHPMailer\PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host=$host;
+    $mail->Port=$port;
+    $mail->SMTPAuth=true;
+    $mail->Username=$user;
+    $mail->Password=$password;
+    $mail->SMTPSecure=$encryption==='ssl'
+        ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
+        : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->CharSet='UTF-8';
+    $mail->setFrom($sender,'RockCentral backstage');
+    $mail->addAddress($to);
+    $mail->Subject=$subject;
+    $mail->Body=$body;
+    $mail->isHTML(false);
+    return $mail->send();
 }
 function cpSendInvite(string $email,string $name,string $siteId): void {
     $invite=cpInvite($email,$name,$siteId);
@@ -100,8 +123,14 @@ function cpRequestReset(string $email,string $ip): void {
     if(!$id)return; // Same response for recognised and unknown emails.
     $token=cpMakeToken($id,'reset',1800);
     $url=cpOrigin().'/backstage/reset/?token='.$token;
-    if(!cpSendEmail($email,'Reset your backstage password',"A password reset was requested. This link expires in 30 minutes:\n".$url."\n\nIf you didn't request this, ignore the message."))throw new RuntimeException('Reset email delivery failed');
-    cpAudit((string)$id,null,'auth.reset.sent');
+    try {
+        if(cpSendEmail($email,'Reset your backstage password',"A password reset was requested. This link expires in 30 minutes:\n".$url."\n\nIf you didn't request this, ignore the message.")) {
+            cpAudit((string)$id,null,'auth.reset.sent');
+        } else cpAudit((string)$id,null,'auth.reset.delivery_failed');
+    } catch(Throwable $e) {
+        // Preserve indistinguishable public responses for known and unknown addresses.
+        cpAudit((string)$id,null,'auth.reset.delivery_failed');
+    }
 }
 function cpGoogleReady(): bool {
     return cpConfig('GOOGLE_CLIENT_ID')!=='' && cpConfig('GOOGLE_CLIENT_SECRET')!=='' && is_file(__DIR__.'/vendor/autoload.php');
