@@ -145,16 +145,27 @@ if($path==='/backstage/content/'){
  if(!cpRichardAvailable()){http_response_code(503);cpPage('Integration unavailable',cpAlert('Richard’s existing private CMS has not been connected to this installation.'),$user);}
  $kind=(string)($_GET['kind']??$_POST['kind']??'articles');
  if(!in_array($kind,['articles','gigs','timeline'],true)){http_response_code(404);exit('Not found');}
- if($method==='POST')try{cpCheckCsrf();cpRichardSave($kind,$_POST);cpAudit($user['id'],$site['id'],'content.'.$kind.'.saved');cpRedirect('/backstage/content/?site='.rawurlencode($site['id']).'&kind='.$kind.'&saved=1');}catch(Throwable $e){$error=$e->getMessage();}
+ if($method==='POST')try{cpCheckCsrf();cpRichardSave($kind,$_POST,$_FILES);cpAudit($user['id'],$site['id'],'content.'.$kind.'.saved');cpRedirect('/backstage/content/?site='.rawurlencode($site['id']).'&kind='.$kind.'&saved=1');}catch(Throwable $e){$error=$e->getMessage();}
  $id=max(0,(int)($_GET['record']??0));$record=$id?cpRichardGet($kind,$id):[];
  if($id&&!$record){http_response_code(404);exit('Record not found');}
  $body=cpAlert($error).(isset($_GET['saved'])?cpAlert('Changes saved.','notice'):'');
  $body.='<p><a href="/backstage/site/?id='.rawurlencode($site['id']).'">← Website overview</a></p><section class="panel"><h2>'.cpEscape(ucfirst($kind)).'</h2><table><thead><tr><th>Item</th><th>Status</th><th></th></tr></thead><tbody>';
- foreach(cpRichardList($kind) as $item){$label=$item['title']??($item['date'].' · '.$item['venue']);$body.='<tr><td>'.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';}
- $body.='</tbody></table></section><section class="panel"><h2>'.($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s')).'</h2><form method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
+ foreach(cpRichardList($kind) as $item){$label=$item['title']??($item['date'].' · '.$item['venue']);$thumbnail='';
+  if($kind==='timeline'){$photo=(string)($item['image']??'');$thumbnail=preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$photo)?'<img src="'.cpEscape($photo).'" alt="" loading="lazy" style="max-width:88px;max-height:62px;object-fit:cover;margin-right:12px;vertical-align:middle">':'<span class="hint" style="margin-right:10px">No photo</span>';}
+  $body.='<tr><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
+ }
+ $body.='</tbody></table></section><section class="panel"><h2>'.($id?'Edit':'Add').' '.cpEscape(rtrim($kind,'s')).'</h2><form method="post"'.($kind==='timeline'?' enctype="multipart/form-data"':'').'>'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="kind" value="'.cpEscape($kind).'"><input type="hidden" name="id" value="'.$id.'">';
  if($kind==='articles')$body.=cpField('Title','title',$record['title']??'','text',true).cpArea('Article text (safe HTML: paragraphs, bold, links)','body',$record['body']??'',10);
  elseif($kind==='gigs')$body.=cpField('Date','date',$record['date']??'','date',true).cpField('Time','time',$record['time']??'','time').cpField('Venue','venue',$record['venue']??'','text',true).cpField('Town','town',$record['town']??'').cpField('Ticket link','ticket_url',$record['ticket_url']??'','url');
- else $body.=cpField('Year','year',(string)($record['year']??''),'number',true).cpField('Date label','date_label',$record['date_label']??'').cpField('Title','title',$record['title']??'','text',true).cpArea('Caption','caption',$record['caption']??'').cpField('Image description','image_alt',$record['image_alt']??'');
+ else {
+   $body.=cpField('Year','year',(string)($record['year']??''),'number',true).cpField('Date label','date_label',$record['date_label']??'').cpField('Title','title',$record['title']??'','text',true).cpArea('Caption','caption',$record['caption']??'');
+   $image=(string)($record['image']??'');
+   $body.='<label class="field">Timeline photograph (JPEG, PNG or WebP, up to 4 MB)<input type="file" name="timeline_image" accept="image/jpeg,image/png,image/webp"></label>';
+   if(preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)){
+     $body.='<div class="panel"><p>Current photograph</p><img src="'.cpEscape($image).'" alt="'.cpEscape($record['image_alt']??'Timeline photograph').'" style="max-width:100%;max-height:260px;object-fit:contain"><label><input type="checkbox" name="remove_image" value="1"> Remove this photograph</label></div>';
+   }else{$body.='<p class="hint">No photograph on this milestone yet.</p>';}
+   $body.=cpField('Photo description for screen readers','image_alt',$record['image_alt']??'').cpField('Order within the same year','sort_order',(string)($record['sort_order']??0),'number');
+ }
  $status=$record['status']??'draft';$body.='<label class="field">Status<select name="status"><option value="draft" '.($status==='draft'?'selected':'').'>Private draft</option><option value="published" '.($status==='published'?'selected':'').'>Published</option></select></label><button>Save</button></form></section>';
  cpPage('backstage · '.$site['name'].' · '.$kind,$body,$user);
 }
