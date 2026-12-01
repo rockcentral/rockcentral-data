@@ -18,7 +18,7 @@ function cpAreaPrefsForm(string $name,array $prefs): string {
  $body='<fieldset class="panel"><legend>'.cpEscape($labels[$name]).'</legend>';
  $body.='<label class="check-inline"><input type="checkbox" name="'.cpEscape($name).'[hide_past]" value="1" '.(!empty($prefs['hide_past'])?'checked':'').'> Automatically hide past gigs</label>';
  $body.='<label class="field">Initially display<select name="'.cpEscape($name).'[limit]">';
- foreach(['5'=>'5 gigs','10'=>'10 gigs','20'=>'20 gigs','all'=>'All gigs'] as $n=>$label)$body.='<option value="'.$n.'" '.((string)$prefs['limit']===$n?'selected':'').'>'.cpEscape($label).'</option>';
+ foreach(['5'=>'5 gigs','10'=>'10 gigs','20'=>'20 gigs','all'=>'All gigs'] as $n=>$label)$body.='<option value="'.$n.'" '.((string)$prefs['limit']===(string)$n?'selected':'').'>'.cpEscape($label).'</option>';
  $body.='</select></label><label class="check-inline"><input type="checkbox" name="'.cpEscape($name).'[show_more]" value="1" '.(!empty($prefs['show_more'])?'checked':'').'> '.($name==='home'?'Allow a Show more button':'Display Show more button').'</label></fieldset>';
  return $body;
 }
