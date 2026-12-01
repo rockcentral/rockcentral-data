@@ -92,3 +92,6 @@ The first EPK content management implementation is committed, **NOT deployed or 
 
 ### Standard EPK copy-bio behaviour
 All sites using the reusable EPK public template provide a copy button for each non-empty short, medium and full biography. This matches existing RockCentral EPK conventions (Kevin Daniel and RECALCULATING): copy plain text with original paragraph breaks; show temporary 'Copied' feedback; use a fallback for browsers without Clipboard API. Implemented in `epk-public.php` on 1 December 2026, awaiting deployment alongside the EPK release.
+
+## Four-site central Studio migration (approved 1 December 2026)
+See [PORTFOLIO-STUDIO-ROADMAP.md](PORTFOLIO-STUDIO-ROADMAP.md) for the approved central owner/editor account system, password and Google login, role permissions, shared image/EPK services, stable `/studio/` access under RockCentral paths and independent domains, and the individual Richard/Kevin/Dawn/Anthony migration and test criteria. Specification committed, not deployed. Keep each existing public site and data feed unchanged until migration verification.
