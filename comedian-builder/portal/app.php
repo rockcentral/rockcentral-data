@@ -6,6 +6,7 @@ require_once __DIR__.'/richard.php';
 require_once __DIR__.'/feature-pages.php';
 require_once __DIR__.'/client-dashboard.php';
 require_once __DIR__.'/content-previews.php';
+require_once __DIR__.'/archive-pages.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
@@ -91,6 +92,7 @@ if($path==='/designer/invite/'){
  $options='';foreach(cpSites() as $site)$options.='<option value="'.cpEscape($site['id']).'">'.cpEscape($site['name']).'</option>';
  cpPage('Invite a comedian',cpAlert($error).cpAlert($notice,'notice').'<section class="panel compact"><form method="post">'.cpFormToken().cpField('Name','name','','text',true).cpField('Email','email','','email',true).'<label class="field">Website<select name="site">'.$options.'</select></label><button>Send invitation</button></form></section>',$user);
 }
+if($path==='/backstage/archive/')cpArchiveRoute($method,$user);
 if(in_array($path,['/backstage/layout/','/backstage/preview/','/backstage/gigs/','/designer/features/','/designer/gigs-preferences/','/designer/section-style/'],true))cpFeatureRoute($path,$method,$user,$isDesigner);
 if($path==='/backstage/')cpPage('backstage','<p class="lead">Your private publishing area. Choose your website to update its content.</p>'.cpSiteCards(cpSiteSelect($user),'backstage'),$user);
 if($path==='/designer/site/' || $path==='/backstage/site/'){
@@ -104,6 +106,7 @@ if($path==='/designer/site/' || $path==='/backstage/site/'){
    $body.='<a class="card" href="/backstage/content/?site='.rawurlencode($site['id']).'&kind='.$kind.'"><strong>'.cpEscape($label).'</strong><span>Edit content</span></a>';
   }
  }
+ if($site['adapter']==='richard')$body.='<a class="card" href="/backstage/archive/?site='.rawurlencode($site['id']).'"><strong>Comedy archive</strong><span>Posters and memorabilia</span></a>';
  if($site['adapter']==='richard')$body.='<a class="card" href="/backstage/epk/?site='.rawurlencode($site['id']).'"><strong>Press kit</strong><span>Biographies and publicity</span></a>';
  $body.='<a class="card" href="/backstage/layout/?site='.rawurlencode($site['id']).'"><strong>Homepage sections</strong><span>Choose and arrange sections</span></a>';
  $body.='<a class="card" href="/backstage/gigs/?site='.rawurlencode($site['id']).'"><strong>Manual gigs</strong><span>Add, edit and publish gig records</span></a></div>';
