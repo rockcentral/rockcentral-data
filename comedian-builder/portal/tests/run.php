@@ -5,6 +5,7 @@ putenv('COMEDIAN_PRIVATE_ROOT='.$dir);
 putenv('COMEDIAN_ORIGIN=http://127.0.0.1:8088');
 require dirname(__DIR__).'/auth.php';
 require dirname(__DIR__).'/design.php';
+cpStartSession();
 function ok(bool $condition,string $message):void{if(!$condition)throw new RuntimeException('FAILED: '.$message);echo "PASS $message\n";}
 cpSeedSites();$sites=cpSites();ok(count($sites)===4,'4 registered sites');
 $r=cpSite('richard-morton');$k=cpSite('kevin-daniel');
@@ -25,6 +26,7 @@ $token=cpMakeToken($u,'invite',1800);
 ok(cpRedeemToken($token,'invite','a-secure-unique-password-42'),'invite can be redeemed');
 ok(!cpRedeemToken($token,'invite','a-secure-unique-password-42'),'invite cannot be reused');
 ok(cpLogin('richard@example.test','a-secure-unique-password-42','test-ip'),'password login succeeds');
+ok(cpCurrentUser()['id']===$u,'login establishes user session');
 ok(!cpLogin('richard@example.test','wrong','test-ip2'),'wrong password rejected');
 $reset=cpMakeToken($u,'reset',1800);
 ok(cpRedeemToken($reset,'reset','another-secure-password-123'),'password reset succeeds');
