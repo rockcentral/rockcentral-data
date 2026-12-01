@@ -167,7 +167,7 @@ if($path==='/backstage/content/'){
  }
  $body.='<table id="'.($kind==='timeline'?'timeline-records':'content-records').'"><thead><tr><th>Item</th><th>Status</th><th></th></tr></thead><tbody>';
  foreach(cpRichardList($kind) as $item){$label=$item['title']??($item['date'].' · '.$item['venue']);$thumbnail='';
-  if($kind==='timeline'){$photo=(string)($item['image']??'');$thumbnail=preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$photo)?'<img src="'.cpEscape($photo).'" alt="" loading="lazy" width="88" height="62" style="width:88px;height:62px;object-fit:cover;margin-right:12px;vertical-align:middle">':'<span class="hint" style="margin-right:10px">No photo</span>';}
+  if($kind==='timeline'){$photo=(string)($item['image']??'');$thumbnail=preg_match('#^/performers/richard-morton/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$photo)?'<img src="'.cpEscape($photo).'" alt="" loading="lazy" width="88" height="62" style="width:88px;height:62px;object-fit:cover;margin-right:12px;vertical-align:middle">':'<span class="hint" style="margin-right:10px">No photo</span>';}
   $statusAttr=$kind==='timeline'?' data-status="'.cpEscape($item['status']).'"':'';
   $body.='<tr'.$statusAttr.'><td>'.$thumbnail.cpEscape($label).'</td><td>'.cpEscape($item['status']).'</td><td><a href="?site='.rawurlencode($site['id']).'&kind='.$kind.'&record='.$item['id'].'">Edit</a></td></tr>';
  }
@@ -184,7 +184,7 @@ if($path==='/backstage/content/'){
    $body.=cpField('Year','year',(string)($record['year']??''),'number',true).cpField('Date label','date_label',$record['date_label']??'').cpField('Title','title',$record['title']??'','text',true).cpArea('Caption','caption',$record['caption']??'');
    $image=(string)($record['image']??'');
    $body.='<label class="field">Timeline photograph (JPEG, PNG or WebP, up to 4 MB)<input type="file" name="timeline_image" accept="image/jpeg,image/png,image/webp"></label>';
-   if(preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)){
+   if(preg_match('#^/performers/richard-morton/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)){
      $body.='<div class="panel"><p>Current photograph</p><img src="'.cpEscape($image).'" alt="'.cpEscape($record['image_alt']??'Timeline photograph').'" style="max-width:100%;max-height:260px;object-fit:contain"><label class="check-inline"><input type="checkbox" name="remove_image" value="1"> Remove this photograph</label></div>';
    }else{$body.='<p class="hint">No photograph on this milestone yet.</p>';}
    $body.=cpField('Photo description for screen readers','image_alt',$record['image_alt']??'').cpField('Order within the same year','sort_order',(string)($record['sort_order']??0),'number');
