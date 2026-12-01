@@ -45,5 +45,18 @@ Keep private management routes consistently lowercase: **/backstage/** (clients)
 
 This rule applies to **all** future comedian websites, including the first clean-room setup for Sarah Johnson.
 
+## Website ownership and exit portability
+**Accepted requirement:** A comedian may leave RockCentral hosting and take their standard website content, design and assets with them. Export is available for backup as well as migration, without requiring the client to remain on the platform.
+
+- Provide a portable **static website export** containing renderable HTML pages, CSS, front-end JavaScript, appropriately licensed media, fonts only when redistribution is permitted, and relative/local asset paths. Standard site content includes homepage, biography, news, career highlights, public gig listings, press kit, images and public downloadable files.
+- Also provide structured, documented **JSON or CSV content exports** so information remains editable and importable elsewhere; export should not require reverse-engineering HTML.
+- Exports must not reference the RockCentral domain, site builder runtime, old `/Richard/` directory, other performers' assets or private platform endpoints. Validate the site offline or on independent static hosting with broken-link and dependency checks.
+- Clearly disclose which capabilities become static or require substitutes: `backstage` editing, contact-form processing, Google integrations, booking automations, server-side search, password-protected areas and dynamic features. Do not present these as portable working services unless the complete implementation is independently transferable.
+- Apply tenant boundaries and privacy checks. Exclude user credentials, personal account records, private gig notes, OAuth tokens, API keys and unrelated tenant data. Respect image/font/third-party licensing; list any items that cannot legally be redistributed.
+- Support ordinary backup exports even when the client has no intention of leaving. Do not introduce avoidable lock-in, dependent asset URLs, proprietary formats as the sole export, or punitive technical restrictions.
+- An export is considered successful only after its pages, navigation, images, basic interactions and downloadable files work with the original RockCentral site unavailable.
+
+This is an acceptance requirement for the common platform, not a promise that an export implementation has already shipped.
+
 ## Documentation precedence
 This ADR is authoritative over shorthand paths in earlier README or deployment receipts. The registry's current `public_url` and `hosted_path` still refer to existing `/Richard/` and must NOT be mistaken for the agreed destination. Change those at tested cutover, not at documentation-only stage.
