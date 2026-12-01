@@ -3,6 +3,7 @@ declare(strict_types=1);
 /** Shared public content adapter for Richard's independent /performers site. */
 require '/home/sites/33b/7/78a0ecb40e/.comedian-builder/performer-sites/richard-morton/core.php';
 require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/site-features.php';
+require_once '/home/sites/33b/7/78a0ecb40e/.comedian-builder/portfolio/contact.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
@@ -31,6 +32,7 @@ echo json_encode([
  'sections'=>$legacy,
  'layoutOrder'=>array_keys(array_filter($home,static fn($enabled)=>$enabled)),
  'sectionStyles'=>array_reduce(array_keys(CP_SECTIONS),static function($all,$key)use($site){$all[$key]=cpSectionStyle($site['id'],$key);return $all;},[]),
+ 'contact'=>cpContactPublic($site),
  'articles'=>$legacy['news']?publicArticles('richard',3):[],
  'gigs'=>$legacy['gigs']?$gigs:[],
  'gigLimit'=>$homePrefs['limit'],
