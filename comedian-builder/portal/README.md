@@ -63,3 +63,17 @@ The private design settings are stored and previewed but not connected to each s
 - OAuth client ID stored in the connected laptop's user-private `%LOCALAPPDATA%\\RockCentral\\comedian-sites\\google-client-id.txt`. Client secret is stored only as a **Windows user-DPAPI-encrypted** value in `google-client-secret.dpapi` in the same folder. Never add either to Git, print the secret into logs, put it under public_html, or email it.
 - Next deployment task: install the OAuth client ID and secret directly into the hosting application's private configuration. Implement a release-time read of the DPAPI-encrypted secret on the connected authorised Windows account, transfer it through a secure channel to private server configuration without logging, and verify server-side token validation. Keep Google disabled on the public login screen until this is tested.
 - The app remains in testing mode. Before inviting other comedians, review the authorised domains, branding, production publishing requirements and any Google test-user limitations.
+
+## Google OAuth configuration receipt (1 December 2026)
+
+The separate Google Cloud project `RockCentral Comedian Websites` now contains a **web application** OAuth client named `RockCentral backstage web` with:
+- Allowed JavaScript origin: `https://rockcentralpromotions.com`
+- Exact authorised redirect: `https://rockcentralpromotions.com/backstage/google/callback/`
+- Audience: External, **Testing** (not published)
+- Initial Google test user: `info@rockcentralpromotions.com`
+
+The client JSON was downloaded through the signed-in Google Cloud UI and moved to the **local Windows user's restricted directory** `%LOCALAPPDATA%\RockCentral\secrets\backstage-google-oauth.json` on RockCentral-2. Its ACL was checked and the expected callback, origin and presence of client ID/secret were validated locally without revealing secret values. Never commit or attach this file, nor write the client secret in source or documentation.
+
+**Not yet complete:** copy the credentials securely to hosting environment variables on deployment, install Composer libraries on the target, perform a signed-in browser login round trip, and test the correct pre-existing invited account linking. The OAuth client existing in Google is not evidence that production sign-in works. The separate LearningSetlist project's OAuth configuration was not changed.
+
+The Google project remains in Testing until the client area is live, privacy/brand configuration is complete and launch acceptance has passed. Do not add the comedians as OAuth test users or send invitations prematurely.
