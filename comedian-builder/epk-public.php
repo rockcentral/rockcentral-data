@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/.comedian-builder/core.php';
-require dirname(__DIR__,2).'/.comedian-builder/epk-core.php';
+require dirname(__DIR__,3).'/.comedian-builder/core.php';
+require dirname(__DIR__,3).'/.comedian-builder/epk-core.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 $db=siteDB();$p=epkProfile($db);
