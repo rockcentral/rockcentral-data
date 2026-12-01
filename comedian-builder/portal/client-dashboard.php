@@ -27,6 +27,7 @@ function cpClientDashboard(array $site): string {
  if($richard && in_array('timeline',$available,true))$items[]=['★','Career highlights','The moments that tell your story',$career];
  if($richard)$items[]=['▤','Comedy archive','Posters, photographs and memorabilia',$link('archive/')];
  if($richard)$items[]=['▣','Press kit','Biographies and publicity photographs',$press];
+ $items[]=['✉','Contact & bookings','Booking links and public contact details',$link('contact/')];
  foreach($items as [$icon,$label,$description,$url]){
   $body.='<a class="client-list-row" href="'.cpEscape($url).'"><span class="client-list-icon" aria-hidden="true">'.$icon.'</span><span class="client-list-copy"><strong>'.cpEscape($label).'</strong><small>'.cpEscape($description).'</small></span><span class="client-chevron" aria-hidden="true">›</span></a>';
  }
