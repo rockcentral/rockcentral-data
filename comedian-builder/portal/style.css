@@ -117,3 +117,24 @@ summary{cursor:pointer;font-weight:650}
 .contact-method-fieldset{display:grid;gap:8px}
 .contact-method-fieldset .check-inline{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;margin:0!important;padding:7px 4px!important;text-align:left!important;width:100%!important}
 .contact-method-fieldset .check-inline input[type="radio"]{display:inline-block!important;position:static!important;width:18px!important;min-width:18px!important;max-width:18px!important;height:18px!important;flex:0 0 18px!important;margin:0!important;padding:0!important;accent-color:#ff922b}
+
+/* Standard homepage section editing. No visual design controls for clients. */
+.basic-rich-toolbar{display:flex;flex-wrap:wrap;gap:7px;padding:8px;background:#25282b;border:1px solid #666;border-radius:7px 7px 0 0}
+.basic-rich-toolbar button{font-size:12px;padding:7px 10px}
+.basic-rich-editor{background:#202225;color:#f7f3eb;border:1px solid #666;border-top:0;border-radius:0 0 7px 7px;min-height:200px;padding:16px;line-height:1.7;overflow-wrap:anywhere}
+.basic-rich-editor:focus{outline:2px solid #ff922b;outline-offset:1px}
+.basic-rich-editor p{margin:0 0 14px}
+.basic-rich-editor a{color:#ffa95d}
+.quote-editor-rows{display:grid;gap:12px;margin-bottom:18px}
+.quote-editor-row{background:#232529;border:1px solid #5e6266;border-radius:8px;padding:17px}
+.quote-editor-row .row-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.quote-editor-row .check-inline{display:flex;align-items:center;gap:10px}
+.quote-editor-row input[type=checkbox]{width:18px;height:18px;flex:0 0 18px}
+.standard-live-preview{background:#24262a;color:#f7f2ec;border-left:5px solid #ff922b;border-radius:7px;padding:20px}
+.standard-live-preview h2{margin:0 0 16px}
+.standard-live-preview blockquote{border-left:3px solid #ff922b;margin:12px 0;padding:10px 0 10px 15px}
+.standard-live-preview blockquote p{font-size:19px;font-weight:700;margin:0 0 8px}
+.standard-live-preview cite{font-size:13px;font-style:normal;color:#ffb36d}
+.standard-video-preview{aspect-ratio:16/9;background:#0d0e10;display:flex;justify-content:center;align-items:center;border-radius:6px;padding:25px;overflow-wrap:anywhere}
+.section-edit-content{font-size:13px;margin:0;padding:5px 12px 7px}
+.section-edit-content a{color:#ffad65}
