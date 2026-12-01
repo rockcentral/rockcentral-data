@@ -93,3 +93,7 @@ As of this update this is an approved migration specification, **not a claim tha
 - Neither role should hijack the existing LearningSetlist at `https://rockcentralpromotions.com/studio/`; this path was confirmed to be already occupied. Select and verify a separate unoccupied canonical Designer route before implementation.
 - The terms Backstage and Designer describe user-facing access. Permissions are enforced server-side, not just via hidden navigation items.
 - Update earlier proposals referencing a new central `/studio/` portal or client `/studio/` as the default: those are superseded by this decision. Do not break existing bookmarks during rollout.
+
+## Exact lowercase naming convention (1 December 2026)
+
+**Mandatory presentation and support rule:** Always write and refer to the client area as **`backstage`** and Anthony's access as **`designer`**, using lowercase even at the start of a sentence or in a title, label, heading, email, invitation, screenshot annotation, onboarding guide or phone support script. This is an intentional usability decision, not a grammar mistake. It must exactly match the URL segment users are told to type: `/backstage/` or `/designer/` once the corresponding routes have been verified and implemented. Do not title-case or capitalise these names for decoration or copy editing. Existing old-path compatibility remains necessary.
