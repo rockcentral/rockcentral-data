@@ -62,7 +62,11 @@ function cpContactSettings(array $site): array {
             'published'=>json_decode($row['published_json'],true,512,JSON_THROW_ON_ERROR)];
 }
 function cpContactPublic(array $site): array {
-    return cpContactSettings($site)['published'];
+    $value=cpContactSettings($site)['published'];
+    // Public JSON must not expose dormant, unpublished alternative contact details.
+    if(!in_array($value['method'],['email','both'],true))$value['email']='';
+    if(!in_array($value['method'],['website','both'],true))$value['booking_url']='';
+    return $value;
 }
 function cpContactSave(array $site,array $input,string $action): void {
     if(!in_array($action,['draft','publish'],true))throw new RuntimeException('Invalid contact action.');
