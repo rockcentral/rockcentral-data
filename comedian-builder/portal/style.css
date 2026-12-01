@@ -28,3 +28,7 @@
 details{margin:20px 0;padding:14px 18px;border:1px solid #555c63;border-radius:8px}
 summary{cursor:pointer;font-weight:650}
 @media(max-width:600px){.section-sort-row{gap:8px;padding:9px}.section-actions{gap:5px}.section-actions button{padding:3px 7px}table{display:block;overflow-x:auto}}
+
+.preview-structure{display:grid;gap:14px}
+.preview-section{background:#191c20;border:1px dashed #6a727a;border-radius:8px;padding:22px}
+.preview-section h2{margin:0 0 10px}
