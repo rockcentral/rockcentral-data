@@ -111,10 +111,15 @@ function cpFeatureRoute(string $path,string $method,array $user,bool $designer):
   $body.='</tbody></table></section><section class="panel" id="gig-editor"><h2>'.($id?'Edit gig':'Add gig').'</h2>';
   if($id)$body.='<p><a href="/backstage/gigs/?site='.$sid.'#gig-editor">+ Add a different gig</a></p>';
   $body.='<form method="post">'.cpFormToken().'<input type="hidden" name="site" value="'.cpEscape($site['id']).'"><input type="hidden" name="id" value="'.cpEscape($id).'">';
-  $body.=cpField('Date','gig_date',(string)($record['gig_date']??''),'date',true).cpField('Venue or event','venue',(string)($record['venue']??''),'text',true).cpField('Town or city','town',(string)($record['town']??'')).cpField('Ticket link (optional)','ticket_url',(string)($record['ticket_url']??''),'url');
+  $body.=cpField('Date','gig_date',(string)($record['gig_date']??''),'date',true);
+  $body.='<label class="field">Venue or event<input name="venue" id="gig-venue-input" list="gig-venue-options" value="'.cpEscape($record['venue']??'').'" maxlength="180" autocomplete="off" required></label><datalist id="gig-venue-options">';
+  foreach(cpGigVenueSuggestions($site['id']) as $suggestion){
+   $body.='<option value="'.cpEscape($suggestion['venue']).'" data-town="'.cpEscape($suggestion['town']).'"></option>';
+  }
+  $body.='</datalist>'.cpField('Town or city','town',(string)($record['town']??'')).cpField('Ticket link (optional)','ticket_url',(string)($record['ticket_url']??''),'url');
   $body.='<details><summary>More options</summary>'.cpField('Start time (optional)','start_time',(string)($record['start_time']??''),'time').'</details>';
   if($alert!=='' && str_contains($alert,'Possible duplicate'))$body.='<label class="check-inline"><input type="checkbox" name="confirm_duplicate" value="1"> I have checked and these are separate performances</label>';
-  $body.='<div class="form-actions"><button name="action" value="publish">Save and publish</button><button class="subtle" name="action" value="save_draft">Save as draft</button></div></form></section>';
+  $body.='<div class="form-actions"><button name="action" value="publish">Save as published</button><button class="subtle" name="action" value="save_draft">Save as draft</button></div></form></section>';
   cpPage('backstage · gigs',$body,$user);
  }
  http_response_code(404);cpPage('Not found',cpAlert('This page does not exist.'),$user);
