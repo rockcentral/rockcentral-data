@@ -25,7 +25,7 @@ function cpRichardGet(string $kind,int $id): ?array {
     $table=match($kind){'articles'=>'articles','gigs'=>'gigs','timeline'=>'timeline',default=>throw new RuntimeException('Unsupported content type')};
     $q=cpRichardDb()->prepare('SELECT * FROM '.$table.' WHERE id=?');$q->execute([$id]);return $q->fetch()?:null;
 }
-function cpRichardSave(string $kind,array $data): void {
+function cpRichardSave(string $kind,array $data,array $files=[]): void {
     $db=cpRichardDb();$id=max(0,(int)($data['id']??0));
     $old=$id?cpRichardGet($kind,$id):null;
     if($id && !$old)throw new RuntimeException('Record not found');
@@ -56,10 +56,19 @@ function cpRichardSave(string $kind,array $data): void {
     if($kind==='timeline'){
         $year=(int)($data['year']??0);$title=trim((string)($data['title']??''));$caption=trim((string)($data['caption']??''));$label=trim((string)($data['date_label']??''));$alt=trim((string)($data['image_alt']??''));
         if($year<1950||$year>2100||$title===''||mb_strlen($title)>140||mb_strlen($caption)>900||mb_strlen($label)>80||mb_strlen($alt)>180)throw new RuntimeException('Timeline details invalid');
-        $image=$old['image']??'';$sort=(int)($old['sort_order']??0);
-        if($status==='published' && (!$image || !$alt))throw new RuntimeException('Publish requires existing image and description');
-        if($id)$db->prepare('UPDATE timeline SET year=?,date_label=?,title=?,caption=?,image_alt=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$year,$label,$title,$caption,$alt,$status,$id]);
-        else $db->prepare('INSERT INTO timeline(year,date_label,title,caption,image,image_alt,sort_order,status) VALUES(?,?,?,?,?,?,?,?)')->execute([$year,$label,$title,$caption,'',$alt,$sort,$status]);
+        $image=(string)($old['image']??'');
+        // Preserve Richard's existing media library and upload validator.
+        // Uploads are intentionally scoped to the timeline form and to Richard's adapter.
+        $newPhoto=$files['timeline_image']??null;
+        if(is_array($newPhoto) && ($newPhoto['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
+            $image=uploadSiteImage($newPhoto);
+        }
+        if(!empty($data['remove_image']))$image='';
+        $sort=max(-1000,min(1000,(int)($data['sort_order']??($old['sort_order']??0))));
+        if($status==='published' && (!preg_match('#^/Richard/media/[a-f0-9]{32}\\.(jpg|png|webp)$#D',$image)||$alt===''))
+            throw new RuntimeException('Publishing requires a timeline photo and meaningful description');
+        if($id)$db->prepare('UPDATE timeline SET year=?,date_label=?,title=?,caption=?,image=?,image_alt=?,sort_order=?,status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$year,$label,$title,$caption,$image,$alt,$sort,$status,$id]);
+        else $db->prepare('INSERT INTO timeline(year,date_label,title,caption,image,image_alt,sort_order,status) VALUES(?,?,?,?,?,?,?,?)')->execute([$year,$label,$title,$caption,$image,$alt,$sort,$status]);
         return;
     }
     throw new RuntimeException('Unsupported content type');
