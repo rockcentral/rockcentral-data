@@ -64,7 +64,14 @@
      const box=el('article',null,'builder-gig');
      const dt=el('div',null,'builder-gig-date');
      const date=new Date(gig.date+'T12:00:00');
-     dt.textContent=Number.isNaN(date.getTime())?gig.date:new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(date);
+     if(Number.isNaN(date.getTime()))dt.textContent=gig.date;
+     else {
+      const format=(options)=>new Intl.DateTimeFormat('en-GB',options).format(date);
+      dt.setAttribute('aria-label',format({weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+      dt.append(el('span',format({weekday:'short'}).slice(0,3).toUpperCase(),'gig-date-weekday'));
+      dt.append(el('span',format({day:'numeric'}),'gig-date-day'));
+      dt.append(el('span',format({month:'short'}).toUpperCase(),'gig-date-month'));
+     }
      const place=el('div',null,'builder-gig-place');
      place.append(el('strong',gig.venue||'Venue to be confirmed'));
      if(gig.town)place.append(el('span',gig.town));
