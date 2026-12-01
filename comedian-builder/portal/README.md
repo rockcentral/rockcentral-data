@@ -5,7 +5,7 @@
 ## What is implemented
 
 1. **Registry:** four stable UUID site IDs with unique case-insensitive full-name slugs, legacy aliases, verified domain mapping and a future-proof `site_id` independent of public path or brand. Richard is tagged `pilot` and the other three `pending`.
-2. **Accounts:** one separate comedian-platform identity store (not LearningSetlist), with secure password hashing, per-site editor membership, a global designer role, expiring single-use invitations and password reset tokens, throttled login/reset requests, secure cookies, CSRF, audit events, and a Google OIDC option through Google's maintained PHP client. Google is explicitly disabled until configured. Email sends require configured and tested mail transport.
+2. **Accounts:** one separate comedian-platform identity store (not LearningSetlist), with secure password hashing, per-site editor membership, a global designer role, expiring single-use invitations and password reset tokens, throttled login/reset requests, secure cookies, CSRF, audit events, and a Google OIDC option through Google's maintained PHP client. Google is explicitly disabled until configured. Email sends use PHPMailer over authenticated SMTP and require configured and tested delivery.
 3. **Interface:** `/designer/` is a portfolio dashboard with all four sites, invitations, and private per-site colour/typography/hero-layout/focal-point drafts. `/backstage/` shows only assigned sites. These draft design options **do not yet alter the live public site**. There is no new drag-and-drop website builder.
 4. **Richard adapter:** reads and saves *existing* Richard SQLite articles, gigs, timeline and EPK through their current private core functions, with server-side site permissions. New media uploads go through the EPK module's secure image upload. This does not duplicate the CMS data.
 
@@ -22,6 +22,11 @@ Configurable environment variables:
 | `COMEDIAN_PRIVATE_ROOT` | Existing writable private directory for SQLite and sessions (required in production) |
 | `COMEDIAN_ORIGIN` | Exact canonical HTTPS origin, e.g. `https://rockcentralpromotions.com` |
 | `COMEDIAN_MAIL_FROM` | Verified sender address for invitation and reset messages |
+| `COMEDIAN_SMTP_HOST` | Authorised SMTP host for account emails |
+| `COMEDIAN_SMTP_PORT` | SMTP port (normally 587) |
+| `COMEDIAN_SMTP_USERNAME` | SMTP account username |
+| `COMEDIAN_SMTP_PASSWORD` | SMTP application credential in secure hosting config only |
+| `COMEDIAN_SMTP_ENCRYPTION` | `tls` or `ssl` |
 | `COMEDIAN_GOOGLE_CLIENT_ID` | Dedicated OAuth web client ID, optional until enabled |
 | `COMEDIAN_GOOGLE_CLIENT_SECRET` | Secret in hosting config only, never in repository |
 | `COMEDIAN_RICHARD_CORE` | Absolute private path of the **live current** Richard `core.php` after checksum comparison |
@@ -29,7 +34,7 @@ Configurable environment variables:
 | `COMEDIAN_OWNER_EMAIL` | Owner account email, used only for CLI bootstrap |
 | `COMEDIAN_OWNER_NAME` | Owner display name, optional |
 
-The Google callback URI must be registered **exactly** as `https://rockcentralpromotions.com/backstage/google/callback/`. Do not switch on Google sign-in until both callback and ID-token verification have been exercised end-to-end, with a linked, invited account. `composer install --no-dev --optimize-autoloader` installs `google/apiclient`, without committing vendor secrets.
+The Google callback URI must be registered **exactly** as `https://rockcentralpromotions.com/backstage/google/callback/`. Do not switch on Google sign-in until both callback and ID-token verification have been exercised end-to-end, with a linked, invited account. `composer install --no-dev --optimize-autoloader` installs `google/apiclient` and `phpmailer/phpmailer`, without committing vendor secrets.
 
 CLI bootstrap via `php cli.php seed` and `php cli.php bootstrap-designer`, with `COMEDIAN_OWNER_EMAIL` set securely. The latter sends an account-creation email if `COMEDIAN_MAIL_FROM` is configured. It does not print user passwords. The owner must establish their own password through the single-use link. **Do not create or invite client accounts until the email transport and permissions tests are verified.**
 
