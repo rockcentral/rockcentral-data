@@ -1,0 +1,34 @@
+{
+  "about-glee.webp": {
+    "sha256": "ebf8ce57c857557c866596a6a27ec862f4e161fa84fa8ef5146fdcf404bcafeb",
+    "bytes": 19256
+  },
+  "blue-suit-2026.jpg": {
+    "sha256": "6fff1eb4acefef3f32830874e46552597229f6e988019625d3c2ca609bade2c9",
+    "bytes": 363715
+  },
+  "glee-crop.png": {
+    "sha256": "279000c18c10d955e984b8735074760a9849a6f196dee5dd50686ccbd21b0bf3",
+    "bytes": 721852
+  },
+  "glee-richard-wood.jpg": {
+    "sha256": "1555d0976ffe8e0aaac58b1f88ba16014a8d773ca43c197743f565d697fbd3d0",
+    "bytes": 271639
+  },
+  "hero-1533.webp": {
+    "sha256": "d2d67875a9789d65a25be5dc8eebbcb8b49b9c5ee58d797c5c064fb7df27871d",
+    "bytes": 70106
+  },
+  "hero-960.webp": {
+    "sha256": "72abf9dd2dbfd0a86562cd8c8f735fd9f0f119dbba2b2918ec94cf09403ed5ef",
+    "bytes": 30072
+  },
+  "publicity-bw.jpg": {
+    "sha256": "251462d70982996525400e3c09426762e4df03299da11ef8d35c5d85480d65e6",
+    "bytes": 2913893
+  },
+  "publicity-preview.webp": {
+    "sha256": "e5a57fecdc8b7e05ea49f62fff284ce497d6724ea2c5549f243df7f90a8a1172",
+    "bytes": 7752
+  }
+}
