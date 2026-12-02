@@ -96,3 +96,10 @@ Design priority order:
 - [ ] Provide a downloadable PDF EPK generated from current published EPK information, alongside individual high-resolution photo downloads and credits. Verify download permissions, valid links, mobile layout, PDF accuracy and draft/published separation.
 - [ ] Complete Richard's plain-English illustrated handover guide: explain design rationale, what has been built, Studio login and editing workflows, news, gigs, archive and EPK management. Verify the current dark/orange design and actual implemented controls before documenting them; label unfinished functionality explicitly.
 - [ ] Review with Richard and obtain final approval before removing staging protections or launching. Complete LearningSetlist work first as instructed; this entry is documentation only, not permission to start implementation tonight.
+
+
+## 2 December 2026: photo refresh staged for later deployment
+
+See `releases/2026-12-02/DEPLOYMENT.md` for the current staged work receipt, exact Richard photo requests, image assessment, targeted homepage preparer, EPK steps and rollback. Nothing from this preparation has been deployed. The served homepage is substantially newer than the repository HTML; do not redeploy that older source. Current public route: `/performers/richard-morton/`. Current private shared Backstage implementation is not in this repository.
+
+Launch checks also identified no photo/ZIP links in the anonymous EPK and a likely published booking-email typo (`richnortonsound` versus Richard's actual sender `richmortonsound`). Correct through current Contact & Bookings, publish, and verify homepage and EPK. Richard is considering whether to keep the Channel 5 clips; leave decision open. Browser and signed-in acceptance remain outstanding.
