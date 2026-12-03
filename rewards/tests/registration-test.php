@@ -55,6 +55,13 @@ try {
  file_put_contents(loyalty_path('events.json'),json_encode($events,JSON_THROW_ON_ERROR));
  chmod(loyalty_path('events.json'),0600);
  check(count(rewards_open_gigs($times[0]['at']))===1,'Eligible show selection failed');
+ check(rewards_should_show_checkin(false,rewards_open_gigs($times[0]['at'])),
+     'Permanent venue QR must offer check-in whenever an eligible gig is open');
+ check(!rewards_should_show_checkin(false,[]),
+     'Outside gigs the QR must not show a check-in form');
+ check(rewards_should_show_checkin(true,[]),
+     'Legacy check-in link must still retain its check-in context');
+
  $counts=[4,2,3,4,3,2];
  foreach ($counts as $i=>$count) {
      $result=loyalty_checkin($rows[0]['member_id'],$times[$i]['id'],$count,$times[$i]['at']);
