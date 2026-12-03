@@ -51,6 +51,30 @@ try {
      && $complete['current_card'][5]['paid_admissions']===2,'Completed pass must show the six actual visits');
  check(count($complete['rewards_issued'])===1 && $complete['rewards_issued'][0]['quantity']===3,
      'Completion must issue three free tickets exactly once');
+ check(count($complete['rewards_pending'])===1,'Completed reward must be available to redeem');
+
+ // A completed card cannot reset just because the seventh gig has arrived.
+ $blockedPending=false;
+ try {loyalty_checkin($rows[0]['member_id'],$times[6]['id'],1,$times[6]['at']);}
+ catch (DomainException $e) {$blockedPending=str_contains($e->getMessage(),'redeem');}
+ check($blockedPending,'Must redeem the previous award before starting another stamp');
+
+ $wrongOwnerBlocked=false;
+ try {loyalty_redeem_reward($rows[1]['member_id'],$result['reward']['id'],$times[6]['at']);}
+ catch (DomainException $e) {$wrongOwnerBlocked=true;}
+ check($wrongOwnerBlocked,'A member must not redeem another member\'s reward');
+
+ $redeemed=loyalty_redeem_reward($rows[0]['member_id'],$result['reward']['id'],$times[6]['at']);
+ $cleared=loyalty_card($rows[0]['member_id']);
+ check($redeemed['quantity']===3,'Redeeming must preserve the correct number of tickets');
+ check($cleared['current_card_visits']===0 && $cleared['current_card_paid_admissions']===0
+     && !$cleared['rewards_pending'] && count($cleared['rewards_redeemed'])===1,
+     'A genuine redemption must reset the pass to zero and retain audit history');
+ check($cleared['total_visits']===6,'Redeeming tickets must not secretly add a check-in');
+ $doubleBlocked=false;
+ try {loyalty_redeem_reward($rows[0]['member_id'],$result['reward']['id'],$times[6]['at']);}
+ catch (DomainException $e) {$doubleBlocked=true;}
+ check($doubleBlocked,'A redeemed reward must never be redeemed twice');
 
  $firstOfNext=loyalty_checkin($rows[0]['member_id'],$times[6]['id'],2,$times[6]['at']);
  $nextPass=loyalty_card($rows[0]['member_id']);
@@ -70,8 +94,12 @@ try {
  check($secondCycleResult['reward']['quantity']===1,'Second six-gig pass must issue one more free ticket');
  check($secondComplete['current_card_visits']===6 && $secondComplete['current_card_paid_admissions']===7,
      'Twelfth check-in must retain the completed second pass');
- check(count($secondComplete['rewards_issued'])===2,
+ check(count($secondComplete['rewards_issued'])===2 && count($secondComplete['rewards_pending'])===1,
      'Each completed pass must issue its own reward without losing the first');
+ $secondRedeemed=loyalty_redeem_reward($rows[0]['member_id'],$secondCycleResult['reward']['id'],$times[12]['at']);
+ check($secondRedeemed['quantity']===1,'Second reward redemption quantity wrong');
+ check(loyalty_card($rows[0]['member_id'])['current_card_visits']===0,
+     'Second redemption must reset the next pass to zero');
 
  $nextAgain=loyalty_checkin($rows[0]['member_id'],$times[12]['id'],3,$times[12]['at']);
  $thirdPass=loyalty_card($rows[0]['member_id']);
@@ -94,11 +122,12 @@ try {
      $solo=loyalty_checkin($rows[1]['member_id'],$event['id'],1,$event['at']);
  }
  check($solo['reward']['quantity']===1,'Six solo visits should earn one ticket');
+ loyalty_redeem_reward($rows[1]['member_id'],$solo['reward']['id'],$times[6]['at']);
  $unusual=loyalty_checkin($rows[1]['member_id'],$times[6]['id'],50,$times[6]['at']);
  check($unusual['checkin']['review_flag']===true,'Large claims must be flagged');
  check((fileperms(loyalty_path('ledger.jsonl'))&0777)===0600,'Ledger file permissions');
  check(rewards_consume_signin(str_repeat('b',64),$now)===null,'Invalid sign-in token accepted');
- echo "PASS: Reward Pass six-stamp retention, seventh and thirteenth visit rollover, reward history, group sizes, duplicate protection and eligibility\n";
+ echo "PASS: Reward Pass six-stamp hold, one-time witnessed redemption, zero reset, rollover, reward history, group visits, duplicate protection and eligibility\n";
 
  echo "PASS: deduplication, consent, event window, unverified attendance, file permissions\n";
 } finally {foreach (glob($base.'/private/*')?:[] as $file) { if (is_file($file)) unlink($file); } if(is_dir($base.'/private'))rmdir($base.'/private');rmdir($base.'/public');rmdir($base);}
