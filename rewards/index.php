@@ -18,7 +18,7 @@ $_SESSION['csrf']??=bin2hex(random_bytes(32));
 require __DIR__.'/lib/registration.php';
 function esc(string $s): string {return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function field(string $key): string {return is_string($_POST[$key]??null)?trim($_POST[$key]):'';}
-function go_card(): never {header('Location: ./?view=card',true,303);exit;}
+function go_card(): void {header('Location: ./?view=card',true,303);exit;}
 $now=new DateTimeImmutable('now',new DateTimeZone('Europe/London'));
 $error='';$notice='';$name='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
@@ -198,7 +198,7 @@ if ($member) {
     </select>
   <?php endif; ?>
   <label for="paid_admissions">How many paid admissions in your group?</label>
-  <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="2" required>
+  <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="1" required>
   <p class="fine">Honesty scheme. We'll trust your count and review unusual patterns if needed.</p>
   <button type="submit">Add my Lucky Seven stamp</button>
   </form>
