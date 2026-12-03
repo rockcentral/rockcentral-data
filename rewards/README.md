@@ -8,12 +8,13 @@ Default storage is <parent of DOCUMENT_ROOT>/rockcentral-private/rewards/registr
 
 ## Live Rewards and tonight's gig
 
-The permanent QR continues to point at `https://rockcentralpromotions.com/rewards/`. Registered people can request a one-time email sign-in link and access their card from home or at a gig, with a signed remembered-device cookie. The card is available outside gig hours. For tonight only, a fallback eligible Belper comedy night is set for 3 December 2026, 18:00 to midnight GMT. One member can report the number of paid admissions for their group, one stamp per distinct gig. Six nonconsecutive gig check-ins award the average paid group size rounded half up as free tickets for later redemption. A real gig register sync and actual email delivery acceptance are pending. Free BAFF guests and complimentary admissions never count as paid visits. No one has been artificially checked in.
+The new universal printed and projected QR points at `https://rockcentralpromotions.com/rewards/?checkin=1`. The ordinary `https://rockcentralpromotions.com/rewards/` address is a balance and registration page and must never offer check-in just because a gig is currently open. Registered people can request a one-time email sign-in link and access their card from home or at a gig, with a signed remembered-device cookie. The card is available outside gig hours. For tonight only, a fallback eligible Belper comedy night is set for 3 December 2026, 18:00 to midnight GMT. One member can report the number of paid admissions for their group, one stamp per distinct gig. Six nonconsecutive gig check-ins award the average paid group size rounded half up as free tickets for later redemption. A real gig register sync and actual email delivery acceptance are pending. Free BAFF guests and complimentary admissions never count as paid visits. No one has been artificially checked in.
 
 ## Original founding-member notes
-* Customer page: https://rockcentralpromotions.com/rewards/
+* Balance and registration page: https://rockcentralpromotions.com/rewards/
+* Universal QR destination (registration and gig check-in): https://rockcentralpromotions.com/rewards/?checkin=1
 * Display screen: https://rockcentralpromotions.com/rewards/screen/ (full-screen browser, landscape)
-* Permanent QR destination: https://rockcentralpromotions.com/rewards/
+* Permanent universal QR destination: https://rockcentralpromotions.com/rewards/?checkin=1
 * Belper candidate window is configured for 3 December 2026, 18:00 to midnight London time. Confirm against actual show timing before deployment. All other registrations have null event_candidate; no other events are assumed. Time-based association is an unverified candidate, not proof of attendance. Founding member status and first visit candidate are saved for future migration.
 * Gift promised once per unique founding email. The promised founding-member gift, automated gig schedule integration and redemption are not implemented. Passwordless email-link generation, remembered sessions, private attendance ledger and live stamps are deployed, but outgoing email delivery and real-user check-in still require acceptance. Confirm the gift and arrange delivery to all qualifying sign-ups, regardless of optional marketing consent. Do not substitute a prize draw for a promised gift.
 * The registration notice and separate unchecked marketing opt-in are included. Confirm contact address, full privacy information (including applicable lawful bases, retention, rights and regulator information) and gift email arrangements prior to launch. No marketing email is sent by this module.
@@ -32,7 +33,7 @@ Read-only private JSONL is the pilot's system of record. Every row has immutable
 Advance BAFF **offer issued** does not hold seats. Member **reserves** an accepted number against the gig's controlled BAFF quota before the deadline. At the gig, their ordinary Lucky Seven **check-in** is independent; then BAFF **redemption** happens through a simple swipe in front of staff. Those are four separate records. Reservation/redeem engine is not built or deployed. See `rewards/BAFF-RESERVATIONS.md` on the `feat/rewards-lucky-seven-backend-20261203` feature branch.
 
 ## Next phase
-Connect the permanent endpoint to authoritative event schedule, handle multiple concurrent events, email-based secure recovery and identity verification, attendance check-in and single-use reward redemption, authenticated administration, member exclusives and fulfilment audit. Keep the QR unchanged. Introduce stronger rate limiting if abused. Pilot form has session throttling and a honeypot, not comprehensive bot prevention.
+Connect the permanent endpoint to authoritative event schedule, handle multiple concurrent events, email-based secure recovery and identity verification, attendance check-in and single-use reward redemption, authenticated administration, member exclusives and fulfilment audit. Keep the **new universal QR** unchanged after the switch. Introduce stronger rate limiting if abused. Pilot form has session throttling and a honeypot, not comprehensive bot prevention.
 
 ## Editorial and design rules (confirmed 3 December 2026)
 
@@ -60,3 +61,15 @@ Release discipline: the edits to index.php, CSS and screen/index.html must pass 
 - Independently inspected public `/rewards/`: the new “More laughs / More rewards” hero, sixth-to-seventh free-ticket proposition, gift panel, registration fields, separate optional marketing opt-in and returning-member email sign-in all appeared.
 - Independently inspected `/rewards/screen/`: the QR screen now leads with “Love comedy? Get rewarded”, shows the free-ticket benefit and retains the same QR target. The original QR SVG and private data were not modified.
 - **Not tested** in this copy-only release: an actual registration or authenticated member check-in on a live phone. Continue the already planned on-site acceptance separately. The Christmas gift fulfilment remains outstanding.
+
+## Universal QR joining and check-in, 3 December 2026
+
+A single QR works at every venue with or without a projector. **New QR target:** `https://rockcentralpromotions.com/rewards/?checkin=1`. This is a printed, static QR which can also be used on the projection slide. The ordinary `/rewards/` URL is for registration, sign-in and reading card balances without offering check-in.
+
+A new visitor scanning at a gig registers through the normal form. Their email verification/sign-in link preserves the check-in intent; following that link opens the card with an event check-in panel if a registered show is currently open. Returning members with a remembered session see the event panel immediately. A returning member without a session requests the usual email sign-in link. The check-in POST also requires the special link parameter, not just an open event window. After a successful stamp, the member returns to the ordinary card.
+
+**This is an accidental-check-in deterrent, not attendance verification.** Anyone deliberately saving or sharing the QR URL can still access it from home. The system does not prove physical presence; do not describe it as doing so. Secure email verification remains required for an unfamiliar device. There is no GPS, rolling QR or on-site code.
+
+**Tonight's event limitation:** the existing fallback register holds Belper on 3 December, 18:00 to midnight GMT. This change does not add tomorrow's Heanor show or configure future schedules. Ensure eligible events are populated separately before relying on the QR at future gigs.
+
+Testing: validate QR payload scans to the exact URL above, test that normal `/rewards/` does not offer a check-in form for a member, and confirm member and new registration flows from the QR. Keep private customer data and rewards untouched. Previous printed QR still opens the rewards balance/sign-up page but no longer starts a check-in.
