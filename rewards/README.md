@@ -160,3 +160,20 @@ The 0.7-second “Check one, two...” label flash was confusing on the member p
 - Exact source revision: `0b1f14622c82e17714c9e1160a44a61715f3fbe5`.
 - Independent worker validation `validated` at 17:32:22 GMT, then production `deployed` at 17:32:39 GMT. Public Rewards entry remained available.
 - Private signed-in pass visuals need an on-device review after release. The server validated the PHP/tests; it does not simulate the visual timing in a signed-in browser.
+
+## Staff-witnessed Reward Pass redemption and reset, 3 December 2026
+
+Product clarification: Completing a pass is not the same as redeeming its earned free tickets. The sixth distinct eligible gig creates a reward and leaves **six gold stamps** visible with the earned-ticket quantity and an explicit **Redeem my ticket(s)** gesture. A customer swipes the horizontal confirmation control **in front of staff**. The reward is then recorded as redeemed in the private append-only loyalty ledger. The customer sees a one-time dated/timed confirmation on the next screen to show staff, who hand them their free tickets. A clearly labelled tap alternative is provided for accessibility and no-JavaScript browsers. Staff should watch the live confirmation, not accept a screenshot as proof.
+
+Redemption is separate from attendance. It resets the visible pass to **zero stamps**, but does not create a check-in or automatically bar check-in for a future gig. The next check-in displays one new completed stamp. A free ticket **earned through Reward Pass** is eligible for that check-in, using the normal group admission count. Bring a Friend for Free and other complimentary guests remain excluded. The unchanged historical internal ledger field `paid_admissions` now represents loyalty-eligible tickets (paid plus earned Reward Pass tickets) in the customer-facing count; **do not treat this ledger field as an authoritative financial paid-sales report**.
+
+To avoid the sixth-pass celebration disappearing without redemption, the server refuses to issue a new stamp while an earned reward remains unredeemed. The member sees a simple reminder to swipe with staff first. This is separate from existing one-check-in-per-gig duplicate protection. Staff witnessing is a process rule, **not** server-side proof of presence or staff authentication. No staff identity has been added and there is no location gate.
+
+Engineering:
+- New private `reward_redeemed` ledger row references the exact `reward_issued.id`, ticket quantity, member and timestamp. Issuance and redemption are appended under an exclusive file lock. Second-use and other-member attempts are rejected. Existing rewards and history are retained, no customer data migrated or deleted.
+- `loyalty_card()` now exposes pending/redeemed rewards, holds completed stamps while pending, clears them on redemption and starts with one at the next gig. The existing quarter-second stamp reveal remains.
+- Front end includes a nonce-authorised inline gesture handler (one short script under CSP), 58px-wide swipe affordance, a tap alternative, staff-facing receipt, pending-reward guard and redeemed history. The general site, QR target and registration remain untouched.
+- Regression tests cover hold through six, refusal of a premature seventh check-in, ownership check, one-time redemption, zero reset, seventh and thirteenth gig rollover, and two full reward cycles.
+- Exact validation: source `4ecc1952bc5bf9d702fc012f6e39e1b82b462c80` `validated` **17:40:56 GMT**, `deployed` **17:41:13 GMT** on Thursday 3 December 2026 through the laptop-independent worker.
+- Public unauthenticated sign-up and QR entry remain available after deploy. **Not yet visually accepted**: the real signed-in six-stamp card, swipe gesture, receipt handover, and actual live data path. The server tests used disposable member/ledger fixtures, not genuine customer rewards.
+
