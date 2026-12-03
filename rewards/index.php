@@ -25,18 +25,18 @@ $error='';$notice='';$name='';$surname='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
 $receiptEmail=($_SESSION['receipt_email_sent']??false)===true;
 $redeemReceipt=is_array($_SESSION['redeem_receipt']??null)?$_SESSION['redeem_receipt']:null;
-unset($_SESSION['receipt'],$_SESSION['receipt_email_sent'],$_SESSION['redeem_receipt']);
+$receiptAutoStamped=($_SESSION['receipt_auto_stamped']??false)===true;
+unset($_SESSION['receipt'],$_SESSION['receipt_email_sent'],$_SESSION['receipt_auto_stamped'],$_SESSION['redeem_receipt']);
+$verifyPending=false;
+$pendingToken=(isset($_GET['verify']) && is_string($_GET['verify']))?$_GET['verify']:'';
 if (isset($_GET['verify'])) {
+    // Email security scanners can preview links. A GET must not consume the token.
     try {
-        $token=is_string($_GET['verify'])?$_GET['verify']:'';
-        $identified=rewards_consume_signin($token,$now);
-        if (!$identified || !rewards_member_by_id($identified)) throw new DomainException('Link expired');
-        session_regenerate_id(true);
-        $_SESSION['member_id']=$identified;
-        rewards_set_member_cookie($identified,$now);
-        go_card($checkinRequested);
+        if (rewards_signin_link_valid($pendingToken,$now)) $verifyPending=true;
+        else $error='That sign-in link has expired or was already used. Please request a fresh link.';
     } catch (Throwable $exception) {
-        $error='That sign-in link has expired or was already used. Please request a fresh link.';
+        error_log('RockCentral Rewards link preview unavailable');
+        $error='Sign-in is temporarily unavailable. Please try again.';
     }
 }
 try {
@@ -49,10 +49,28 @@ try {
     $member=null;
     $error='Your membership is temporarily unavailable. Please try again.';
 }
+$signupGigs=[];
+try {
+    $signupGigs=rewards_open_gigs($now);
+} catch (Throwable $exception) {
+    error_log('RockCentral Rewards event schedule unavailable for registration');
+    $error='Gig check-in is temporarily unavailable. Please try again shortly.';
+}
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     $action=field('action');
     if (!hash_equals($_SESSION['csrf'],field('csrf'))) {
         $error='Your session expired. Please reload this page and try again.';
+    } elseif ($action==='verify') {
+        try {
+            $identified=rewards_consume_signin(field('verify_token'),$now);
+            if (!$identified || !rewards_member_by_id($identified)) throw new DomainException('Link expired');
+            session_regenerate_id(true);
+            $_SESSION['member_id']=$identified;
+            rewards_set_member_cookie($identified,$now);
+            go_card($checkinRequested);
+        } catch (Throwable $exception) {
+            $error='That sign-in link has expired or was already used. Please request a fresh link.';
+        }
     } elseif ($action==='logout') {
         unset($_SESSION['member_id']);
         setcookie('rc_rewards_member','',['expires'=>time()-3600,'path'=>'/rewards/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
@@ -127,18 +145,30 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         elseif (strlen($email)>254||!filter_var($email,FILTER_VALIDATE_EMAIL)) {$error='Please enter a valid email address.';}
         elseif (time()-(int)($_SESSION['last_submit']??0)<3) {$error='Please try again in a moment.';}
         else {
-            $_SESSION['last_submit']=time();
-            try {
-                register_member($name,$surname,$email,$consent,$now);
-                $sent=rewards_request_signin($email,$now,$checkinRequested);
-                $_SESSION['receipt']=true;
-                $_SESSION['receipt_email_sent']=$sent;
+            $signupEventId=count($signupGigs)===1 ? (string)$signupGigs[0]['id']
+                : (count($signupGigs)>1 ? field('signup_event_id') : null);
+            $amountField=field('paid_admissions');
+            $signupAmount=$amountField==='' ? 1 : filter_var($amountField,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
+            if ($signupGigs && $signupAmount===false) {
+                $error='Please enter how many eligible tickets are in your group.';
+            } elseif (count($signupGigs)>1 && !in_array($signupEventId,array_column($signupGigs,'id'),true)) {
+                $error='Please select tonight\'s gig.';
+            } else {
+                $_SESSION['last_submit']=time();
+                try {
+                    $registration=rewards_register_and_stamp($name,$surname,$email,$consent,
+                        $signupEventId,(int)$signupAmount,$now);
+                    $sent=rewards_request_signin($email,$now,$checkinRequested);
+                    $_SESSION['receipt']=true;
+                    $_SESSION['receipt_auto_stamped']=$registration['stamped'];
+                    $_SESSION['receipt_email_sent']=$sent;
                 $_SESSION['csrf']=bin2hex(random_bytes(32));
-                header('Location: '.($checkinRequested?'./?checkin=1':'./'),true,303);exit;
-            } catch (Throwable $e) {
-                error_log('RockCentral Rewards sign-up storage unavailable');
-                http_response_code(503);
-                $error='We could not save your sign-up. Please try again.';
+                    header('Location: '.($checkinRequested?'./?checkin=1':'./'),true,303);exit;
+                } catch (Throwable $e) {
+                    error_log('RockCentral Rewards registration or first stamp unavailable');
+                    http_response_code(503);
+                    $error='We could not finish your sign-up. Please try your card link or ask staff for help.';
+                }
             }
         }
     } elseif ($action!=='') {
@@ -177,7 +207,21 @@ if ($member) {
 <?php if ($error!==''): ?><p class="error" role="alert"><?=esc($error)?></p><?php endif; ?>
 <?php if ($notice!==''): ?><p class="message" role="status"><?=esc($notice)?></p><?php endif; ?>
 
-<?php if ($member && $card): ?>
+<?php if ($verifyPending): ?>
+<section class="receipt" aria-labelledby="verify-title">
+  <div class="receipt-mark" aria-hidden="true">✓</div>
+  <span class="eyebrow">RockCentral Rewards</span>
+  <h1 id="verify-title">Open your Reward Pass</h1>
+  <p class="lead">You're nearly there</p>
+  <p>Tap below to open your personal Reward Pass and see your stamps.</p>
+  <form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>">
+    <input type="hidden" name="action" value="verify">
+    <input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
+    <input type="hidden" name="verify_token" value="<?=esc($pendingToken)?>">
+    <button type="submit" class="button">Open my Reward Pass</button>
+  </form>
+</section>
+<?php elseif ($member && $card): ?>
 <?php if ($redeemReceipt): ?>
 <section class="redemption-receipt" role="status" aria-label="Reward redeemed">
   <strong>Tickets redeemed</strong>
@@ -315,7 +359,9 @@ if ($member) {
 <?php elseif ($receipt): ?>
 <section class="receipt"><div class="receipt-mark" aria-hidden="true">✓</div><span class="eyebrow">RockCentral Rewards</span><h1>You're in</h1>
 <p class="lead">Welcome to the club</p><p>You're a founding member. Keep an eye out for your Christmas gift.</p>
-<?php if ($receiptEmail): ?><p><?= $checkinRequested ? 'Check your email for your card link, then collect your stamp.' : 'We have emailed you a secure link to open your digital loyalty card.' ?> Check your spam folder if you cannot see it.</p>
+<?php if ($receiptAutoStamped): ?><p>Your first stamp has already been added for tonight's gig. Open your pass using the email link to see it.</p>
+<?php elseif ($signupGigs): ?><p>If you were already a member, use your email link to check in to tonight's gig.</p><?php endif; ?>
+<?php if ($receiptEmail): ?><p>We've emailed you a secure link to open your digital Reward Pass. Check your spam folder if you cannot see it.</p>
 <?php else: ?><p>We couldn't send your card link just now. Your registration is saved. You can request another link below.</p><?php endif; ?>
 <a class="button" href="<?= $checkinRequested ? './?checkin=1#signin-title' : './?view=card#signin-title' ?>"><?= $checkinRequested ? 'Request another card link' : 'Get my loyalty card' ?></a></section>
 
@@ -356,6 +402,17 @@ if ($member) {
     <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
     <label for="last_name">Surname</label><input id="last_name" name="last_name" autocomplete="family-name" maxlength="120" required value="<?=esc($surname)?>">
     <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
+     <?php if ($signupGigs): ?>
+       <?php if (count($signupGigs)>1): ?>
+         <label for="signup_event_id">Which gig are you attending?</label>
+         <select id="signup_event_id" name="signup_event_id" required>
+         <?php foreach ($signupGigs as $signupGig): ?><option value="<?=esc((string)$signupGig['id'])?>"><?=esc((string)$signupGig['name'])?></option><?php endforeach; ?>
+         </select>
+       <?php endif; ?>
+       <label for="signup_paid_admissions">How many eligible tickets are in your group tonight?</label>
+       <input id="signup_paid_admissions" type="number" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="1" required>
+       <p class="fine">Your first stamp is added automatically when you join. Count paid tickets and eligible Reward Pass tickets, not complimentary or Bring a Friend for Free places.</p>
+     <?php endif; ?>
     <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, I'd like comedy news, offers and member treats by email. I can unsubscribe any time.</span></label>
     <button type="submit">Get my free Reward Pass</button>
