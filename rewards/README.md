@@ -151,3 +151,12 @@ Following visual feedback on a signed-in phone screenshot, the member pass recei
 - Independent server worker: `validated` at 17:29:37 GMT, then `deployed` at 17:30:03 GMT using the laptop-independent deployment mechanism.
 - The public Rewards landing page was still available after deployment. The authenticated badge layout has **not** been inspected after this release in a genuine signed-in session. Anthony's mobile screenshot review is the next visual acceptance step.
 - Existing registration, universal QR, check-in and reward issuance behaviour are unchanged.
+
+## Sequential stamp animation, 3 December 2026
+
+The 0.7-second “Check one, two...” label flash was confusing on the member pass, so the decorative teaser has been removed. “Your stamps” is now static. Existing stamps appear one by one left to right using CSS-only staggered animation. Start delays are 0.65, 0.90, 1.15, 1.40, 1.65 and 1.90 seconds, with a 0.4-second rise/fade per stamp. The first begins after the card's entrance; all content is rendered from the server immediately and this does not affect the data loading or check-in experience. For reduced-motion users, the animations are disabled and all stamps display immediately.
+
+- Code edits: `rewards/index.php` heading markup and `rewards/assets/rewards.css` only. No member data, back-end, QR, form, business rules, or award logic changes.
+- Exact source revision: `0b1f14622c82e17714c9e1160a44a61715f3fbe5`.
+- Independent worker validation `validated` at 17:32:22 GMT, then production `deployed` at 17:32:39 GMT. Public Rewards entry remained available.
+- Private signed-in pass visuals need an on-device review after release. The server validated the PHP/tests; it does not simulate the visual timing in a signed-in browser.
