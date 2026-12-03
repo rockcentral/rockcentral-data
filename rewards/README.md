@@ -1,0 +1,27 @@
+# RockCentral Rewards: founding member pilot
+Prepared 3 December 2026. Stage only; do not deploy without approval.
+
+## Deploy
+Copy only this rewards directory to the site's public_html/rewards directory. PHP 8.1+ with sessions is required; no database extension, dependency install or external API. Apache 2.4 .htaccess is provided; confirm host permits Options and Require. Remove README.md and tests from the public deployment if copying the whole directory, or deny access to them. Do not deploy from a public Git working tree and never commit customer data.
+
+Default storage is <parent of DOCUMENT_ROOT>/rockcentral-private/rewards/registrations.jsonl. Use RC_REWARDS_DATA_DIR if hosting layout differs. It MUST be outside all public web roots and not served by an alias; restrict it to the site user, back up securely. The application refuses a path under the current document root, but cannot detect other domains' document roots. Confirm write permissions and HTTPS. Files are private, locked, deduplicated on lower-case email, and duplicate sign-ups return the same generic receipt without altering existing consent.
+
+## Tonight
+* Customer page: https://rockcentralpromotions.com/rewards/
+* Display screen: https://rockcentralpromotions.com/rewards/screen/ (full-screen browser, landscape)
+* Permanent QR destination: https://rockcentralpromotions.com/rewards/
+* Belper candidate window is configured for 3 December 2026, 18:00 to midnight London time. Confirm against actual show timing before deployment. All other registrations have null event_candidate; no other events are assumed. Time-based association is an unverified candidate, not proof of attendance. Founding member status and first visit candidate are saved for future migration.
+* Gift promised once per unique founding email. The gift itself, email delivery, verified membership recovery, schedule integration, live stamps and redemption are not implemented. Confirm the gift and arrange delivery to all qualifying sign-ups, regardless of optional marketing consent. Do not substitute a prize draw for a promised gift.
+* The registration notice and separate unchecked marketing opt-in are included. Confirm contact address, full privacy information (including applicable lawful bases, retention, rights and regulator information) and gift email arrangements prior to launch. No marketing email is sent by this module.
+
+## Data and access
+Read-only private JSONL is the pilot's system of record. Every row has immutable member_id, timestamp, name, lower-case email, founding status, pending gift status, marketing choice and consent version/time, event candidate and unverified flags. Never attach or export customer records to GitHub; restrict access to authorised staff. For an initial count: wc -l <private path>/registrations.jsonl. For gift fulfillment use the private records; marketing lists must filter on opt-in and honour later withdrawals. Confirm secure backup, deletion/correction and unsubscribe process before launch.
+
+## Release gates
+1. PHP lint index.php and lib/registration.php; run private local tests.
+2. In a disposable test store, submit with consent off and on, repeat mixed-case email, check duplicate count and no consent overwrite. Verify invalid input and session token rejection. Verify receipt and storage failure handling. Check a scan on an actual phone, mobile form layout and fullscreen projector legibility.
+3. Verify the data directory is outside every public web root, 0700 directory/0600 file, and not reachable from the web. Check HTTPS, no directory listings and no web access to lib. Remove test rows by discarding the disposable test store (never truncate a live store).
+4. Deploy only after the above and gift/privacy review. Keep other site directories untouched.
+
+## Next phase
+Connect the permanent endpoint to authoritative event schedule, handle multiple concurrent events, email-based secure recovery and identity verification, attendance check-in and single-use reward redemption, authenticated administration, member exclusives and fulfilment audit. Keep the QR unchanged. Introduce stronger rate limiting if abused. Pilot form has session throttling and a honeypot, not comprehensive bot prevention.
