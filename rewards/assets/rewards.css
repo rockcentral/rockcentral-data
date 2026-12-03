@@ -1,0 +1,788 @@
+:root{color-scheme:dark;--yellow:#ffea00;--black:#090909;--panel:#151515;--line:#383838;--muted:#bfbfbf;--font:'Montserrat',Arial,sans-serif;--display:'Bebas Neue',Impact,'Arial Narrow',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 86% 13%,rgba(255,234,0,.055),transparent 37%),var(--black);color:#fff;font-family:var(--font);font-size:15px;line-height:1.55}
+::selection{background:var(--yellow);color:#090909}
+a{color:inherit}
+a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.shell{width:min(1140px,calc(100% - 40px));margin-inline:auto}
+.site-header{border-bottom:1px solid #292929;background:#080808}
+.header-inner{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.brand img{display:block;width:62px;height:62px;object-fit:contain;flex:none}
+.brand-wordmark{display:flex;flex-direction:column;line-height:1;white-space:nowrap}
+.brand-wordmark strong{font:400 37px/.88 var(--display);letter-spacing:.025em}
+.brand-wordmark strong span{color:var(--yellow)}
+.brand-wordmark small{font:400 23px/.88 var(--display);letter-spacing:.095em;color:#e6e6e6;margin-top:-2px}
+.brand-label{font-size:14px;font-weight:700;letter-spacing:0;color:var(--yellow);text-align:right}
+
+/* Same destinations and black/yellow treatment as RockCentral's main menu */
+.site-header{position:sticky;top:0;z-index:30}
+.site-nav{display:flex;align-items:center;justify-content:flex-end;gap:20px;min-width:0}
+.site-nav a{font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.3}
+.site-nav a:hover,.site-nav a:focus-visible{color:var(--yellow)}
+.site-nav .nav-tickets,.mobile-nav .nav-tickets{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;background:var(--yellow);color:#080808;border-radius:3px;font-weight:800;text-decoration:none}
+.site-nav .nav-tickets:hover,.site-nav .nav-tickets:focus-visible,.mobile-nav .nav-tickets:hover,.mobile-nav .nav-tickets:focus-visible{background:#ffe100;color:#080808}
+.mobile-nav{display:none;position:relative;margin:0;padding:0;border:0}
+.mobile-nav>summary{display:block;list-style:none;border:1px solid #666;border-radius:3px;padding:10px 15px;min-height:44px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.mobile-nav>summary::-webkit-details-marker{display:none}
+.mobile-nav>summary:hover,.mobile-nav[open]>summary{border-color:var(--yellow);color:var(--yellow)}
+.mobile-nav nav{position:absolute;right:0;top:calc(100% + 10px);width:min(300px,calc(100vw - 32px));display:flex;flex-direction:column;gap:4px;padding:14px;background:#151515;border:1px solid #4a4a4a;box-shadow:0 15px 40px rgba(0,0,0,.55);z-index:35}
+.mobile-nav nav a{display:block;padding:12px 14px;color:#fff;font-size:15px;font-weight:650;text-decoration:none}
+.mobile-nav nav a:hover,.mobile-nav nav a:focus-visible{color:var(--yellow);background:#242424}
+.mobile-nav nav .nav-tickets{margin-top:6px}
+@media(max-width:920px){.site-nav{display:none}.mobile-nav{display:block}}
+
+.main-content{padding-block:56px 52px}
+.layout{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);gap:64px;align-items:start}
+.hero{padding-top:12px}
+.eyebrow{font:700 15px/1.5 var(--font);letter-spacing:0;color:var(--yellow)}
+h1,h2,h3,p{margin-top:0}
+h1,h2,.display{font-family:var(--display);font-weight:400;letter-spacing:.025em;text-transform:uppercase}
+.hero h1,.receipt h1{font-size:clamp(78px,10.3vw,146px);line-height:.84;margin:24px 0;max-width:610px}
+.yellow{color:var(--yellow)}
+.lead{font-size:clamp(18px,2vw,22px);line-height:1.4;font-weight:700;color:#fff;max-width:460px;margin:0 0 14px}
+.hero>p:not(.lead){max-width:440px;color:#bdbdbd;font-size:15px}
+.benefits{list-style:none;padding:0;margin:25px 0 0;display:grid;gap:16px}
+.benefits li{display:block;padding:0}
+.benefits .symbol{display:none!important}
+.benefits li::before{content:none!important}
+.benefits strong{display:block;font-size:16px;font-weight:700;font-variant:normal;letter-spacing:0;line-height:1.45}
+.benefits small{font-size:13px;display:block;color:var(--muted);line-height:1.5;margin-top:2px}
+.signup{border:1px solid #454545;background:#161616;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.gift{background:var(--yellow);color:#090909;padding:28px 30px 29px}
+.gift-tag{font-size:14px;line-height:1.4;font-weight:700;letter-spacing:0}
+.gift h2{font-size:clamp(39px,4.6vw,62px);line-height:.9;margin:11px 0 13px}
+.gift p{margin:0;max-width:360px;font-weight:600;font-size:14px}
+form{padding:28px 30px 26px}
+form>label:not(.choice){display:block;font-size:12px;line-height:1.4;letter-spacing:.03em;font-weight:800;margin:0 0 7px}
+input:not([type=checkbox]):not([type=hidden]){display:block;width:100%;height:50px;margin:0 0 18px;padding:12px 13px;border:1px solid #737373;border-radius:2px;background:#0d0d0d;color:white;font:500 15px/1.4 var(--font)}
+input:not([type=checkbox]):not([type=hidden]):hover{border-color:#b0b0b0}
+input:focus-visible{border-color:var(--yellow)}
+.choice{display:flex;align-items:flex-start;gap:10px;color:#ddd;font-size:12px;line-height:1.55;margin:6px 0 22px;cursor:pointer}
+.choice input{margin:2px 0 0;width:19px;height:19px;flex:0 0 19px;accent-color:var(--yellow)}
+button,.button{display:block;width:100%;min-height:53px;padding:14px 18px;border:1px solid var(--yellow);border-radius:3px;background:var(--yellow);color:#080808;font:800 14px/1.3 var(--font);letter-spacing:0;text-align:center;cursor:pointer;text-decoration:none}
+button:hover,.button:hover{background:#ffe100;border-color:#ffe100}
+.fine{font-size:11px;color:#aaa;text-align:center;margin:13px 0 16px}
+details{border-top:1px solid #414141;padding-top:16px;font-size:11px;color:#bcbcbc}
+summary{font-weight:700;color:#e3e3e3;cursor:pointer}
+details p{margin:9px 0 0}
+details a{color:var(--yellow);overflow-wrap:anywhere}
+.error{border-left:4px solid var(--yellow);background:#372c00;padding:10px 12px;font-size:13px;line-height:1.5}
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.receipt{max-width:670px;margin:0 auto;padding:32px 0 70px;text-align:center}
+.receipt h1{margin:25px auto}
+.receipt .lead{margin:0 auto 16px;color:var(--yellow)}
+.receipt p:not(.lead){max-width:480px;margin:0 auto 15px;color:#ccc}
+.receipt .button{max-width:320px;margin:34px auto 0}
+footer{border-top:1px solid #292929;padding:20px 0 30px;color:#aaa;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;letter-spacing:0}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:34px}.main-content{padding-block:36px 38px}.hero h1{font-size:clamp(85px,16vw,134px)}.signup{max-width:600px;width:100%;margin-inline:auto}.benefits{grid-template-columns:1fr;gap:14px}.brand-label{display:none}.hero{padding-top:0}}
+@media(max-width:520px){.shell{width:calc(100% - 32px)}.header-inner{min-height:75px}.brand img{width:48px;height:48px}.brand-wordmark strong{font-size:29px}.brand-wordmark small{font-size:18px}.brand-label{font-size:9px;letter-spacing:.06em;max-width:90px}.main-content{padding-block:28px}.hero h1{font-size:clamp(76px,18vw,105px);margin:19px 0}.lead{font-size:18px}.benefits{grid-template-columns:1fr;gap:13px}.gift{padding:24px 22px}.gift h2{font-size:clamp(37px,10vw,46px)}form{padding:23px 22px}.receipt h1{font-size:95px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Lucky Seven card: restrained RockCentral brand, no generated poster treatment */
+.message{border:1px solid #787000;background:#252300;color:#fff;padding:14px 18px;margin:0 0 22px;font-size:14px}
+.member-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}
+.member-head h1{font:400 clamp(48px,7vw,83px)/.98 var(--display);margin:6px 0 7px}
+.member-head p{margin:0;color:#bcbcbc;font-size:14px}
+.logout{padding:0}
+button.quiet{width:auto;min-width:100px;min-height:44px;background:transparent;color:#ddd;border:1px solid #666;padding:10px 16px}
+button.quiet:hover{border-color:var(--yellow);color:var(--yellow)}
+.loyalty-card{border:1px solid #666;border-radius:6px;padding:clamp(20px,4vw,36px);background:#181818;margin-bottom:24px}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.loyalty-card h2,.checkin h2,.rewards-panel h2,.signin h2{font:400 clamp(34px,5vw,50px)/1 var(--display);margin:4px 0 10px}
+.loyalty-card p{color:#c9c9c9;margin:7px 0 22px;font-size:14px;max-width:620px}
+.stamp-counter{font-weight:800;color:#090909;background:var(--yellow);padding:9px 14px;border-radius:3px;white-space:nowrap}
+.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.stamp{min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid #535353;background:#222;border-radius:4px;color:#a7a7a7}
+.stamp>span{font:400 35px/1 var(--display)}
+.stamp.stamped{background:var(--yellow);border-color:var(--yellow);color:#080808}
+.stamp strong{font-size:28px;line-height:1}
+.stamp small{font-size:11px;font-weight:800;color:#101010}
+.card-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #404040;margin-top:24px;padding-top:18px}
+.card-bottom strong{font-size:13px}
+.card-bottom span{font-size:12px;color:#b9b9b9}
+.checkin,.rewards-panel,.signin{border:1px solid #424242;background:#131313;padding:clamp(20px,4vw,31px);margin:0 0 25px}
+.checkin p,.rewards-panel>p,.signin p{font-size:14px;line-height:1.6;color:#c9c9c9;max-width:690px}
+.checkin-form,.signin-form{padding:0}
+.checkin-form label,.signin-form label{display:block;margin:20px 0 8px;font-size:14px;font-weight:700}
+.checkin-form input[type=number],.signin-form input[type=email],.checkin-form select{width:100%;min-height:52px;background:#0c0c0c;color:#fff;border:1px solid #777;border-radius:3px;padding:12px 14px;font:600 17px var(--font)}
+.checkin-form input[type=number]{max-width:190px}
+.checkin-form select{display:block;margin:0 0 14px;font-size:15px}
+.checkin-form .fine{max-width:560px;margin:12px 0 20px;text-align:left}
+.checkin-form button,.signin-form button{max-width:330px}
+.gig-name{border-left:4px solid var(--yellow);padding:9px 14px;background:#222;font-weight:750!important;color:white!important}
+.earned{border:1px solid #a99900;background:#292600;padding:17px 20px;margin:12px 0;border-radius:4px}
+.earned strong{font-size:20px;color:var(--yellow)}
+.earned p{margin:7px 0 0;color:#f4f4f4;font-size:13px}
+.signin{max-width:730px;margin:50px auto 0}
+.signin h2{margin-bottom:12px}
+.signin-form input{margin-bottom:14px}
+@media(max-width:550px){
+ .member-head{align-items:flex-start}
+ .member-head h1{font-size:55px}
+ .stamp-counter{font-size:12px;padding:8px 9px}
+ .stamps{gap:4px}
+ .stamp{min-height:62px}
+ .stamp strong{font-size:19px}
+ .stamp>span{font-size:25px}
+ .stamp small{font-size:9px;white-space:nowrap}
+ .card-bottom{margin-top:18px;padding-top:15px}
+ .checkin-form button,.signin-form button{max-width:none}
+ .logout button.quiet{min-width:auto;padding:9px 10px;font-size:12px}
+}
+
+/* Rewards conversion refresh, 3 December 2026: show benefits, not implementation notes */
+.hero h1{font-size:clamp(68px,7.8vw,120px);line-height:.9;max-width:720px;margin:20px 0 25px}
+.hero .lead{font-size:clamp(21px,2.4vw,28px);line-height:1.3;max-width:520px;color:#fff;margin-bottom:14px}
+.hero>p:not(.lead){font-size:15px;line-height:1.65;max-width:505px;color:#d0d0d0}
+.perk-row{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 0}
+.perk-row span{display:inline-flex;align-items:center;min-height:36px;padding:7px 12px;border:1px solid #616161;border-radius:4px;color:#f5f5f5;font-size:12px;font-weight:700}
+.signup{border-color:#4b4b4b}
+.gift{padding:27px 30px 29px}
+.gift h2{font-size:clamp(40px,4.4vw,59px);margin:9px 0 12px;line-height:.91}
+.gift-tag{font-size:13px}
+.gift p{font-size:14px;line-height:1.5}
+.loyalty-card{border-color:#555}
+.checkin-help{max-width:530px;margin:14px 0 20px;font-size:13px}
+.checkin-help summary{font-size:13px}
+.checkin-help p{font-size:12px;margin-top:10px}
+@media(max-width:800px){.hero h1{font-size:clamp(65px,11vw,105px)}.hero .lead{font-size:clamp(21px,3.8vw,26px)}}
+@media(max-width:520px){.hero h1{font-size:clamp(60px,12vw,78px);margin:17px 0 20px}.hero .lead{font-size:22px}.perk-row{margin-top:20px;gap:8px}.perk-row span{font-size:11px;padding:7px 10px}.gift{padding:24px 22px}.gift h2{font-size:clamp(37px,10vw,48px)}}
+
+/* Subtle motion and tactile stamp treatment. No artificial loading delay or JS. */
+.hero,.signup,.signin,.receipt,.member-head,.loyalty-card,.checkin,.rewards-panel{
+  animation:rc-appear .55s cubic-bezier(.22,1,.36,1) both;
+}
+.signup,.loyalty-card{animation-delay:.09s}
+.signin,.checkin,.rewards-panel{animation-delay:.18s}
+@keyframes rc-appear{
+  from{opacity:0;transform:translateY(13px)}
+  to{opacity:1;transform:translateY(0)}
+}
+body{background:
+  radial-gradient(ellipse 640px 480px at 94% 18%,rgba(255,234,0,.07),transparent 72%),
+  radial-gradient(ellipse 540px 480px at 0% 90%,rgba(255,255,255,.025),transparent 75%),var(--black)}
+.signup{box-shadow:0 24px 70px rgba(0,0,0,.32),0 1px 0 rgba(255,255,255,.045) inset}
+.signup form{background:linear-gradient(155deg,#1b1b1b 0%,#141414 65%)}
+.gift{background:linear-gradient(145deg,#fff475 0%,var(--yellow) 48%,#f8db00 100%)}
+.perk-row span{background:rgba(255,255,255,.025);transition:background .2s ease,border-color .2s ease}
+.perk-row span:hover{border-color:#b0a700;background:rgba(255,234,0,.06)}
+button,.button{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+button:hover,.button:hover{box-shadow:0 5px 18px rgba(255,234,0,.16);transform:translateY(-1px)}
+button:active,.button:active{transform:translateY(0)}
+.loyalty-card{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse 320px 190px at 100% 0%,rgba(255,234,0,.06),transparent 90%),
+    linear-gradient(155deg,#202020,#151515 75%);
+  border-color:#656565;
+  box-shadow:0 20px 56px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045)
+}
+.stamp-caption{position:relative;height:25px;margin:0 0 13px;overflow:hidden;font-size:13px;line-height:24px;font-weight:700;color:#d7d7d7}
+.stamp-caption span{position:absolute;inset:0 auto auto 0;white-space:nowrap}
+.stamps{align-items:center;gap:clamp(5px,1.6vw,16px)}
+.stamp{
+  width:min(100%,108px);min-height:0;aspect-ratio:1;
+  margin:0 auto;border-radius:50%;
+  background:radial-gradient(circle at 30% 20%,#303030,#1d1d1d 75%);
+  border:1px solid #626262;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.065);
+  animation:rc-stamp-in .45s cubic-bezier(.2,.8,.25,1) both;
+}
+.loyalty-card .stamp:nth-child(1){animation-delay:.65s}
+.loyalty-card .stamp:nth-child(2){animation-delay:.90s}
+.loyalty-card .stamp:nth-child(3){animation-delay:1.15s}
+.loyalty-card .stamp:nth-child(4){animation-delay:1.40s}
+.loyalty-card .stamp:nth-child(5){animation-delay:1.65s}
+.loyalty-card .stamp:nth-child(6){animation-delay:1.90s}
+.stamp.stamped{
+  background:linear-gradient(145deg,#fff69b 0%,#ffeb18 50%,#eac900 100%);
+  border-color:#fff27b;
+  box-shadow:0 0 0 3px rgba(255,234,0,.08),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.stamp small{font-size:clamp(9px,1.1vw,12px);line-height:1.1;white-space:nowrap}
+.stamp strong{font-size:clamp(21px,3vw,33px)}
+.stamp>span{font-size:clamp(24px,3.6vw,42px)}
+@keyframes rc-stamp-in{
+  from{opacity:0;transform:translateY(9px) scale(.87)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.stamp-counter{box-shadow:0 2px 15px rgba(255,234,0,.095)}
+.receipt-mark{
+  display:grid;place-items:center;margin:0 auto 19px;
+  width:66px;height:66px;border-radius:50%;
+  background:var(--yellow);color:#080808;font:800 36px/1 var(--font);
+  box-shadow:0 0 0 7px rgba(255,234,0,.09);
+  animation:rc-stamp-in .5s cubic-bezier(.2,.8,.25,1) .1s both
+}
+.checkin,.rewards-panel,.signin{background:linear-gradient(160deg,#1b1b1b,#121212 75%);box-shadow:0 10px 35px rgba(0,0,0,.13)}
+@media(max-width:550px){
+  .stamps{gap:5px}
+  .stamp{width:100%;min-height:0;aspect-ratio:1}
+  .stamp strong{font-size:clamp(18px,5vw,24px)}
+  .stamp>span{font-size:clamp(20px,6vw,29px)}
+  .stamp small{font-size:clamp(8px,2.2vw,10px)}
+  .stamp-caption{margin-bottom:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero,.signup,.signin,.receipt,.member-head,.loyalty-card,.checkin,.rewards-panel,
+  .stamp,.receipt-mark{animation:none!important;opacity:1!important;transform:none!important}
+  button,.button,.perk-row span{transition:none!important}
+}
+
+
+/* RockCentral Reward Pass, December 2026 */
+/* No rendered graphics, image tricks, extra JavaScript or added page-load delays */
+.has-member-card{
+  min-height:100vh;
+  background:
+   radial-gradient(ellipse 460px 350px at 89% 195px,rgba(238,190,30,.095),transparent 76%),
+   linear-gradient(180deg,#080808,#0c0c0c 65%,#080808);
+}
+.has-member-card .main-content{padding-top:31px;padding-bottom:42px}
+.has-member-card .member-head{align-items:flex-start;margin-bottom:21px}
+.has-member-card .member-head .eyebrow{font-size:14px;color:var(--yellow);letter-spacing:0}
+.has-member-card .member-head h1{
+  font:800 clamp(28px,3.9vw,44px)/1.14 var(--font);
+  letter-spacing:-.055em;text-transform:none;margin:8px 0 7px;overflow-wrap:anywhere;
+}
+.has-member-card .member-head p{font-size:14px;line-height:1.45;max-width:420px}
+.has-member-card .logout{margin-top:5px;flex:none}
+.has-member-card .logout button.signout-link{
+  width:auto;min-width:0;min-height:35px;padding:4px 0;
+  border:0;border-bottom:1px solid #888;border-radius:0;
+  background:transparent;color:#d8d8d8;font-size:12px;
+  box-shadow:none;transform:none;
+}
+.has-member-card .logout button.signout-link:hover{color:var(--yellow);border-color:var(--yellow)}
+.loyalty-card{
+  --pass:#181818;
+  max-width:950px;position:relative;isolation:isolate;overflow:hidden;
+  margin:0 auto 24px;padding:clamp(23px,4vw,48px);
+  border:2px solid var(--yellow);border-radius:20px;
+  background:
+    radial-gradient(circle at 95% 6%,rgba(255,234,0,.045),transparent 34%),
+    repeating-linear-gradient(110deg,transparent 0,transparent 5px,rgba(255,255,255,.004) 6px,transparent 8px),
+    var(--pass);
+  box-shadow:0 21px 56px rgba(0,0,0,.30),inset 0 0 0 3px rgba(255,255,255,.023);
+}
+.loyalty-card::before,.loyalty-card::after{
+  content:"";position:absolute;top:54%;width:28px;height:28px;
+  background:#090909;border:2px solid var(--yellow);border-radius:50%;
+  z-index:1;pointer-events:none;
+}
+.loyalty-card::before{left:-16px}
+.loyalty-card::after{right:-16px}
+.loyalty-card .pass-identity{
+  margin-bottom:18px;font:700 clamp(14px,1.7vw,19px)/1.3 var(--font);
+  color:#e9e9e9;letter-spacing:0;text-transform:none;
+}
+.loyalty-card .card-top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(8px,2.6vw,27px);margin:0 0 18px;
+}
+.loyalty-card h2{
+  display:inline-flex;align-items:center;min-width:0;flex:none;margin:0;
+  padding:10px clamp(12px,2.4vw,24px) 8px;
+  background:var(--yellow);color:#080808;
+  font:400 clamp(42px,7.2vw,82px)/.94 var(--display);
+  letter-spacing:0;text-transform:none;white-space:nowrap;
+  border-radius:2px;
+}
+.loyalty-card h2 span{display:block}
+.loyalty-card .stamp-counter{
+  display:block;flex:none;border:2px solid var(--yellow);border-radius:999px;
+  padding:10px clamp(10px,2.3vw,21px);background:#141414;
+  color:#fff;line-height:1.2;font:700 clamp(12px,1.65vw,18px)/1.2 var(--font);
+  white-space:nowrap;box-shadow:none;
+}
+.loyalty-card p.card-progress{
+  max-width:100%;font:800 clamp(19px,2.8vw,31px)/1.27 var(--font);
+  letter-spacing:-.03em;color:#fff;margin:12px 0 7px;
+}
+.loyalty-card.pass-complete p.card-progress{
+  color:var(--yellow);
+  animation:rc-pass-earned .5s cubic-bezier(.22,1,.36,1) 2.3s both;
+}
+@keyframes rc-pass-earned{
+  from{opacity:0;transform:translateY(7px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.loyalty-card p.card-subtitle{
+  max-width:100%;margin:0 0 17px;color:#d3d3d3;
+  font-size:clamp(12px,1.7vw,16px);line-height:1.5;
+}
+.loyalty-card .stamp-caption{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  height:33px;margin:0 0 12px;text-align:center;
+  font:700 clamp(14px,2.1vw,21px)/33px var(--font);color:#f5f5f5;
+}
+.loyalty-card .stamp-caption::before,.loyalty-card .stamp-caption::after{
+  content:"";height:1px;flex:1;background:#747474;max-width:240px;
+}
+.loyalty-card .stamp-caption::before{margin-right:17px}
+.loyalty-card .stamp-caption::after{margin-left:17px}
+.loyalty-card .stamp-caption span{
+  position:absolute;inset:auto;top:0;left:50%;transform:translateX(-50%);
+  height:33px;line-height:33px;padding:0 6px;white-space:nowrap;
+  background:var(--pass);font-size:inherit;
+}
+.loyalty-card .stamps{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:center;gap:clamp(4px,1.25vw,12px);margin:0 0 19px;
+}
+.loyalty-card .stamp{
+  width:100%;max-width:115px;min-height:0;aspect-ratio:1;
+  position:relative;display:flex;justify-content:center;align-items:center;
+  flex-direction:column;gap:2px;margin:0 auto;padding:0;
+  border:2px solid #8c8c8c;border-radius:50%;color:#eee;
+  background:
+   radial-gradient(circle at center,#1b1b1b 0 46%,transparent 47%),
+   repeating-conic-gradient(from -7deg,#777 0deg 7deg,#262626 7deg 16deg);
+  box-shadow:inset 0 0 0 3px #1b1b1b,inset 0 0 0 4px #686868;
+  animation:rc-stamp-in .4s cubic-bezier(.2,.8,.25,1) both;
+}
+.loyalty-card .stamp>span{
+  position:relative;font:700 clamp(19px,3.5vw,37px)/1 var(--font);
+  color:#eee;
+}
+.loyalty-card .stamp.stamped{
+  background:
+   radial-gradient(circle at center,#ffeb20 0 46%,transparent 47%),
+   repeating-conic-gradient(from -7deg,#fff37a 0deg 7deg,#c2a400 7deg 16deg);
+  border-color:#fff07b;color:#080808;
+  box-shadow:inset 0 0 0 3px #ffeb20,inset 0 0 0 4px #766000;
+}
+.loyalty-card .stamp.stamped strong{
+  color:#070707;font:900 clamp(17px,2.7vw,30px)/1 var(--font);
+}
+.loyalty-card .stamp.stamped small{
+  color:#070707;font-size:clamp(8px,1vw,11px);font-weight:800;
+  line-height:1.1;white-space:nowrap;
+}
+.loyalty-card .card-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:13px;padding:17px 0 4px;margin:0;border-top:1px solid #595959;
+  line-height:1.35;
+}
+.loyalty-card .card-bottom strong{font-size:clamp(11px,1.45vw,15px);color:#f0f0f0}
+.loyalty-card .card-bottom span{font-size:clamp(11px,1.45vw,14px);color:#c8c8c8}
+.loyalty-card .card-action{
+  border-top:1px solid #353535;margin-top:24px;padding-top:23px;
+  display:flex;justify-content:center;
+}
+.loyalty-card a.ticket-link{
+  position:relative;display:inline-flex;justify-content:center;align-items:center;
+  width:min(100%,490px);min-height:58px;padding:13px 29px;
+  background:var(--yellow);border-radius:5px;color:#080808;
+  text-align:center;text-decoration:none;font:800 clamp(14px,1.8vw,18px)/1.3 var(--font);
+  transition:background .18s ease,transform .18s ease;
+}
+.loyalty-card .ticket-link::before,.loyalty-card .ticket-link::after{
+  content:"";position:absolute;top:50%;margin-top:-10px;width:20px;height:20px;
+  border-radius:50%;background:var(--pass);pointer-events:none;
+}
+.loyalty-card .ticket-link::before{left:-11px}
+.loyalty-card .ticket-link::after{right:-11px}
+.loyalty-card .ticket-link:hover{background:#ffe45c;transform:translateY(-2px)}
+.loyalty-card .ticket-link:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:920px){
+ .has-member-card .header-inner{min-height:72px}
+ .has-member-card .brand img{width:49px;height:49px}
+ .has-member-card .brand-wordmark strong{font-size:29px}
+ .has-member-card .brand-wordmark small{font-size:17px}
+}
+@media(max-width:550px){
+ .has-member-card .header-inner{min-height:67px;gap:9px}
+ .has-member-card .brand{gap:8px}
+ .has-member-card .brand img{width:41px;height:41px}
+ .has-member-card .brand-wordmark strong{font-size:26px}
+ .has-member-card .brand-wordmark small{font-size:15px}
+ .has-member-card .mobile-nav>summary{font-size:13px;min-height:42px;padding:8px 11px}
+ .has-member-card .main-content{padding-top:23px}
+ .has-member-card .member-head{margin-bottom:14px}
+ .has-member-card .member-head .eyebrow{font-size:12px}
+ .has-member-card .member-head h1{font-size:clamp(26px,7.9vw,32px);margin:7px 0 6px}
+ .has-member-card .member-head p{font-size:12px}
+ .has-member-card .logout button.signout-link{font-size:11px}
+ .loyalty-card{border-radius:17px;padding:22px 18px 23px}
+ .loyalty-card .pass-identity{font-size:13px;margin-bottom:16px}
+ .loyalty-card .card-top{gap:7px;margin-bottom:15px}
+ .loyalty-card h2{font-size:clamp(40px,11.4vw,50px);padding:8px 11px 6px}
+ .loyalty-card .stamp-counter{font-size:clamp(10px,2.75vw,13px);padding:8px 10px;border-width:1.5px}
+ .loyalty-card p.card-progress{font-size:clamp(18px,5.1vw,22px);margin:9px 0 5px}
+ .loyalty-card p.card-subtitle{font-size:12px;margin-bottom:12px}
+ .loyalty-card .stamp-caption{font-size:14px;height:30px;line-height:30px;margin-bottom:10px}
+ .loyalty-card .stamp-caption span{height:30px;line-height:30px}
+ .loyalty-card .stamp-caption::before{margin-right:11px}
+ .loyalty-card .stamp-caption::after{margin-left:11px}
+ .loyalty-card .stamps{gap:4px;margin-bottom:16px}
+ .loyalty-card .stamp{border-width:1.5px;box-shadow:inset 0 0 0 2px #1b1b1b,inset 0 0 0 3px #686868}
+ .loyalty-card .stamp>span{font-size:clamp(17px,5vw,25px)}
+ .loyalty-card .stamp.stamped strong{font-size:clamp(14px,4.1vw,21px)}
+ .loyalty-card .stamp.stamped small{font-size:clamp(7px,2vw,9px)}
+ .loyalty-card .card-bottom{gap:8px;padding-top:12px}
+ .loyalty-card .card-bottom strong,.loyalty-card .card-bottom span{font-size:11px}
+ .loyalty-card .card-action{margin-top:18px;padding-top:18px}
+ .loyalty-card a.ticket-link{min-height:52px;font-size:15px;padding:12px 23px}
+ .loyalty-card::before,.loyalty-card::after{width:22px;height:22px}
+ .loyalty-card::before{left:-13px}
+ .loyalty-card::after{right:-13px}
+}
+@media(max-width:370px){
+ .loyalty-card{padding-inline:13px}
+ .loyalty-card h2{font-size:clamp(35px,11.4vw,42px);padding:7px 9px 5px}
+ .loyalty-card .stamp-counter{font-size:10px;padding:7px 8px}
+ .loyalty-card .stamp.stamped small{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .loyalty-card .stamp,.loyalty-card{animation:none!important;opacity:1!important;transform:none!important}
+ .loyalty-card.pass-complete p.card-progress{animation:none!important;opacity:1!important;transform:none!important}
+ .loyalty-card .ticket-link{transition:none!important;transform:none!important}
+}
+
+
+/* Staff-witnessed, one-use Reward Pass redemption. Keep labels in sentence case. */
+.redemption-receipt{
+  max-width:950px;margin:0 auto 22px;padding:21px 24px;
+  border:2px solid var(--yellow);border-radius:8px;
+  background:var(--yellow);color:#090909;
+}
+.redemption-receipt strong{display:block;font:800 clamp(20px,3vw,27px)/1.2 var(--font)}
+.redemption-receipt p{font-size:15px;font-weight:650;line-height:1.5;margin:8px 0 6px}
+.redemption-receipt small{font-size:12px}
+.loyalty-card .redeem-action{padding-top:22px}
+.loyalty-card .redeem-form{width:min(100%,490px);margin:0 auto;padding:0;text-align:center}
+.loyalty-card .redeem-form>label{
+  display:block;margin:0 0 11px;color:var(--yellow);
+  font:800 clamp(17px,2.8vw,23px)/1.3 var(--font);
+}
+.loyalty-card .redeem-form p{
+  margin:0 0 16px;max-width:none;color:#e6e6e6;
+  font-size:13px;line-height:1.55;
+}
+.redeem-form input.redeem-swipe{
+  appearance:none;-webkit-appearance:none;display:block;
+  width:100%;height:58px;margin:0;padding:0 5px;
+  border:2px solid var(--yellow);border-radius:31px;
+  background:linear-gradient(90deg,#514800,#181818 48%);
+  cursor:ew-resize;touch-action:pan-y;
+}
+.redeem-form input.redeem-swipe::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:47px;height:47px;border:2px solid #070707;border-radius:50%;
+  background:var(--yellow);box-shadow:0 1px 6px rgba(0,0,0,.55);
+  cursor:grab;
+}
+.redeem-form input.redeem-swipe::-moz-range-thumb{
+  width:43px;height:43px;border:2px solid #070707;border-radius:50%;
+  background:var(--yellow);box-shadow:0 1px 6px rgba(0,0,0,.55);
+  cursor:grab;
+}
+.redeem-form .redeem-swipe-caption{display:block;margin-top:9px;font-size:12px;font-weight:700;color:#eee}
+.redeem-form .redeem-alternative{margin-top:16px;text-align:left;font-size:12px;border-top:1px solid #454545}
+.redeem-form .redeem-alternative summary{padding-top:3px}
+.redeem-form .redeem-alternative button{margin-top:13px;min-height:46px;font-size:13px}
+.rewards-panel .earned.history{background:#171717;border-color:#595959}
+.rewards-panel .earned.history strong{font-size:16px;color:#eee}
+@media(max-width:550px){
+  .redemption-receipt{padding:17px 18px}
+  .redemption-receipt p{font-size:13px}
+  .loyalty-card .redeem-form>label{font-size:18px}
+  .loyalty-card .redeem-form p{font-size:12px}
+}
+
+/* Physical backstage pass. Decorative only, never a control or loading step. */
+.reward-pass-display{
+  position:relative;max-width:950px;margin:0 auto;
+  padding-top:47px;isolation:isolate;
+}
+.reward-pass-display .loyalty-card{width:100%;padding-top:clamp(46px,4.7vw,64px)}
+.reward-pass-display .pass-lanyard{
+  position:absolute;z-index:4;pointer-events:none;
+  top:0;left:50%;transform:translateX(-50%);
+  width:48px;height:70px;
+  filter:drop-shadow(1px 3px 3px rgba(0,0,0,.65));
+}
+.pass-lanyard .pass-webbing{
+  position:absolute;left:15px;top:-9px;width:18px;height:32px;
+  border:1px solid #4d4d49;border-radius:2px;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.045) 3px 4px,transparent 4px 7px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+    linear-gradient(90deg,#0b0b0b,#343434 47%,#101010);
+  box-shadow:inset 2px 0 1px rgba(255,255,255,.065),inset -2px 0 2px #000,0 3px 8px #000;
+  transform:none;
+}
+.pass-lanyard .pass-hardware{
+  position:absolute;left:0;top:20px;width:48px;height:55px;
+  overflow:visible;transform:none;
+}
+.reward-pass-display .pass-slot{
+  display:block;position:absolute;top:12px;left:50%;
+  transform:translateX(-50%);width:40px;height:12px;
+  border-radius:999px;border:1px solid #777;
+  background:#070707;
+  box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.14);
+  z-index:1;pointer-events:none;
+}
+.reward-pass-display .pass-identity{margin-top:0}
+@media(max-width:550px){
+  .reward-pass-display{padding-top:36px}
+  .reward-pass-display .loyalty-card{padding-top:45px}
+  .reward-pass-display .pass-lanyard{height:70px}
+  .pass-lanyard .pass-webbing{top:-12px;height:32px}
+  .pass-lanyard .pass-hardware{top:12px;width:48px;height:55px;left:0}
+  .reward-pass-display .pass-slot{width:38px;height:12px;top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .reward-pass-display .pass-lanyard{animation:none}
+}
+
+
+/* Guest invitation and registration in the Reward Pass visual system. */
+.signup-layout{
+  grid-template-columns:minmax(0,1.04fr) minmax(340px,.96fr);
+  align-items:start;gap:clamp(24px,5vw,72px);
+}
+.signup-layout .signup-hero{padding-top:10px}
+.signup-layout .signup-hero .eyebrow{
+  display:block;margin-bottom:18px;
+  color:var(--yellow);font:700 14px/1.4 var(--font);
+  letter-spacing:0;text-transform:none;
+}
+.signup-layout .signup-hero h1{
+  max-width:720px;margin:0 0 18px;
+  font:800 clamp(43px,5.1vw,74px)/1.025 var(--font);
+  letter-spacing:-.065em;text-transform:none;
+}
+.signup-layout .signup-hero .lead{
+  max-width:570px;margin:0 0 12px;
+  font:700 clamp(17px,1.75vw,22px)/1.36 var(--font);
+  color:#fff;
+}
+.signup-layout .signup-hero>p:not(.lead){
+  max-width:540px;margin:0;color:#d4d4d4;
+  font-size:15px;line-height:1.65;
+}
+.signup-pass-preview{
+  --sample-pass:#181818;
+  position:relative;isolation:isolate;overflow:hidden;
+  margin-top:28px;padding:37px 27px 23px;
+  border:2px solid var(--yellow);border-radius:18px;
+  background:
+    radial-gradient(circle at 95% 0%,rgba(255,234,0,.05),transparent 42%),
+    var(--sample-pass);
+  box-shadow:0 18px 38px rgba(0,0,0,.23);
+}
+.signup-pass-preview::before,.signup-pass-preview::after{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  top:56%;width:23px;height:23px;border:2px solid var(--yellow);
+  border-radius:50%;background:#090909;
+}
+.signup-pass-preview::before{left:-14px}
+.signup-pass-preview::after{right:-14px}
+.signup-preview-slot{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:49px;height:12px;border:1px solid #686868;
+  border-radius:999px;background:#070707;
+  box-shadow:inset 0 1px 4px #000,0 1px 0 rgba(255,255,255,.12);
+}
+.signup-preview-identity{
+  margin-bottom:13px;color:#eee;
+  font:700 clamp(12px,1.6vw,15px)/1.4 var(--font);
+}
+.signup-preview-top{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:nowrap;gap:8px;margin-bottom:20px;
+}
+.signup-preview-top strong{
+  display:inline-block;min-width:0;flex:none;
+  padding:9px 14px 6px;border-radius:2px;
+  background:var(--yellow);color:#080808;
+  font:400 clamp(38px,4vw,57px)/.95 var(--display);
+  white-space:nowrap;
+}
+.signup-preview-top>span{
+  flex:none;padding:8px 11px;border:1.5px solid var(--yellow);
+  border-radius:999px;color:#fff;background:#141414;
+  font:750 clamp(10px,1.35vw,13px)/1.3 var(--font);
+  white-space:nowrap;
+}
+.signup-preview-stamps{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:clamp(4px,1vw,10px);
+}
+.signup-preview-stamp{
+  display:grid;place-items:center;min-width:0;aspect-ratio:1;
+  border:1.5px solid #888;border-radius:50%;
+  background:
+    radial-gradient(circle at center,#1b1b1b 0 46%,transparent 47%),
+    repeating-conic-gradient(from -7deg,#777 0deg 7deg,#262626 7deg 16deg);
+  box-shadow:inset 0 0 0 2px #1b1b1b,inset 0 0 0 3px #666;
+  color:#f4f4f4;font:700 clamp(13px,2.4vw,27px)/1 var(--font);
+}
+.signup-pass-preview>p{
+  margin:17px 0 0;color:#c8c8c8;
+  font-size:12px;font-weight:650;line-height:1.4;
+}
+.signup-layout .signup{
+  position:relative;overflow:hidden;
+  margin:0;border:2px solid var(--yellow);border-radius:18px;
+  background:#181818;
+  box-shadow:0 22px 55px rgba(0,0,0,.27);
+}
+.signup-layout .signup-top{padding:26px 27px 18px}
+.signup-layout .signup-top .eyebrow{
+  display:block;margin:0 0 11px;
+  font:700 13px/1.4 var(--font);
+  color:#e6e6e6;text-transform:none;letter-spacing:0;
+}
+.signup-layout .signup-top h2{
+  display:table;margin:0 0 16px;
+  padding:9px 15px 6px;
+  border-radius:2px;background:var(--yellow);color:#090909;
+  font:400 clamp(39px,4.1vw,54px)/.98 var(--display);
+  letter-spacing:0;text-transform:none;
+}
+.signup-layout .signup-top>p{
+  margin:0;color:#ddd;font-size:14px;line-height:1.55;
+}
+.signup-layout .gift{
+  margin:0 27px;padding:14px 16px;
+  border-left:3px solid var(--yellow);border-radius:2px;
+  background:#302a06;color:#f5f5ec;
+  box-shadow:none;
+}
+.signup-layout .gift strong{
+  display:block;color:#ffea00;
+  font:800 14px/1.35 var(--font);letter-spacing:0;
+}
+.signup-layout .gift p{
+  max-width:100%;margin:5px 0 0;color:#eee;
+  font:500 12px/1.55 var(--font);
+}
+.signup-layout .signup form{padding:24px 27px 27px;background:transparent}
+.signup-layout .signup form>label:not(.choice){
+  font-size:13px;letter-spacing:0;text-transform:none;
+  margin-bottom:7px;
+}
+.signup-layout .signup input:not([type=checkbox]):not([type=hidden]){
+  min-height:50px;border-radius:4px;
+  background:#0e0e0e;border-color:#777;
+}
+.signup-layout .signup .choice{
+  margin-top:3px;margin-bottom:21px;
+  font-size:12px;line-height:1.5;color:#ddd;
+}
+.signup-layout .signup form>button{
+  position:relative;overflow:hidden;
+  width:100%;min-height:57px;border-radius:5px;
+  font:800 clamp(14px,1.5vw,17px)/1.3 var(--font);
+  background:var(--yellow);color:#090909;
+}
+.signup-layout .signup form>button::before,
+.signup-layout .signup form>button::after{
+  content:"";position:absolute;top:50%;margin-top:-9px;
+  width:18px;height:18px;border-radius:50%;
+  background:#181818;pointer-events:none;
+}
+.signup-layout .signup form>button::before{left:-10px}
+.signup-layout .signup form>button::after{right:-10px}
+.signup-layout .signup .fine{
+  margin:11px 0 19px;color:#c6c6c6;
+  text-align:center;font-size:12px;
+}
+.signup-layout .signup details{
+  margin:0;border-color:#515151;padding-top:16px;
+}
+.signup-layout .signup details summary{
+  color:#eee;font-size:12px;font-weight:650;
+}
+.signup-layout + .signin{
+  width:100%;max-width:none;margin:27px auto 0;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  align-items:center;gap:22px;
+  padding:24px 28px;border:1px solid #575757;
+  border-radius:13px;background:#121212;
+  box-shadow:none;
+}
+.signup-layout + .signin h2{
+  margin:0 0 8px;
+  color:#fff;font:400 clamp(30px,3.25vw,42px)/1 var(--display);
+  text-transform:none;letter-spacing:0;
+}
+.signup-layout + .signin .signin-intro>p{
+  max-width:400px;margin:0;color:#ccc;font-size:13px;
+}
+.signup-layout + .signin .signin-form{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;column-gap:11px;row-gap:6px;
+  padding:0;margin:0;
+}
+.signup-layout + .signin .signin-form label{
+  grid-column:1/-1;margin:0;font-size:12px;
+}
+.signup-layout + .signin .signin-form input[type=email]{
+  margin:0;min-width:0;max-width:none;
+  border-radius:4px;
+}
+.signup-layout + .signin .signin-form button{
+  width:auto;min-width:175px;max-width:none;
+  min-height:52px;padding:12px 16px;
+  white-space:nowrap;border-radius:4px;
+  font-size:13px;
+}
+@media(max-width:900px){
+  .signup-layout{grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:28px}
+  .signup-layout .signup-hero h1{font-size:clamp(41px,5.4vw,55px)}
+  .signup-preview-top strong{font-size:clamp(34px,4.2vw,45px)}
+  .signup-pass-preview{padding:34px 19px 21px}
+}
+@media(max-width:800px){
+  .signup-layout{grid-template-columns:1fr;gap:25px}
+  .signup-layout .signup-hero{padding-top:0}
+  .signup-layout .signup-hero h1{font-size:clamp(45px,8vw,66px)}
+  .signup-layout .signup-hero>p:not(.lead){font-size:14px}
+  .signup-pass-preview{max-width:600px}
+  .signup-layout .signup{max-width:600px;width:100%;margin:0 auto}
+  .signup-layout + .signin{grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:550px){
+  .signup-layout{gap:20px}
+  .signup-layout .signup-hero .eyebrow{font-size:12px;margin-bottom:10px}
+  .signup-layout .signup-hero h1{
+    font-size:clamp(38px,10.4vw,53px);line-height:1.05;margin-bottom:11px;
+    letter-spacing:-.06em;
+  }
+  .signup-layout .signup-hero .lead{font-size:16px;margin-bottom:6px}
+  .signup-layout .signup-hero>p:not(.lead){font-size:12px;line-height:1.55}
+  .signup-pass-preview{margin-top:18px;padding:31px 15px 15px;border-radius:15px}
+  .signup-preview-identity{margin-bottom:8px;font-size:12px}
+  .signup-preview-top{gap:6px;margin-bottom:13px}
+  .signup-preview-top strong{font-size:clamp(35px,11vw,44px);padding:7px 10px 5px}
+  .signup-preview-top>span{font-size:10px;padding:6px 8px}
+  .signup-preview-stamps{gap:4px}
+  .signup-preview-stamp{font-size:clamp(12px,4vw,19px)}
+  .signup-pass-preview>p{font-size:11px;margin-top:12px}
+  .signup-layout .signup{border-radius:15px}
+  .signup-layout .signup-top{padding:21px 20px 16px}
+  .signup-layout .signup-top .eyebrow{font-size:12px;margin-bottom:8px}
+  .signup-layout .signup-top h2{font-size:clamp(36px,10vw,47px);padding:8px 11px 5px;margin-bottom:12px}
+  .signup-layout .signup-top>p{font-size:12px}
+  .signup-layout .gift{margin-inline:20px;padding:12px 13px}
+  .signup-layout .signup form{padding:21px 20px 22px}
+  .signup-layout .signup .choice{font-size:11px}
+  .signup-layout .signup form>button{min-height:55px;font-size:14px}
+  .signup-layout + .signin{margin-top:21px;padding:20px 18px}
+  .signup-layout + .signin .signin-form{grid-template-columns:1fr}
+  .signup-layout + .signin .signin-form label{grid-column:1}
+  .signup-layout + .signin .signin-form button{width:100%;min-width:0;margin-top:5px}
+}
+@media(max-width:370px){
+  .signup-preview-top strong{font-size:clamp(32px,10vw,38px)}
+  .signup-preview-top>span{padding:5px 7px}
+  .signup-layout .signup-top h2{font-size:35px}
+}

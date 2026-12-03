@@ -1,0 +1,32 @@
+name: Rewards pilot diagnostic tests
+on:
+  push:
+    branches:
+      - feat/rewards-pre-registration-20261203
+    paths:
+      - 'rewards/**'
+      - '.github/workflows/rewards-pilot-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.0', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: PHP syntax checks
+        run: |
+          php -l rewards/lib/registration.php
+          php -l rewards/index.php
+          php -l rewards/tests/registration-test.php
+      - name: Disposable tests
+        run: |
+          php rewards/tests/registration-test.php

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>RockCentral Rewards | Join the Club</title>
+<style>
+:root{--yellow:#ffea00;--black:#090909;--font:'Montserrat',Arial,sans-serif;--display:'Bebas Neue',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 74% 12%,#202020 0,transparent 46%),var(--black);color:#fff;font-family:var(--font);min-height:100vh;min-height:100svh;display:grid;align-items:center}
+.screen{width:min(1800px,100%);margin:auto;padding:clamp(24px,3.5vw,66px) clamp(30px,5vw,88px);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(330px,.78fr);gap:clamp(32px,5vw,100px);align-items:center}
+.brand{display:flex;gap:13px;align-items:center;margin-bottom:clamp(24px,4vh,56px)}
+.brand img{width:clamp(55px,6.2vw,106px);height:auto;max-height:106px;object-fit:contain}
+.wordmark{display:flex;flex-direction:column;font:400 clamp(29px,3vw,50px)/.88 var(--display);letter-spacing:.03em}
+.wordmark .yellow{color:var(--yellow)}.wordmark small{font-size:.62em;color:#e5e5e5;letter-spacing:.09em}
+.kicker{font-size:clamp(16px,1.55vw,25px);font-weight:700;letter-spacing:0;color:var(--yellow);margin-bottom:clamp(15px,2.2vh,30px)}
+h1{font:400 clamp(72px,7.8vw,144px)/.86 var(--display);letter-spacing:.022em;text-transform:uppercase;margin:0 0 clamp(24px,3vh,46px);max-width:900px}
+.yellow{color:var(--yellow)}
+.tagline{font-weight:800;font-size:clamp(20px,2.35vw,40px);line-height:1.17;margin:0 0 22px;max-width:24ch}
+.gift{font-size:clamp(18px,2.15vw,34px);line-height:1.36;max-width:31ch;margin:0}
+.gift strong{color:var(--yellow)}
+.qr-area{text-align:center;justify-self:center;width:100%}
+.qr-frame{background:#fff;padding:clamp(12px,1.2vw,24px);border:6px solid var(--yellow);display:grid;place-items:center;width:min(100%,58vh);margin:auto}
+.qr-frame img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.scan{font:700 clamp(20px,2.3vw,40px)/1.2 var(--font);letter-spacing:0;margin:clamp(14px,2vh,30px) 0 8px}
+.url{font-size:clamp(13px,1.4vw,25px);font-weight:800;color:var(--yellow);overflow-wrap:anywhere}
+@media(max-aspect-ratio:9/10){.screen{grid-template-columns:1fr;gap:20px;padding:25px}.brand{margin-bottom:20px}h1{font-size:clamp(85px,19vw,155px)}.qr-frame{width:min(48vw,45vh)}.gift{font-size:clamp(18px,3vw,26px)}}
+@media(max-width:560px){.screen{grid-template-columns:1fr}.qr-frame{width:min(75vw,44vh)}h1{font-size:clamp(82px,20vw,125px)}}
+</style>
+</head>
+<body>
+<main class="screen">
+<section class="message">
+<div class="brand"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="wordmark" aria-label="RockCentral Promotions"><span>ROCK<span class="yellow">CENTRAL</span></span><small>PROMOTIONS</small></span></div>
+<div class="kicker">RockCentral Rewards</div>
+<h1>Love comedy?<br><span class="yellow">Get rewarded</span></h1>
+<p class="tagline">Six comedy nights. Free tickets for your seventh.</p>
+<p class="gift">Join free today and get a <strong>special Christmas gift.</strong></p>
+</section>
+<section class="qr-area" aria-label="Scan to register">
+<div class="qr-frame"><img src="../assets/qr.svg?v=20261203-universal" alt="Scan this QR code to join RockCentral Rewards"></div>
+<div class="scan">Scan to join or check in</div>
+<div class="url">rockcentralpromotions.com/rewards/</div>
+</section>
+</main>
+</body>
+</html>
