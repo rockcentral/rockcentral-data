@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "554d3b57ccb99a7ee43e81c385b17e917948b287",
-  "request_id": "rewards-check-20261203-no-desktop-e",
+  "revision": "89c64ebb5412c6db117f788c434a260f70918090",
+  "request_id": "rewards-menu-check-20261203-laptop-off",
   "mode": "check"
 }
