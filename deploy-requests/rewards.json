@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "4b3f470da66104311ce0f7e4376037c103381f04",
-  "request_id": "rewards-ticket-card-live-20261203-a",
-  "mode": "deploy"
+  "revision": "e7c294b3675cb37a42ec25cc156275dcfb2f6124",
+  "request_id": "rewards-lanyard-rename-check-20261203-a",
+  "mode": "check"
 }
