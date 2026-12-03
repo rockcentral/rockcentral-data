@@ -2,3 +2,7 @@ Options -Indexes
 <FilesMatch "^\.">
 Require all denied
 </FilesMatch>
+# Keep styles and QR assets unmodified: StackCP PageSpeed has served stale CSS.
+<IfModule pagespeed_module>
+ModPagespeed off
+</IfModule>
