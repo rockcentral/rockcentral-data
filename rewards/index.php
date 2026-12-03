@@ -21,7 +21,7 @@ function field(string $key): string {return is_string($_POST[$key]??null)?trim($
 function go_card(bool $fromScan=false): void {header('Location: '.($fromScan?'./?checkin=1':'./?view=card'),true,303);exit;}
 $checkinRequested=(($_GET['checkin']??null)==='1');
 $now=new DateTimeImmutable('now',new DateTimeZone('Europe/London'));
-$error='';$notice='';$name='';$email='';$consent=false;
+$error='';$notice='';$name='';$surname='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
 $receiptEmail=($_SESSION['receipt_email_sent']??false)===true;
 $redeemReceipt=is_array($_SESSION['redeem_receipt']??null)?$_SESSION['redeem_receipt']:null;
@@ -120,15 +120,16 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             }
         }
     } elseif ($action==='register') {
-        $name=field('first_name');$email=strtolower(field('email'));$consent=field('marketing')==='1';
+        $name=field('first_name');$surname=field('last_name');$email=strtolower(field('email'));$consent=field('marketing')==='1';
         if (field('website')!=='') {$error='Please try again.';}
         elseif ($name===''||strlen($name)>120||preg_match('/[\x00-\x1f\x7f]/',$name)||!preg_match('//u',$name)) {$error='Please enter your first name.';}
+        elseif ($surname===''||strlen($surname)>120||preg_match('/[\x00-\x1f\x7f]/',$surname)||!preg_match('//u',$surname)) {$error='Please enter your surname.';}
         elseif (strlen($email)>254||!filter_var($email,FILTER_VALIDATE_EMAIL)) {$error='Please enter a valid email address.';}
         elseif (time()-(int)($_SESSION['last_submit']??0)<3) {$error='Please try again in a moment.';}
         else {
             $_SESSION['last_submit']=time();
             try {
-                register_member($name,$email,$consent,$now);
+                register_member($name,$surname,$email,$consent,$now);
                 $sent=rewards_request_signin($email,$now,$checkinRequested);
                 $_SESSION['receipt']=true;
                 $_SESSION['receipt_email_sent']=$sent;
@@ -344,7 +345,7 @@ if ($member) {
   <div class="signup-top">
     <span class="eyebrow">Your pass starts here</span>
     <h2 id="signup-title">Get your Reward Pass</h2>
-    <p>Just your first name and email. Nothing to download.</p>
+    <p>Just your name and email. Nothing to download.</p>
   </div>
   <div class="gift">
     <strong>Founding member Christmas gift</strong>
@@ -353,6 +354,7 @@ if ($member) {
   <form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>">
     <input type="hidden" name="action" value="register"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
     <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
+    <label for="last_name">Surname</label><input id="last_name" name="last_name" autocomplete="family-name" maxlength="120" required value="<?=esc($surname)?>">
     <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
     <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, I'd like comedy news, offers and member treats by email. I can unsubscribe any time.</span></label>
