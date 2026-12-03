@@ -108,3 +108,11 @@ Marketing states vary by current card progress: an empty card invites the first 
 This is a **presentation-only change**. It does not touch registration, consent, magic links, QR destinations, gig eligibility, the check-in POST, stamp calculations, issued rewards or private data. No user-facing swooshes, forced small caps, synthetic loading sequences or stock-style imagery have been added. Existing gentle stamp entrance animations remain, with reduced-motion support. The pass border/notches and spokes are CSS only and do not require new assets or JavaScript.
 
 Acceptance: the live sign-in and QR routes should remain intact. Verify the mobile card on a signed-in phone, particularly narrow screens, six stamps, ticket button and correct paid count when a genuine paid visit is recorded. Server validation and public landing-page checks alone do not constitute a visual acceptance of a private member session.
+
+## Lucky Seven ticket-card production release
+
+- **Thursday 3 December 2026**, server-side validation at **17:11:55 GMT**, state `validated`, for exact source `4b3f470da66104311ce0f7e4376037c103381f04`.
+- Production deployment of the same revision reported `deployed` at **17:12:16 GMT** through the laptop-independent webhook/worker.
+- Independently fetched both the ordinary public `/rewards/` and QR entry `/rewards/?checkin=1` after the release. Both served the normal registration and returning-member experience.
+- The protected member card itself cannot be independently visually inspected without a member's active verified session. The on-device visual review of the ticket frame, stamp sizing, typography and ticket-shaped gigs link is therefore awaiting Anthony's review; do not claim this was visually accepted already.
+- No registration, sign-in, QR, private storage, check-in or reward-calculation code was changed in this release. CSS and member-facing HTML only.
