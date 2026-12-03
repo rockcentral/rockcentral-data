@@ -54,7 +54,23 @@ try {
         echo '{"status":"ignored"}';
         exit;
     }
-    $event = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+    // GitHub can send application/json or application/x-www-form-urlencoded.
+    // Verify HMAC over the original raw body above, before parsing either form.
+    $mediaType = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+    if ($mediaType === 'application/json') {
+        $jsonPayload = $body;
+    } elseif ($mediaType === 'application/x-www-form-urlencoded') {
+        parse_str($body, $fields);
+        $jsonPayload = $fields['payload'] ?? null;
+        if (!is_string($jsonPayload)) {
+            throw new RuntimeException('Form payload missing');
+        }
+    } else {
+        http_response_code(415);
+        echo '{"error":"Unsupported webhook content type"}';
+        exit;
+    }
+    $event = json_decode($jsonPayload, true, 512, JSON_THROW_ON_ERROR);
     $after = $event['after'] ?? null;
     if (!is_array($event) || ($event['repository']['full_name'] ?? '') !== 'rockcentral/rockcentral-data'
         || ($event['ref'] ?? '') !== 'refs/heads/ops-control'
