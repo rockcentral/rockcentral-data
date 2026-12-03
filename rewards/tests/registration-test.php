@@ -144,6 +144,45 @@ try {
  $unusual=loyalty_checkin($rows[1]['member_id'],$times[6]['id'],50,$times[6]['at']);
  check($unusual['checkin']['review_flag']===true,'Large claims must be flagged');
  check((fileperms(loyalty_path('ledger.jsonl'))&0777)===0600,'Ledger file permissions');
+ // New registrations at an open gig get their first stamp immediately, once per member/event.
+ $firstSignup=rewards_register_and_stamp('First','Visit','firstvisit@example.invalid',false,
+     $times[0]['id'],3,$times[0]['at']);
+ check($firstSignup['created']===true && $firstSignup['stamped']===true,
+     'New gig-time signup must award the first stamp');
+ $firstMember=rewards_member_by_email('firstvisit@example.invalid');
+ check($firstMember!==null && $firstMember['event_candidate']===$times[0]['id'],
+     'First stamp should preserve the real eligible event');
+ $firstCard=loyalty_card($firstMember['member_id']);
+ check($firstCard['current_card_visits']===1 && $firstCard['current_card_paid_admissions']===3,
+     'Signup must stamp once with the declared paid ticket count');
+ $duplicateSignup=rewards_register_and_stamp('First','Visit','firstvisit@example.invalid',true,
+     $times[0]['id'],99,$times[0]['at']);
+ check($duplicateSignup['created']===false && $duplicateSignup['stamped']===false
+     && loyalty_card($firstMember['member_id'])['current_card_paid_admissions']===3,
+     'Repeated registration must neither re-stamp nor inflate group count');
+ $offNight=rewards_register_and_stamp('Away','Visitor','offnight@example.invalid',false,
+     null,1,$times[0]['at']->modify('-1 day'));
+ $offMember=rewards_member_by_email('offnight@example.invalid');
+ check($offNight['created']===true && !$offNight['stamped']
+     && loyalty_card($offMember['member_id'])['total_visits']===0,
+     'Signups outside the gig window must not receive stamps');
+ $rejected=false;
+ try {rewards_register_and_stamp('No','Gig','nogig@example.invalid',false,
+     'test-excluded',1,$times[0]['at']);} catch(DomainException $e) {$rejected=true;}
+ check($rejected && rewards_member_by_email('nogig@example.invalid')===null,
+     'Ineligible event cannot generate a registration stamp');
+ // A security scanner may GET a sign-in link; this must not consume the token.
+ $token=str_repeat('a',64);$hash=hash('sha256',$token);$issued=$now->getTimestamp();
+ rewards_auth_log(static function($fh,$rows) use ($firstMember,$hash,$issued): void {
+     rewards_append_locked($fh,['kind'=>'issued','member_id'=>$firstMember['member_id'],
+         'hash'=>$hash,'issued_at'=>$issued,'expires_at'=>$issued+1200]);
+ });
+ check(rewards_signin_link_valid($token,$now),'New sign-in link must be valid');
+ check(rewards_signin_link_valid($token,$now),'Repeated GET preview must not consume link');
+ check(rewards_consume_signin($token,$now)===$firstMember['member_id'],'POST should consume once');
+ check(!rewards_signin_link_valid($token,$now) && rewards_consume_signin($token,$now)===null,
+     'Consumed sign-in link must not be reusable');
+
  check(rewards_consume_signin(str_repeat('b',64),$now)===null,'Invalid sign-in token accepted');
  echo "PASS: Reward Pass six-stamp hold, one-time witnessed redemption, zero reset, rollover, reward history, group visits, duplicate protection and eligibility\n";
 
