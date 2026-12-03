@@ -329,7 +329,7 @@ if ($member) {
 </section>
 <?php endif; ?>
 
-<?php if ($checkinRequested): ?>
+<?php if (rewards_should_show_checkin($checkinRequested,$gigs)): ?>
 <section class="checkin" aria-labelledby="checkin-title">
   <h2 id="checkin-title">At a gig? Check in</h2>
   <?php if ($card['rewards_pending']): ?>
