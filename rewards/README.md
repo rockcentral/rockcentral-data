@@ -51,3 +51,12 @@ The public front end now sells the benefit first: **"Six comedy nights. Free tic
 For members, the earned-ticket section appears only when a reward exists. Check-in retains the exact paid-admissions eligibility rule but moves detailed exclusions into expandable help. The customer receipt and returning-member sign-in copy are shorter. The projection/QR screen uses the same benefit-led message. Backend, event windows, reward maths, private storage, CSRF, email links and duplicate checks are unchanged.
 
 Release discipline: the edits to index.php, CSS and screen/index.html must pass PHP syntax and isolated Rewards tests via the laptop-independent check request. Keep the existing permanent QR URL. Production publishing is a distinct action; confirm its status separately and verify that the real landing page still displays all form fields before declaring this live.
+
+## Customer-first front-end release verification, 3 December 2026
+
+- Published production source: `19adcf763395454724bdab0093236a7f7a96be72`.
+- Server worker's independent `check` completed `validated` at 16:33:34 GMT, running PHP lint and disposable Rewards regression tests.
+- Server worker reported `deployed` at **16:35:07 GMT**, same exact revision.
+- Independently inspected public `/rewards/`: the new “More laughs / More rewards” hero, sixth-to-seventh free-ticket proposition, gift panel, registration fields, separate optional marketing opt-in and returning-member email sign-in all appeared.
+- Independently inspected `/rewards/screen/`: the QR screen now leads with “Love comedy? Get rewarded”, shows the free-ticket benefit and retains the same QR target. The original QR SVG and private data were not modified.
+- **Not tested** in this copy-only release: an actual registration or authenticated member check-in on a live phone. Continue the already planned on-site acceptance separately. The Christmas gift fulfilment remains outstanding.
