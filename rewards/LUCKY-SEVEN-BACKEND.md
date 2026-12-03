@@ -2,7 +2,7 @@
 
 ## Status
 
-**Code committed on feature branch, not deployed.** No live customer records have been changed. The existing registration form and permanent QR destination remain unchanged. The deployed RockCentral Ops worker currently allowlists the original pilot files and does **not** deploy this new library. Do not widen production publishing or expose a check-in endpoint until authentication, gig-register integration and a release rehearsal are complete.
+**Pilot deployed on 3 December 2026 at 16:25 GMT**, source SHA `0b95b98d5f7d4121713589093860087ca7209a3b`. Public `/rewards/` now includes registration, secure email-link sign-in, remembered device access, member card and event-gated group check-in. The original static QR destination remains unchanged. GitHub PHP 8.0/8.4 tests and the hosting no-write check passed before deploying. Hosting reported `deployed`; the public page returned the new title and content. **Still unverified in production:** outgoing sign-in email, authenticated card after verification, and an actual phone check-in. No synthetic attendance was written to live customer records.
 
 ## Agreed offer
 
@@ -10,9 +10,9 @@ Lucky Seven rewards **six distinct qualifying RockCentral gigs**, not consecutiv
 
 ## Staged domain layer
 
-- `rewards/lib/loyalty.php` uses PHP 8.1+ only; no external API, paid service or database driver.
+- The laptop-independent pilot's deployed runtime stores the loyalty and passwordless logic in `rewards/lib/registration.php` because the established protected publisher only allows that library, `index.php` and CSS. `rewards/lib/loyalty.php` remains a compatibility wrapper for isolated tests. PHP 8.0+ is supported; no external API, paid service or database driver is required.
 - Existing `registrations.jsonl` remains the member source of truth. Lookups use opaque member IDs and never put customer emails into the attendance ledger.
-- Private `events.json` supplies eligible gigs and a check-in window for each. It must live beside `registrations.jsonl`, outside all web roots. No event file has been supplied or installed on production.
+- Private `events.json` can supply eligible gigs and check-in windows, alongside `registrations.jsonl`, outside all web roots. **When absent**, the limited 3 December 2026 Belper gig window is the only pilot fallback. This is *not* yet an automatic authoritative gig register sync.
 - Private `ledger.jsonl` appends one `checkin` row per member/gig and, on every sixth check-in, a `reward_issued` row in the **same exclusively locked append**. No changes to existing registration rows.
 - Concurrent duplicate check-ins are rejected under the ledger lock. Current count and earned rewards are available through `loyalty_card()`.
 - Abnormally high declared group sizes are flagged for later review, never rejected merely because they differ from historical attendance. The input bounds of 1–100 are technical safeguards, not a published group-size limit.
@@ -39,13 +39,13 @@ Use unique, stable event IDs. The final check-in page must only show gigs curren
 
 ## Safety before production
 
-1. Run `php -l rewards/lib/loyalty.php` and `php rewards/tests/loyalty-test.php`, plus existing registration tests, in an isolated copy. Tests use disposable fake members and gigs.
-2. Build a passwordless email-verification flow for unknown devices; a public email lookup alone must not be allowed to issue stamps for somebody else's account. Remember verified devices securely and make this unobtrusive for returning customers.
+1. **Done for deployed version:** the runtime library, entry page and `rewards/tests/registration-test.php` were syntax-checked and tested in disposable stores on PHP 8.0 and 8.4, then passed the server check-only worker. The feature branch's separate `loyalty-test.php` is additional test scaffolding.
+2. **Implemented, awaiting live acceptance:** passwordless 20-minute one-use email link, remembered signed 30-day device cookie, no bare email stamp access. Verify email delivery and login on an actual phone.
 3. Implement event synchronisation from the authoritative gig register and agree exact attendance windows. Never accept an arbitrary event ID or a check-in on a closed date.
-4. Add the mobile member card, self-reported paid-admission input and helpful correction route. Keep customer scanning separate from the ticket door queue.
+4. **Deployed:** member card and self-reported paid-admission form, separate from door ticket processing. Add a correction route and test phone layout.
 5. Build safe staff-only anomaly review and correction audit (without penalising honest irregular group sizes). Agree the free-ticket redemption action and lifecycle.
-6. Review privacy retention, export/deletion, backups and rollback. The existing file-only deployer cannot migrate private member records or publish new libraries until its narrowly scoped release contract and tests are expanded.
-7. Execute a **check-only** release against the exact new version and independently verify the intended live state before enabling customer-facing check-ins.
+6. Review privacy retention, export/deletion, actual private-data backups and rollback rehearsal. The existing file-only deployer published only allowlisted source files and did not alter private member records.
+7. **Check-only, deployment and public live fetch completed.** Complete member sign-in, mail-delivery, live gig check-in and duplicate protection acceptance before calling the entire journey verified.
 
 ## BAFF reservations are separate from attendance
 
@@ -65,4 +65,4 @@ Use RockCentral's actual black/yellow branding, normal sentence case, restrained
 
 ## Deployment boundaries
 
-Feature branch: `feat/rewards-lucky-seven-backend-20261203` from `feat/rewards-pre-registration-20261203`. No production request has been written to `ops-control`. A merge alone is **not** proof of a release. Never commit personal data, tokens or live events with names/emails.
+Feature branch: `feat/rewards-lucky-seven-backend-20261203`. Verified release request `rewards-lucky-seven-pilot-live-20261203` used `ops-control`, after no-write check against the same exact source SHA. Worker reported `deployed`. A merge alone is **not** proof of a release. Never commit personal data, tokens or private event/member data.
