@@ -42,26 +42,26 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><style nonce="<?=esc($styleNonce)?>"><?= $cssContent ?></style></head>
-<body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a><span class="brand-label">REWARDS / 2027</span></div></header><main class="shell main-content">
+<body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a><span class="brand-label">Rewards 2027</span></div></header><main class="shell main-content">
 <?php if ($success): ?>
-<section class="receipt"><span class="eyebrow">FOUNDING MEMBERS</span><h1>You’re in<span class="yellow">.</span></h1><p class="lead">Welcome to the Club.</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
+<section class="receipt"><span class="eyebrow">Founding members</span><h1>You’re in</h1><p class="lead">Welcome to the Club.</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
 <?php else: ?>
-<div class="layout"><section class="hero"><span class="eyebrow"><span class="spark">✦</span> SOMETHING BIG IS COMING IN 2027</span><h1>Join<br>the <span class="yellow">Club.</span></h1><p class="lead">Good things come to those who laugh.</p><p>Introducing RockCentral Rewards, our free membership club for people who love live comedy.</p>
+<div class="layout"><section class="hero"><span class="eyebrow">Something big is coming in 2027</span><h1>Join<br>the <span class="yellow">Club</span></h1><p class="lead">Good things come to those who laugh.</p><p>Introducing RockCentral Rewards, our free membership club for people who love live comedy.</p>
 <ul class="benefits">
 <li><span><strong>Free comedy tickets</strong><small>Earn rewards just for coming to our shows.</small></span></li>
 <li><span><strong>First dibs</strong><small>Early access to selected shows and big announcements.</small></span></li>
 <li><span><strong>Members-only exclusives</strong><small>Special offers, secret gigs and events.</small></span></li>
 <li><span><strong>Little surprises</strong><small>Unexpected treats for our regulars.</small></span></li>
 </ul></section>
-<section class="signup"><div class="gift"><span class="gift-tag">FOUNDING MEMBER EXCLUSIVE</span><h2>Christmas has come early.</h2><p>Sign up now and we’ll send you a very special Christmas gift.</p></div>
+<section class="signup"><div class="gift"><span class="gift-tag">Founding member exclusive</span><h2>Christmas has come early</h2><p>Sign up now and we’ll send you a very special Christmas gift.</p></div>
 <form method="post" action="./"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <?php if ($error!==''): ?><p class="error" role="alert"><?=esc($error)?></p><?php endif; ?>
 <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
 <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
 <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, email me news, comedy offers and member exclusives. I can unsubscribe at any time.</span></label>
-<button type="submit">Count me in!</button><p class="fine">Free to join. No app. No password.</p>
+<button type="submit">Count me in!</button><p class="fine">Free to join, no app or password needed</p>
 <details><summary>How we use your information</summary><p>RockCentral Promotions uses your name and email to register your founding membership, send your promised Christmas gift and administer Rewards. We may associate your registration with a comedy night when sign-up takes place during a configured event. Marketing emails are optional and separate. We keep registration details for as long as needed to administer membership, and review inactive records. To access, correct or delete your details, withdraw marketing permission or ask about your data, contact <a href="mailto:bookings@rockcentralpromotions.com">bookings@rockcentralpromotions.com</a>.</p></details>
 </form></section></div>
 <?php endif; ?>
-</main><footer class="shell">ROCKCENTRAL PROMOTIONS <span>LIVE COMEDY. NEAR YOU.</span></footer></body></html>
+</main><footer class="shell">RockCentral Promotions <span>Live comedy near you</span></footer></body></html>
