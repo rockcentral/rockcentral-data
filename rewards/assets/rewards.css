@@ -182,16 +182,6 @@ button:active,.button:active{transform:translateY(0)}
 }
 .stamp-caption{position:relative;height:25px;margin:0 0 13px;overflow:hidden;font-size:13px;line-height:24px;font-weight:700;color:#d7d7d7}
 .stamp-caption span{position:absolute;inset:0 auto auto 0;white-space:nowrap}
-.stamp-caption .soundcheck{color:var(--yellow);animation:rc-soundcheck .8s ease both}
-.stamp-caption .ready{animation:rc-caption-in .48s ease .61s both}
-@keyframes rc-soundcheck{
-  0%,47%{opacity:1;transform:translateY(0)}
-  100%{opacity:0;transform:translateY(-5px)}
-}
-@keyframes rc-caption-in{
-  from{opacity:0;transform:translateY(7px)}
-  to{opacity:1;transform:translateY(0)}
-}
 .stamps{align-items:center;gap:clamp(5px,1.6vw,16px)}
 .stamp{
   width:min(100%,108px);min-height:0;aspect-ratio:1;
@@ -201,12 +191,12 @@ button:active,.button:active{transform:translateY(0)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.065);
   animation:rc-stamp-in .45s cubic-bezier(.2,.8,.25,1) both;
 }
-.stamp:nth-child(1){animation-delay:.16s}
-.stamp:nth-child(2){animation-delay:.24s}
-.stamp:nth-child(3){animation-delay:.32s}
-.stamp:nth-child(4){animation-delay:.40s}
-.stamp:nth-child(5){animation-delay:.48s}
-.stamp:nth-child(6){animation-delay:.56s}
+.loyalty-card .stamp:nth-child(1){animation-delay:.65s}
+.loyalty-card .stamp:nth-child(2){animation-delay:.90s}
+.loyalty-card .stamp:nth-child(3){animation-delay:1.15s}
+.loyalty-card .stamp:nth-child(4){animation-delay:1.40s}
+.loyalty-card .stamp:nth-child(5){animation-delay:1.65s}
+.loyalty-card .stamp:nth-child(6){animation-delay:1.90s}
 .stamp.stamped{
   background:linear-gradient(145deg,#fff69b 0%,#ffeb18 50%,#eac900 100%);
   border-color:#fff27b;
@@ -238,9 +228,7 @@ button:active,.button:active{transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
   .hero,.signup,.signin,.receipt,.member-head,.loyalty-card,.checkin,.rewards-panel,
-  .stamp,.stamp-caption span,.receipt-mark{animation:none!important;opacity:1!important;transform:none!important}
-  .stamp-caption .soundcheck{display:none}
-  .stamp-caption .ready{position:static}
+  .stamp,.receipt-mark{animation:none!important;opacity:1!important;transform:none!important}
   button,.button,.perk-row span{transition:none!important}
 }
 
@@ -333,16 +321,6 @@ button:active,.button:active{transform:translateY(0)}
   height:33px;line-height:33px;padding:0 6px;white-space:nowrap;
   background:var(--pass);font-size:inherit;
 }
-.loyalty-card .stamp-caption .soundcheck{
-  color:var(--yellow);animation:rc-pass-check .7s ease both;
-}
-.loyalty-card .stamp-caption .ready{
-  animation:rc-pass-label .36s ease .57s both;
-}
-@keyframes rc-pass-check{
-  0%,43%{opacity:1}100%{opacity:0}
-}
-@keyframes rc-pass-label{from{opacity:0}to{opacity:1}}
 .loyalty-card .stamps{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
   align-items:center;gap:clamp(4px,1.25vw,12px);margin:0 0 19px;
@@ -356,7 +334,7 @@ button:active,.button:active{transform:translateY(0)}
    radial-gradient(circle at center,#1b1b1b 0 46%,transparent 47%),
    repeating-conic-gradient(from -7deg,#777 0deg 7deg,#262626 7deg 16deg);
   box-shadow:inset 0 0 0 3px #1b1b1b,inset 0 0 0 4px #686868;
-  animation:rc-stamp-in .45s cubic-bezier(.2,.8,.25,1) both;
+  animation:rc-stamp-in .4s cubic-bezier(.2,.8,.25,1) both;
 }
 .loyalty-card .stamp>span{
   position:relative;font:700 clamp(19px,3.5vw,37px)/1 var(--font);
@@ -452,8 +430,6 @@ button:active,.button:active{transform:translateY(0)}
  .loyalty-card .stamp.stamped small{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){
- .loyalty-card .stamp-caption .soundcheck{display:none!important}
- .loyalty-card .stamp-caption .ready{animation:none!important;opacity:1!important;position:static;transform:none}
  .loyalty-card .stamp,.loyalty-card{animation:none!important;opacity:1!important;transform:none!important}
  .loyalty-card .ticket-link{transition:none!important;transform:none!important}
 }
