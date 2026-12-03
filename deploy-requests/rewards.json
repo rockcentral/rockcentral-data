@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "0b1f14622c82e17714c9e1160a44a61715f3fbe5",
-  "request_id": "rewards-stagger-live-20261203-a",
-  "mode": "deploy"
+  "revision": "f8dea422e23df007d04d311afce40fc101b0de63",
+  "request_id": "reward-pass-six-hold-check-20261203-a",
+  "mode": "check"
 }
