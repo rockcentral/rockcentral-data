@@ -13,7 +13,7 @@ header('X-Frame-Options: DENY');
 $styleNonce=base64_encode(random_bytes(18));
 $cssContent=file_get_contents(__DIR__.'/assets/rewards.css');
 if ($cssContent===false) {http_response_code(503);exit('Page temporarily unavailable.');}
-header("Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-{$styleNonce}' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-{$styleNonce}' https://fonts.googleapis.com; script-src 'self' 'nonce-{$styleNonce}'; font-src 'self' https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 $_SESSION['csrf']??=bin2hex(random_bytes(32));
 require __DIR__.'/lib/registration.php';
 function esc(string $s): string {return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
@@ -24,7 +24,8 @@ $now=new DateTimeImmutable('now',new DateTimeZone('Europe/London'));
 $error='';$notice='';$name='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
 $receiptEmail=($_SESSION['receipt_email_sent']??false)===true;
-unset($_SESSION['receipt'],$_SESSION['receipt_email_sent']);
+$redeemReceipt=is_array($_SESSION['redeem_receipt']??null)?$_SESSION['redeem_receipt']:null;
+unset($_SESSION['receipt'],$_SESSION['receipt_email_sent'],$_SESSION['redeem_receipt']);
 if (isset($_GET['verify'])) {
     try {
         $token=is_string($_GET['verify'])?$_GET['verify']:'';
@@ -60,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     } elseif ($action==='checkin' && $member && $checkinRequested) {
         $eventId=field('event_id');
         $amount=filter_var(field('paid_admissions'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
-        if ($amount===false) $error='Please enter how many paid admissions are in your group.';
+        if ($amount===false) $error='Please enter how many eligible tickets are in your group.';
         else {
             try {
                 $event=loyalty_event_for_checkin($eventId,$now);
@@ -71,13 +72,34 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                 }
                 go_card();
             } catch (DomainException $e) {
-                $error=$e->getMessage()==='Already checked in to this gig'
-                    ? 'You are already checked in to this gig. Your stamp is saved.'
-                    : 'This gig is not available for check-in now.';
+                $error=match ($e->getMessage()) {
+                    'Already checked in to this gig' => 'You are already checked in to this gig. Your stamp is saved.',
+                    'Please redeem your earned tickets before collecting your next stamp' =>
+                      'Please redeem your earned tickets with staff before collecting a new stamp.',
+                    default => 'This gig is not available for check-in now.',
+                };
             } catch (Throwable $e) {
                 error_log('RockCentral Rewards check-in could not be saved');
                 $error='We could not record your visit. Please try again.';
             }
+        }
+    } elseif ($action==='redeem' && $member) {
+        try {
+            $redemption=loyalty_redeem_reward($member['member_id'],field('reward_id'),$now);
+            $_SESSION['redeem_receipt']=[
+                'quantity'=>$redemption['quantity'],
+                'redeemed_at'=>$redemption['redeemed_at'],
+            ];
+            $_SESSION['csrf']=bin2hex(random_bytes(32));
+            go_card();
+        } catch (DomainException $e) {
+            $error=match ($e->getMessage()) {
+                'These tickets have already been redeemed' => 'These tickets have already been redeemed and cannot be used again.',
+                default => 'These tickets are no longer available for redemption.',
+            };
+        } catch (Throwable $e) {
+            error_log('RockCentral Rewards redemption failed');
+            $error='We could not redeem your tickets. Please try again with staff.';
         }
     } elseif ($action==='signin') {
         $email=strtolower(field('email'));
@@ -155,6 +177,13 @@ if ($member) {
 <?php if ($notice!==''): ?><p class="message" role="status"><?=esc($notice)?></p><?php endif; ?>
 
 <?php if ($member && $card): ?>
+<?php if ($redeemReceipt): ?>
+<section class="redemption-receipt" role="status" aria-label="Reward redeemed">
+  <strong>Tickets redeemed</strong>
+  <p><?=esc((string)$redeemReceipt['quantity'])?> free <?= (int)$redeemReceipt['quantity']===1?'ticket':'tickets' ?> redeemed at <?=esc((new DateTimeImmutable((string)$redeemReceipt['redeemed_at']))->setTimezone(new DateTimeZone('Europe/London'))->format('H:i'))?>. Show this confirmation to staff now so they can hand over your tickets.</p>
+  <small>Redemption completed. This reward cannot be used again.</small>
+</section>
+<?php endif; ?>
 <div class="member-head">
   <div><span class="eyebrow">RockCentral Rewards</span><h1>Hi, <?=esc((string)$member['first_name'])?></h1><p>Your next free night is getting closer</p></div>
   <form method="post" class="logout"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>"><button type="submit" class="quiet signout-link">Sign out</button></form>
@@ -194,7 +223,7 @@ if ($member) {
       : null;
     $earnedTickets=$latestReward ? (int)$latestReward['quantity'] : 0;
     $progressMessage=match ($visits) {
-      0 => 'Your first stamp awaits',
+      0 => $card['rewards_redeemed'] ? 'Ready for another round?' : 'Your first stamp awaits',
       1 => 'First stamp collected',
       2 => 'You\'re on your way',
       3 => 'Halfway to free tickets',
@@ -212,28 +241,45 @@ if ($member) {
     <div class="stamp-counter" aria-label="<?=esc((string)$visits)?> of six gigs completed"><?=esc((string)$visits)?> / 6 gigs</div>
   </div>
   <p class="card-progress"><?=esc($progressMessage)?></p>
-  <p class="card-subtitle"><?= $visits===6 ? 'All six stamps collected. Your next eligible check-in starts a fresh pass.' : 'Six comedy nights. Free tickets for your seventh.' ?></p>
+  <p class="card-subtitle"><?= $visits===6 ? 'All six stamps collected. Redeem with staff to start your next pass.' : 'Six comedy nights. Free tickets for your seventh.' ?></p>
   <div class="stamp-caption"><span>Your stamps</span></div>
   <div class="stamps" role="list">
   <?php for ($i=0;$i<6;$i++): ?>
     <?php $visit=$card['current_card'][$i]??null; ?>
     <div class="stamp <?=$visit?'stamped':''?>" role="listitem" aria-label="<?= $visit ? 'Gig '.($i+1).': '.(int)$visit['paid_admissions'].' paid tickets recorded' : 'Gig '.($i+1).': no stamp yet' ?>">
-    <?php if ($visit): ?><strong>✓</strong><small><?=esc((string)$visit['paid_admissions'])?> paid</small><?php else: ?><span><?=esc((string)($i+1))?></span><?php endif; ?>
+    <?php if ($visit): ?><strong>✓</strong><small><?=esc((string)$visit['paid_admissions'])?> tickets</small><?php else: ?><span><?=esc((string)($i+1))?></span><?php endif; ?>
     </div>
   <?php endfor; ?>
   </div>
-  <div class="card-bottom"><strong><?=esc((string)$card['current_card_paid_admissions'])?> paid tickets counted</strong><span>One stamp per gig</span></div>
-  <?php if (!$checkinRequested || !$gigs): ?>
+  <div class="card-bottom"><strong><?=esc((string)$card['current_card_paid_admissions'])?> eligible tickets counted</strong><span>One stamp per gig</span></div>
+  <?php if ($visits===6 && $latestReward): ?>
+    <div class="card-action redeem-action">
+      <form method="post" class="redeem-form" action="./">
+        <input type="hidden" name="action" value="redeem">
+        <input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
+        <input type="hidden" name="reward_id" value="<?=esc((string)$latestReward['id'])?>">
+        <label for="redeem-swipe">Redeem my <?= $earnedTickets===1?'ticket':'tickets' ?></label>
+        <p>Only swipe when a member of staff is ready to hand you your free <?= $earnedTickets===1?'ticket':'tickets' ?>.</p>
+        <input class="redeem-swipe" id="redeem-swipe" type="range" min="0" max="100" value="0" step="1" aria-label="Swipe right to redeem <?=esc((string)$earnedTickets)?> free <?= $earnedTickets===1?'ticket':'tickets' ?>">
+        <span class="redeem-swipe-caption">Swipe right to redeem</span>
+        <details class="redeem-alternative">
+          <summary>Can't swipe?</summary>
+          <button type="submit">Redeem with a tap instead</button>
+        </details>
+      </form>
+    </div>
+  <?php elseif (!$checkinRequested || !$gigs): ?>
     <div class="card-action"><a class="ticket-link" href="/#shows">See upcoming gigs</a></div>
   <?php endif; ?>
 </section>
 </div>
 
-<?php if ($card['rewards_issued']): ?>
+<?php if ($card['rewards_redeemed']): ?>
 <section class="rewards-panel">
-<h2>Your free tickets</h2>
-<?php foreach (array_reverse($card['rewards_issued']) as $reward): ?>
-  <article class="earned"><strong><?=esc((string)$reward['quantity'])?> free <?= (int)$reward['quantity']===1?'ticket':'tickets' ?> earned</strong><p>Well done! We'll share details of how to use your reward. Some shows may be excluded.</p></article>
+<h2>Previous rewards</h2>
+<?php foreach (array_reverse($card['rewards_redeemed']) as $reward): ?>
+  <article class="earned history"><strong><?=esc((string)$reward['quantity'])?> free <?= (int)$reward['quantity']===1?'ticket':'tickets' ?> redeemed</strong>
+  <p><?=esc((new DateTimeImmutable((string)$reward['redeemed_at']))->setTimezone(new DateTimeZone('Europe/London'))->format('j F Y'))?></p></article>
 <?php endforeach; ?>
 </section>
 <?php endif; ?>
@@ -241,8 +287,10 @@ if ($member) {
 <?php if ($checkinRequested): ?>
 <section class="checkin" aria-labelledby="checkin-title">
   <h2 id="checkin-title">At a gig? Check in</h2>
-  <?php if ($gigs): ?>
-  <p>One person can check in for the whole group. Just count the paid tickets.</p>
+  <?php if ($card['rewards_pending']): ?>
+  <p>Your free tickets are ready. Swipe to redeem them with staff before collecting your next stamp.</p>
+  <?php elseif ($gigs): ?>
+  <p>One person checks in for the group. Include tickets earned through Reward Pass, as well as bought tickets.</p>
   <form method="post" action="./?checkin=1" class="checkin-form">
   <input type="hidden" name="action" value="checkin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
   <?php if (count($gigs)===1): ?>
@@ -252,9 +300,9 @@ if ($member) {
     <?php foreach ($gigs as $gig): ?><option value="<?=esc((string)$gig['id'])?>"><?=esc((string)$gig['name'])?></option><?php endforeach; ?>
     </select>
   <?php endif; ?>
-  <label for="paid_admissions">How many paid tickets in your group?</label>
+  <label for="paid_admissions">How many eligible tickets in your group?</label>
   <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="1" required>
-  <details class="checkin-help"><summary>What counts as a paid ticket?</summary><p>Include tickets you and your group paid for. Don't include complimentary tickets or Bring a Friend for Free guests.</p></details>
+  <details class="checkin-help"><summary>What counts towards your pass?</summary><p>Include bought tickets and free tickets earned through Reward Pass. Don't include other complimentary tickets or Bring a Friend for Free guests.</p></details>
   <button type="submit">Collect my stamp</button>
   </form>
   <?php else: ?>
@@ -303,4 +351,18 @@ if ($member) {
 <?php endif; ?>
 </main>
 <footer class="shell">RockCentral Promotions <span>Live comedy near you</span></footer>
+<script nonce="<?=esc($styleNonce)?>">
+document.querySelectorAll('.redeem-swipe').forEach((slider) => {
+  let submitting = false;
+  slider.addEventListener('change', () => {
+    if (submitting) return;
+    if (Number(slider.value) >= 95) {
+      submitting = true;
+      slider.closest('form').requestSubmit();
+    } else {
+      slider.value = '0';
+    }
+  });
+});
+</script>
 </body></html>
