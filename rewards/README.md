@@ -200,3 +200,11 @@ Files changed: `rewards/index.php`, `rewards/lib/registration.php`, `rewards/tes
 
 Note: the live storage is a protected JSON-lines file, not an SQL database. A future admin member lookup should display full names **and** email addresses, and support searching by both. No new admin interface or membership search was added in this release.
 
+## Reporting and data export requirement
+
+The owner needs to see who checks in to each gig, check-in frequency, group ticket counts, member engagement across shows, and reward issue/redemption history. All underlying pilot records are already in private `registrations.jsonl` and `ledger.jsonl`, with gig metadata in private `events.json` (or the current single-gig fallback). Join by immutable `member_id` and `event_id`. Newly registered members have `first_name`, `last_name`, `email`; legacy members may lack `last_name`.
+
+Proposed secure **owner-only reporting**: date/gig-filtered check-in history, member search by first/surname/email, total distinct member check-ins per event, summed eligible group admissions, visits per member across events, issued/redemption history, and CSV exports for permitted operational purposes. Keep member reports and event reports separate. Define metrics clearly: a member check-in is **one group-leader attendance record**, not proof of each guest's identity; `paid_admissions` is legacy field name and now counts paid plus Reward Pass free tickets, **not audited paid sales**; sign-ups/event candidates are not verified attendances or advance bookings. The gig schedule must be maintained if event names and future dates are to be reported correctly. No named guest-level report is possible unless those guests independently register/check in.
+
+Do not expose raw JSONL files or identifiable CSV reports through a public unauthenticated URL, site assets or GitHub. Require owner/staff authentication, tight authorisation, private storage, appropriate download controls and applicable privacy/retention rules; marketing-only extracts must respect separate marketing opt-in. The report/export UI is **not yet implemented**. Keep storage portable: existing JSONL can be exported to CSV or migrated to SQL later without dropping historical member IDs or event references.
+
