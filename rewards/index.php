@@ -198,7 +198,7 @@ if ($member) {
     </select>
   <?php endif; ?>
   <label for="paid_admissions">How many paid admissions in your group?</label>
-  <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="2" required>
+  <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="1" required>
   <p class="fine">Honesty scheme. We'll trust your count and review unusual patterns if needed.</p>
   <button type="submit">Add my Lucky Seven stamp</button>
   </form>
