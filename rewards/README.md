@@ -83,3 +83,11 @@ Testing: validate QR payload scans to the exact URL above, test that normal `/re
 - The provided standalone PNG QR was independently decoded and confirmed to point exactly to `https://rockcentralpromotions.com/rewards/?checkin=1`. The source SVG was generated from the same bit matrix.
 - Registration, loyalty records, reward calculations and business logic remain intact. **The actual authenticated flow and a real member's email link/check-in remain to be accepted on an attendee phone tonight.** Do not mistake server-side regression tests for live-end-to-end acceptance.
 - Known schedule limitation: only the hardcoded Belper 3 December pilot is guaranteed by the fallback implementation if the private authoritative `events.json` has not been supplied. The 4 December Heanor gig needs checking against the private schedule before announcing its check-in.
+
+## Visual polish and stamp reveal, 3 December 2026
+
+This is a presentation-only refresh with no changes to registration, magic links, check-in rules, points calculations, customer records or the universal QR. Public hero and form, successful registration receipt, member card and check-in panels now fade in gently. The receipt has a simple yellow tick, and the Lucky Seven card has a restrained darker gradient.
+
+The member card immediately renders all six stamp positions from server data. A brief, visual-only “Check one, two...” soundcheck line transitions into “Your stamps” while the six positions rise in sequentially over well under one second. There is **no fake network loading**, no additional network request and no JS dependency. An earned stamp is a filled yellow roundel with a tick and the number of *paid admissions on that particular gig*, shown as “N paid”. It does **not** represent N individually checked-in accounts. Empty positions are dark numbered roundels. The total paid admissions and visit count remain visible. The check-in form still only appears on `?checkin=1`.
+
+Animations respect `prefers-reduced-motion`, in which all information displays immediately with no movement. The card, forms, keyboard focus and server-side errors remain accessible without animation. Check this on the customer's phone, including the no-stamp and earned-stamp states. Do not claim to have seen a live earned stamp until an authenticated test is completed.
