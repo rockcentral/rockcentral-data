@@ -8,7 +8,10 @@ session_start();
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+$styleNonce = base64_encode(random_bytes(18));
+$cssContent = file_get_contents(__DIR__.'/assets/rewards.css');
+if ($cssContent === false) { http_response_code(503); exit('Page temporarily unavailable.'); }
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'nonce-{$styleNonce}' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 function esc(string $s): string {return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function field(string $k): string {return is_string($_POST[$k]??null)?trim($_POST[$k]):'';}
@@ -38,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><link rel="stylesheet" href="assets/rewards.css?v=20261203-brand1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><style nonce="<?=esc($styleNonce)?>"><?= $cssContent ?></style></head>
 <body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a><span class="brand-label">REWARDS / 2027</span></div></header><main class="shell main-content">
 <?php if ($success): ?>
 <section class="receipt"><span class="eyebrow">FOUNDING MEMBERS</span><h1>You’re in<span class="yellow">.</span></h1><p class="lead">Welcome to the Club.</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
