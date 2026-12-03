@@ -25,3 +25,13 @@ Read-only private JSONL is the pilot's system of record. Every row has immutable
 
 ## Next phase
 Connect the permanent endpoint to authoritative event schedule, handle multiple concurrent events, email-based secure recovery and identity verification, attendance check-in and single-use reward redemption, authenticated administration, member exclusives and fulfilment audit. Keep the QR unchanged. Introduce stronger rate limiting if abused. Pilot form has session throttling and a honeypot, not comprehensive bot prevention.
+
+## Editorial and design rules (confirmed 3 December 2026)
+
+These are explicit requirements for Rewards and future RockCentral work. Do not reintroduce them during redesigns or styling fixes:
+
+- **No small caps:** never use CSS `font-variant: small-caps`, `font-variant-caps: all-small-caps`, or artificially letterspaced mini-uppercase labels. Use normal sentence case and readable body sizing. The existing official RockCentral logo is preserved as supplied.
+- **No decorative numbering:** no 01/02/03 or numbered benefit badges unless order is meaningful.
+- **No decorative dashes or strokes:** no em dashes in copy and no pseudo-element yellow bars as replacement for numbered bullets. Use spacing and hierarchy instead.
+- **No full stops at the end of headings:** applies to hero headlines, cards, slide headings, and confirmation titles. Normal sentences in body copy can keep punctuation.
+- Keep the black and yellow official RockCentral brand. Do not redesign unrelated application flows or alter registration data.
