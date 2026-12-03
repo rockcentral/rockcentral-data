@@ -162,7 +162,7 @@ if ($member) {
 <div class="reward-pass-display">
   <div class="pass-lanyard" aria-hidden="true">
     <span class="pass-webbing"></span>
-    <svg class="pass-hardware" viewBox="0 0 64 78" focusable="false" aria-hidden="true">
+    <svg class="pass-hardware" viewBox="0 0 48 55" focusable="false" aria-hidden="true">
       <defs>
         <linearGradient id="pass-metal" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#575a5b"/>
@@ -172,14 +172,17 @@ if ($member) {
           <stop offset="1" stop-color="#595c5b"/>
         </linearGradient>
       </defs>
-      <rect x="23" y="2" width="18" height="18" rx="3" fill="url(#pass-metal)" stroke="#575b5c" stroke-width="1"/>
-      <path d="M27 7 H37" fill="none" stroke="#fff9e9" stroke-width="1.5" opacity=".6"/>
-      <circle cx="32" cy="24" r="6" fill="none" stroke="#464a4b" stroke-width="5"/>
-      <circle cx="32" cy="24" r="6" fill="none" stroke="url(#pass-metal)" stroke-width="3.5"/>
-      <path d="M32 30 C24 30 21 37 21 46 V59 C21 69 25 74 32 74 C39 74 43 69 43 59 V46 C43 37 40 30 32 30 Z"
-        fill="none" stroke="#454849" stroke-width="8" stroke-linejoin="round"/>
-      <path d="M32 30 C24 30 21 37 21 46 V59 C21 69 25 74 32 74 C39 74 43 69 43 59 V46 C43 37 40 30 32 30 Z"
-        fill="none" stroke="url(#pass-metal)" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="17" y="1" width="14" height="12" rx="2" fill="url(#pass-metal)" stroke="#555a5b" stroke-width="1"/>
+      <path d="M20 5 H28" stroke="#f9f5e9" stroke-width="1.3" opacity=".65"/>
+      <path d="M24 13 V18" fill="none" stroke="#8f9492" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="24" cy="22" r="5" fill="none" stroke="#4c5051" stroke-width="4"/>
+      <circle cx="24" cy="22" r="5" fill="none" stroke="url(#pass-metal)" stroke-width="2.8"/>
+      <path d="M24 28 C17 28 14 33 14 40 C14 48 20 52 26 51 C32 50 35 45 34 41"
+            fill="none" stroke="#474a49" stroke-width="7" stroke-linecap="round"/>
+      <path d="M24 28 C17 28 14 33 14 40 C14 48 20 52 26 51 C32 50 35 45 34 41"
+            fill="none" stroke="url(#pass-metal)" stroke-width="5" stroke-linecap="round"/>
+      <path d="M24 29 L34 41" fill="none" stroke="#494d4c" stroke-width="5" stroke-linecap="round"/>
+      <path d="M24 29 L34 41" fill="none" stroke="#e4e0d0" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
   </div>
 <section class="loyalty-card" aria-labelledby="pass-title">
