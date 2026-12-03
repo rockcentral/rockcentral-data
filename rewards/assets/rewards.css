@@ -14,29 +14,26 @@ a:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{o
 .brand-wordmark strong{font:400 37px/.88 var(--display);letter-spacing:.025em}
 .brand-wordmark strong span{color:var(--yellow)}
 .brand-wordmark small{font:400 23px/.88 var(--display);letter-spacing:.095em;color:#e6e6e6;margin-top:-2px}
-.brand-label{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--yellow);text-align:right}
+.brand-label{font-size:14px;font-weight:700;letter-spacing:0;color:var(--yellow);text-align:right}
 .main-content{padding-block:56px 52px}
 .layout{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);gap:64px;align-items:start}
 .hero{padding-top:12px}
-.eyebrow{font:800 12px/1.5 var(--font);letter-spacing:.15em;text-transform:uppercase;color:var(--yellow)}
-.spark{margin-right:5px;font-size:16px}
+.eyebrow{font:700 15px/1.5 var(--font);letter-spacing:0;color:var(--yellow)}
 h1,h2,h3,p{margin-top:0}
 h1,h2,.display{font-family:var(--display);font-weight:400;letter-spacing:.025em;text-transform:uppercase}
 .hero h1,.receipt h1{font-size:clamp(78px,10.3vw,146px);line-height:.84;margin:24px 0;max-width:610px}
 .yellow{color:var(--yellow)}
 .lead{font-size:clamp(18px,2vw,22px);line-height:1.4;font-weight:700;color:#fff;max-width:460px;margin:0 0 14px}
 .hero>p:not(.lead){max-width:440px;color:#bdbdbd;font-size:15px}
-.rule{height:4px;width:80px;background:var(--yellow);margin:28px 0}
 .benefits{list-style:none;padding:0;margin:25px 0 0;display:grid;gap:16px}
-.benefits li{display:flex;align-items:flex-start;gap:14px}
-/* Safeguard against cached pre-redesign HTML still containing numbered badges. */
+.benefits li{display:block;padding:0}
 .benefits .symbol{display:none!important}
-.benefits li::before{content:'';display:block;width:18px;height:3px;flex:0 0 18px;background:var(--yellow);margin-top:12px}
-.benefits strong{display:block;font-size:18px;font-weight:800;font-variant-caps:all-small-caps;letter-spacing:.035em;line-height:1.3}
+.benefits li::before{content:none!important}
+.benefits strong{display:block;font-size:16px;font-weight:700;font-variant:normal;letter-spacing:0;line-height:1.45}
 .benefits small{font-size:13px;display:block;color:var(--muted);line-height:1.5;margin-top:2px}
 .signup{border:1px solid #454545;background:#161616;box-shadow:0 18px 55px rgba(0,0,0,.24)}
 .gift{background:var(--yellow);color:#090909;padding:28px 30px 29px}
-.gift-tag{font-size:10px;line-height:1.4;text-transform:uppercase;font-weight:800;letter-spacing:.14em}
+.gift-tag{font-size:14px;line-height:1.4;font-weight:700;letter-spacing:0}
 .gift h2{font-size:clamp(39px,4.6vw,62px);line-height:.9;margin:11px 0 13px}
 .gift p{margin:0;max-width:360px;font-weight:600;font-size:14px}
 form{padding:28px 30px 26px}
@@ -46,7 +43,7 @@ input:not([type=checkbox]):not([type=hidden]):hover{border-color:#b0b0b0}
 input:focus-visible{border-color:var(--yellow)}
 .choice{display:flex;align-items:flex-start;gap:10px;color:#ddd;font-size:12px;line-height:1.55;margin:6px 0 22px;cursor:pointer}
 .choice input{margin:2px 0 0;width:19px;height:19px;flex:0 0 19px;accent-color:var(--yellow)}
-button,.button{display:block;width:100%;min-height:53px;padding:14px 18px;border:1px solid var(--yellow);border-radius:3px;background:var(--yellow);color:#080808;font:800 13px/1.3 var(--font);text-transform:uppercase;letter-spacing:.07em;text-align:center;cursor:pointer;text-decoration:none}
+button,.button{display:block;width:100%;min-height:53px;padding:14px 18px;border:1px solid var(--yellow);border-radius:3px;background:var(--yellow);color:#080808;font:800 14px/1.3 var(--font);letter-spacing:0;text-align:center;cursor:pointer;text-decoration:none}
 button:hover,.button:hover{background:#ffe100;border-color:#ffe100}
 .fine{font-size:11px;color:#aaa;text-align:center;margin:13px 0 16px}
 details{border-top:1px solid #414141;padding-top:16px;font-size:11px;color:#bcbcbc}
@@ -60,7 +57,7 @@ details a{color:var(--yellow);overflow-wrap:anywhere}
 .receipt .lead{margin:0 auto 16px;color:var(--yellow)}
 .receipt p:not(.lead){max-width:480px;margin:0 auto 15px;color:#ccc}
 .receipt .button{max-width:320px;margin:34px auto 0}
-footer{border-top:1px solid #292929;padding:20px 0 30px;color:#aaa;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.14em}
-@media(max-width:800px){.layout{grid-template-columns:1fr;gap:34px}.main-content{padding-block:36px 38px}.hero h1{font-size:clamp(85px,16vw,134px)}.signup{max-width:600px;width:100%;margin-inline:auto}.benefits{grid-template-columns:1fr;gap:14px}.brand-label{display:none}.rule{margin:22px 0}.hero{padding-top:0}}
+footer{border-top:1px solid #292929;padding:20px 0 30px;color:#aaa;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;letter-spacing:0}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:34px}.main-content{padding-block:36px 38px}.hero h1{font-size:clamp(85px,16vw,134px)}.signup{max-width:600px;width:100%;margin-inline:auto}.benefits{grid-template-columns:1fr;gap:14px}.brand-label{display:none}.hero{padding-top:0}}
 @media(max-width:520px){.shell{width:calc(100% - 32px)}.header-inner{min-height:75px}.brand img{width:48px;height:48px}.brand-wordmark strong{font-size:29px}.brand-wordmark small{font-size:18px}.brand-label{font-size:9px;letter-spacing:.06em;max-width:90px}.main-content{padding-block:28px}.hero h1{font-size:clamp(76px,18vw,105px);margin:19px 0}.lead{font-size:18px}.benefits{grid-template-columns:1fr;gap:13px}.gift{padding:24px 22px}.gift h2{font-size:clamp(37px,10vw,46px)}form{padding:23px 22px}.receipt h1{font-size:95px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
