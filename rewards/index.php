@@ -391,7 +391,7 @@ if ($member) {
   <div class="signup-top">
     <span class="eyebrow">Your pass starts here</span>
     <h2 id="signup-title">Get your Reward Pass</h2>
-    <p>Just your name and email. Nothing to download.</p>
+    <p><?= $signupGigs ? 'Your name, email and tonight\'s group size. Your first stamp is automatic.' : 'Just your name and email. Nothing to download.' ?></p>
   </div>
   <div class="gift">
     <strong>Founding member Christmas gift</strong>
