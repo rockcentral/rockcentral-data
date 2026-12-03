@@ -121,7 +121,7 @@ function rewards_auth_log(callable $callback) {
         return $callback($fh,$rows);
     } finally {flock($fh,LOCK_UN);fclose($fh);}
 }
-function rewards_request_signin(string $email,DateTimeImmutable $now): bool {
+function rewards_request_signin(string $email,DateTimeImmutable $now,bool $fromScan=false): bool {
     $email=strtolower(trim($email));
     if (!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254) throw new InvalidArgumentException('Invalid email');
     $member=rewards_member_by_email($email);
@@ -144,7 +144,7 @@ function rewards_request_signin(string $email,DateTimeImmutable $now): bool {
         return true;
     });
     if (!$issue) return true;
-    $link='https://rockcentralpromotions.com/rewards/?verify='.$token;
+    $link='https://rockcentralpromotions.com/rewards/?verify='.$token.($fromScan?'&checkin=1':'');
     $subject='Your RockCentral Rewards sign-in link';
     $message="Hello,\n\nUse this secure link to open your RockCentral Rewards loyalty card:\n\n".
         $link."\n\nIt expires in 20 minutes and can only be used once.\n\n".
