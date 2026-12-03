@@ -9,16 +9,34 @@ putenv('RC_REWARDS_DATA_DIR='.$base.'/private');
 function check(bool $ok,string $message): void {if (!$ok) throw new RuntimeException($message);}
 try {
  $now=new DateTimeImmutable('2026-12-03 20:00:00',new DateTimeZone('Europe/London'));
- register_member('Test','one@example.invalid',false,$now);
- register_member('Other','one@example.invalid',true,$now);
- register_member('Another','two@example.invalid',true,$now);
+ register_member('Dave','Smith','one@example.invalid',false,$now);
+ register_member('Dave','Jones','one@example.invalid',true,$now);
+ register_member('Dave','Jones','two@example.invalid',true,$now);
  $rows=array_map(fn($l)=>json_decode($l,true,512,JSON_THROW_ON_ERROR),file(rewards_store(),FILE_IGNORE_NEW_LINES));
- check(count($rows)===2,'Deduplication failed');
+ check(count($rows)===2,'Email deduplication failed');
+ check($rows[0]['first_name']==='Dave' && $rows[0]['last_name']==='Smith'
+     && $rows[1]['first_name']==='Dave' && $rows[1]['last_name']==='Jones',
+     'Two members with the same first name must retain their distinct surnames');
+ check($rows[0]['last_name']==='Smith','Duplicate signup must not overwrite surname');
  check($rows[0]['marketing_opt_in']===false,'Duplicate consent overwritten');
  check($rows[1]['marketing_opt_in']===true,'Consent missing');
  check($rows[0]['event_candidate']==='belper-2026-12-03' && !$rows[0]['attendance_verified'],'Candidate attribution failed');
  check(event_candidate(new DateTimeImmutable('2026-12-04 00:00:00',new DateTimeZone('Europe/London')))===null,'Window boundary failed');
  check((fileperms(rewards_store())&0777)===0600,'File permissions incorrect');
+
+ // Records created before surname collection must continue to sign in and use their pass.
+ $legacyRow=$rows[0];
+ unset($legacyRow['last_name']);
+ $allRows=[$legacyRow,$rows[1]];
+ file_put_contents(rewards_store(),implode("\n",array_map(
+     static fn(array $item): string => json_encode($item,JSON_THROW_ON_ERROR),
+     $allRows
+ ))."\n");
+ chmod(rewards_store(),0600);
+ $legacyMember=rewards_member_by_id($legacyRow['member_id']);
+ check($legacyMember !== null && $legacyMember['first_name']==='Dave'
+     && !isset($legacyMember['last_name']),
+     'An existing member record without surname must remain usable');
 
  // Lucky Seven backend: no staff confirmation, no account per guest.
  $events=[];
