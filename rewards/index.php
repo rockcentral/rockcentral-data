@@ -159,7 +159,31 @@ if ($member) {
   <div><span class="eyebrow">RockCentral Rewards</span><h1>Hi, <?=esc((string)$member['first_name'])?></h1><p>Your next free night is getting closer</p></div>
   <form method="post" class="logout"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>"><button type="submit" class="quiet signout-link">Sign out</button></form>
 </div>
+<div class="reward-pass-display">
+  <div class="pass-lanyard" aria-hidden="true">
+    <span class="pass-webbing"></span>
+    <svg class="pass-hardware" viewBox="0 0 64 80" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id="pass-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#575a5b"/>
+          <stop offset=".24" stop-color="#eee8d5"/>
+          <stop offset=".50" stop-color="#a9ada9"/>
+          <stop offset=".75" stop-color="#faf6e7"/>
+          <stop offset="1" stop-color="#595c5b"/>
+        </linearGradient>
+      </defs>
+      <rect x="23" y="3" width="18" height="24" rx="9" fill="none" stroke="url(#pass-metal)" stroke-width="5"/>
+      <rect x="26" y="25" width="12" height="17" rx="4" fill="url(#pass-metal)" stroke="#5d615f" stroke-width="1"/>
+      <path d="M33 39 C17 42 13 58 18 69 C21 77 33 78 41 69 C47 62 45 54 39 50"
+        fill="none" stroke="#3e4242" stroke-width="10" stroke-linecap="round"/>
+      <path d="M33 39 C17 42 13 58 18 69 C21 77 33 78 41 69 C47 62 45 54 39 50"
+        fill="none" stroke="url(#pass-metal)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 41 L42 55" stroke="#323739" stroke-width="5" stroke-linecap="round"/>
+      <path d="M32 41 L42 55" stroke="#c9cbc4" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+  </div>
 <section class="loyalty-card" aria-labelledby="lucky-title">
+  <span class="pass-slot" aria-hidden="true"></span>
   <?php
     $visits=(int)$card['current_card_visits'];
     $progressMessage=match ($visits) {
@@ -172,7 +196,7 @@ if ($member) {
       default => 'Your free tickets are close',
     };
   ?>
-  <div class="pass-identity">RockCentral Rewards</div>
+  <div class="pass-identity">Your RockCentral Reward Pass</div>
   <div class="card-top">
     <h2 id="lucky-title"><span>Lucky Seven</span></h2>
     <div class="stamp-counter" aria-label="<?=esc((string)$visits)?> of six gigs completed"><?=esc((string)$visits)?> / 6 gigs</div>
@@ -196,6 +220,7 @@ if ($member) {
     <div class="card-action"><a class="ticket-link" href="/#shows">See upcoming gigs</a></div>
   <?php endif; ?>
 </section>
+</div>
 
 <?php if ($card['rewards_issued']): ?>
 <section class="rewards-panel">
