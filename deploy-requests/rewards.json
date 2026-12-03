@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "89c64ebb5412c6db117f788c434a260f70918090",
-  "request_id": "rewards-menu-deploy-20261203-laptop-off",
-  "mode": "deploy"
+  "revision": "a41ef36be34902ff720b649b6bf22e733468e6e1",
+  "request_id": "rewards-lucky-seven-check-20261203-1",
+  "mode": "check"
 }
