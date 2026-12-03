@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "826f1cadc0e9550fc37b8bd533af763156cdb076",
-  "request_id": "rewards-auto-stamp-live-20261203-01",
-  "mode": "deploy"
+  "revision": "71e7ef217fc7b6169d57f05d9056c2d144bfa578",
+  "request_id": "rewards-auto-stamp-copy-check-20261203",
+  "mode": "check"
 }
