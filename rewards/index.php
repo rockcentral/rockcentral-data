@@ -48,10 +48,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 <?php else: ?>
 <div class="layout"><section class="hero"><span class="eyebrow"><span class="spark">✦</span> SOMETHING BIG IS COMING IN 2027</span><h1>Join<br>the <span class="yellow">Club.</span></h1><p class="lead">Good things come to those who laugh.</p><p>Introducing RockCentral Rewards, our free membership club for people who love live comedy.</p>
 <ul class="benefits">
-<li><span class="symbol" aria-hidden="true">01</span><span><strong>Free comedy tickets</strong><small>Earn rewards just for coming to our shows.</small></span></li>
-<li><span class="symbol" aria-hidden="true">02</span><span><strong>First dibs</strong><small>Early access to selected shows and big announcements.</small></span></li>
-<li><span class="symbol" aria-hidden="true">03</span><span><strong>Members-only exclusives</strong><small>Special offers, secret gigs and events.</small></span></li>
-<li><span class="symbol" aria-hidden="true">04</span><span><strong>Little surprises</strong><small>Unexpected treats for our regulars.</small></span></li>
+<li><span><strong>Free comedy tickets</strong><small>Earn rewards just for coming to our shows.</small></span></li>
+<li><span><strong>First dibs</strong><small>Early access to selected shows and big announcements.</small></span></li>
+<li><span><strong>Members-only exclusives</strong><small>Special offers, secret gigs and events.</small></span></li>
+<li><span><strong>Little surprises</strong><small>Unexpected treats for our regulars.</small></span></li>
 </ul></section>
 <section class="signup"><div class="gift"><span class="gift-tag">FOUNDING MEMBER EXCLUSIVE</span><h2>Christmas has come early.</h2><p>Sign up now and we’ll send you a very special Christmas gift.</p></div>
 <form method="post" action="./"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
