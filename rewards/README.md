@@ -73,3 +73,13 @@ A new visitor scanning at a gig registers through the normal form. Their email v
 **Tonight's event limitation:** the existing fallback register holds Belper on 3 December, 18:00 to midnight GMT. This change does not add tomorrow's Heanor show or configure future schedules. Ensure eligible events are populated separately before relying on the QR at future gigs.
 
 Testing: validate QR payload scans to the exact URL above, test that normal `/rewards/` does not offer a check-in form for a member, and confirm member and new registration flows from the QR. Keep private customer data and rewards untouched. Previous printed QR still opens the rewards balance/sign-up page but no longer starts a check-in.
+
+## Universal QR production acceptance, 3 December 2026
+
+- Exact source revision deployed: `a4a39dec7382fceb1555071f2ab924ca35ec953c` (source: Rewards universal QR and check-in-only entry).
+- Laptop-independent server validation: `validated` at **16:47:17 GMT**, including PHP lint and the disposable Rewards registration/loyalty tests.
+- Production worker: `deployed` at **16:47:37 GMT** for the same revision.
+- Checked both unauthenticated live URLs. The standard `/rewards/` remains the public membership/balance entry, and `/rewards/?checkin=1` remains public registration/check-in entry. Verified `/rewards/screen/` references `../assets/qr.svg?v=20261203-universal` and says “Scan to join or check in”.
+- The provided standalone PNG QR was independently decoded and confirmed to point exactly to `https://rockcentralpromotions.com/rewards/?checkin=1`. The source SVG was generated from the same bit matrix.
+- Registration, loyalty records, reward calculations and business logic remain intact. **The actual authenticated flow and a real member's email link/check-in remain to be accepted on an attendee phone tonight.** Do not mistake server-side regression tests for live-end-to-end acceptance.
+- Known schedule limitation: only the hardcoded Belper 3 December pilot is guaranteed by the fallback implementation if the private authoritative `events.json` has not been supplied. The 4 December Heanor gig needs checking against the private schedule before announcing its check-in.
