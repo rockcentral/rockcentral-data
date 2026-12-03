@@ -158,12 +158,12 @@ if ($member) {
 
 <?php if ($member && $card): ?>
 <div class="member-head">
-  <div><span class="eyebrow">RockCentral Rewards</span><h1>Hi, <?=esc((string)$member['first_name'])?></h1><p>Your digital loyalty card, ready whenever you need it</p></div>
+  <div><span class="eyebrow">RockCentral Rewards</span><h1>Hi, <?=esc((string)$member['first_name'])?></h1><p>Your next free night is getting closer</p></div>
   <form method="post" class="logout"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>"><button type="submit" class="quiet">Sign out</button></form>
 </div>
 <section class="loyalty-card" aria-labelledby="lucky-title">
   <div class="card-top"><div><span class="eyebrow">Your loyalty card</span><h2 id="lucky-title">Lucky Seven</h2></div><div class="stamp-counter"><?=esc((string)$card['current_card_visits'])?> / 6 gigs</div></div>
-  <p>Come to six RockCentral comedy nights and earn free tickets for your seventh</p>
+  <p>Six comedy nights. Free tickets for your seventh.</p>
   <div class="stamps">
   <?php for ($i=0;$i<6;$i++): ?>
     <?php $visit=$card['current_card'][$i]??null; ?>
@@ -172,22 +172,22 @@ if ($member) {
     </div>
   <?php endfor; ?>
   </div>
-  <div class="card-bottom"><strong><?=esc((string)$card['current_card_paid_admissions'])?> paid admissions recorded on this card</strong><span>Each gig counts once</span></div>
+  <div class="card-bottom"><strong><?=esc((string)$card['current_card_paid_admissions'])?> paid tickets counted</strong><span>One stamp per gig</span></div>
 </section>
 
-<section class="rewards-panel">
-<h2>Your rewards</h2>
 <?php if ($card['rewards_issued']): ?>
+<section class="rewards-panel">
+<h2>Your free tickets</h2>
 <?php foreach (array_reverse($card['rewards_issued']) as $reward): ?>
-  <article class="earned"><strong><?=esc((string)$reward['quantity'])?> free <?= (int)$reward['quantity']===1?'ticket':'tickets' ?> earned</strong><p>Lucky Seven card completed. Valid for standard RockCentral comedy nights, subject to event exclusions. Redemption details will follow.</p></article>
+  <article class="earned"><strong><?=esc((string)$reward['quantity'])?> free <?= (int)$reward['quantity']===1?'ticket':'tickets' ?> earned</strong><p>Well done! We'll share details of how to use your reward. Some shows may be excluded.</p></article>
 <?php endforeach; ?>
-<?php else: ?><p>Keep checking in at our comedy nights. Your free tickets will appear here when you finish six visits.</p><?php endif; ?>
 </section>
+<?php endif; ?>
 
 <section class="checkin" aria-labelledby="checkin-title">
-  <h2 id="checkin-title">Check in to tonight's gig</h2>
+  <h2 id="checkin-title">At a gig? Check in</h2>
   <?php if ($gigs): ?>
-  <p>One person checks in for the group. Only count the people who have paid for admission, not complimentary or BAFF tickets.</p>
+  <p>One person can check in for the whole group. Just count the paid tickets.</p>
   <form method="post" class="checkin-form">
   <input type="hidden" name="action" value="checkin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
   <?php if (count($gigs)===1): ?>
@@ -197,42 +197,41 @@ if ($member) {
     <?php foreach ($gigs as $gig): ?><option value="<?=esc((string)$gig['id'])?>"><?=esc((string)$gig['name'])?></option><?php endforeach; ?>
     </select>
   <?php endif; ?>
-  <label for="paid_admissions">How many paid admissions in your group?</label>
+  <label for="paid_admissions">How many paid tickets in your group?</label>
   <input type="number" id="paid_admissions" name="paid_admissions" min="1" max="100" step="1" inputmode="numeric" value="1" required>
-  <p class="fine">Honesty scheme. We'll trust your count and review unusual patterns if needed.</p>
-  <button type="submit">Add my Lucky Seven stamp</button>
+  <details class="checkin-help"><summary>What counts as a paid ticket?</summary><p>Include tickets you and your group paid for. Don't include complimentary tickets or Bring a Friend for Free guests.</p></details>
+  <button type="submit">Collect my stamp</button>
   </form>
   <?php else: ?>
-    <p>There's no gig open for check-in right now. Your loyalty card is always available here, and you'll be able to check in when you arrive at our next comedy night.</p>
+    <p>Check-in opens at our comedy nights. Your card is here whenever you want to see it.</p>
   <?php endif; ?>
 </section>
 
 <?php elseif ($receipt): ?>
 <section class="receipt"><span class="eyebrow">RockCentral Rewards</span><h1>You're in</h1>
-<p class="lead">Welcome to the Club</p><p>Thanks for joining. Your founding-member Christmas gift is still on its way.</p>
+<p class="lead">Welcome to the club</p><p>You're a founding member. Keep an eye out for your Christmas gift.</p>
 <?php if ($receiptEmail): ?><p>We've sent you a secure link to open your digital loyalty card. Check your inbox, and your spam folder if necessary.</p>
 <?php else: ?><p>We couldn't send your card link just now. Your registration is saved. You can request another link below.</p><?php endif; ?>
-<a class="button" href="./?view=card">Open my loyalty card</a></section>
+<a class="button" href="./?view=card#signin-title">Get my loyalty card</a></section>
 
 <?php else: ?>
 <div class="layout">
-<section class="hero"><span class="eyebrow">RockCentral Rewards</span><h1>Join<br>the <span class="yellow">Club</span></h1>
-<p class="lead">Good things come to those who laugh</p>
-<p>Register free, check in when you visit one of our comedy nights and build up your Lucky Seven card. Come to six gigs and earn free tickets for your seventh.</p>
-<ul class="benefits">
-<li><span><strong>One check-in for your group</strong><small>Tell us how many paid admissions are in your group. Nobody else needs a phone.</small></span></li>
-<li><span><strong>Your card, wherever you are</strong><small>See your stamps and earned rewards any time. No password or app to install.</small></span></li>
-<li><span><strong>More good things coming</strong><small>Special offers, Bring a Friend for Free nights and occasional surprises.</small></span></li></ul>
+<section class="hero">
+<span class="eyebrow">RockCentral Rewards</span>
+<h1>More laughs<br><span class="yellow">More rewards</span></h1>
+<p class="lead">Six comedy nights. Free tickets for your seventh.</p>
+<p>Love live comedy? Join free, collect your Lucky Seven stamps and make your next night out even better.</p>
+<div class="perk-row" aria-label="Member benefits"><span>Free tickets</span><span>Special treats</span><span>No app needed</span></div>
 </section>
 <div class="signup">
-<div class="gift"><span class="gift-tag">Founding member exclusive</span><h2>Christmas has come early</h2><p>Join now and we'll send you a very special Christmas gift.</p></div>
+<div class="gift"><span class="gift-tag">Founding member gift</span><h2>A little extra for joining</h2><p>Sign up now and we'll send you a special Christmas gift.</p></div>
 <form method="post" action="./">
 <input type="hidden" name="action" value="register"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
 <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
 <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, email me news, comedy offers and member exclusives. I can unsubscribe at any time.</span></label>
-<button type="submit">Count me in!</button><p class="fine">Free to join, no app or password needed</p>
+<label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, I'd like comedy news, offers and member treats by email. I can unsubscribe any time.</span></label>
+<button type="submit">Join for free</button><p class="fine">It's free. No app to download.</p>
 <details><summary>How we use your information</summary><p>RockCentral Promotions uses your name and email to administer your membership, send a secure sign-in link, deliver your founding-member gift and record loyalty visits, reported paid admissions and earned rewards. Marketing is optional and separate. To access, correct or delete your details or change marketing preferences, contact <a href="mailto:bookings@rockcentralpromotions.com">bookings@rockcentralpromotions.com</a>.</p></details>
 </form>
 </div></div>
@@ -240,7 +239,7 @@ if ($member) {
 
 <?php if (!$member): ?>
 <section class="signin" aria-labelledby="signin-title">
-<h2 id="signin-title">Already a member?</h2><p>See your loyalty card from anywhere. Enter the email you joined with and we'll send you a secure sign-in link.</p>
+<h2 id="signin-title">Already a member?</h2><p>Want to see your stamps? Enter your email and we'll send you a link to your card.</p>
 <form method="post" class="signin-form"><input type="hidden" name="action" value="signin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <label for="member-email">Your email address</label><input id="member-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
 <button type="submit">Email my card link</button>
