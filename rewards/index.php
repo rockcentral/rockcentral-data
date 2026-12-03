@@ -18,7 +18,7 @@ $_SESSION['csrf']??=bin2hex(random_bytes(32));
 require __DIR__.'/lib/registration.php';
 function esc(string $s): string {return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function field(string $key): string {return is_string($_POST[$key]??null)?trim($_POST[$key]):'';}
-function go_card(): never {header('Location: ./?view=card',true,303);exit;}
+function go_card(): void {header('Location: ./?view=card',true,303);exit;}
 $now=new DateTimeImmutable('now',new DateTimeZone('Europe/London'));
 $error='';$notice='';$name='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
