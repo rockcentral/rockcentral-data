@@ -141,3 +141,13 @@ Anthony requested a straighter, more plausible lanyard clip and the Reward Pass 
 - Production deployment: `deployed` at 17:25:04 GMT, same revision, via the laptop-independent signed webhook.
 - Public landing page checked after deployment: registration fields, marketing opt-in and returning-member email sign-in still appear. This does **not** verify the protected pass visually; its final size/alignment remains for the user to inspect in their authenticated session.
 - No changes to member storage, registration, permissions, consent, email links, QR, check-in mechanics or reward calculations.
+
+## Reward Pass compact-lanyard and spacing revision, 3 December 2026
+
+Following visual feedback on a signed-in phone screenshot, the member pass received a smaller, more conventional swivel clip (48 × 55 SVG versus 64 × 78), a 25% narrower woven strap, and a smaller punched slot. “Reward Pass” remains black Bebas Neue on yellow and is larger at desktop and mobile sizes. The “Hi, [first name]” greeting is slightly smaller. Reduced spacing before and after the six stamps makes the badge shorter without changing the six-in-a-row stamps, ticket edge, programme text, paid-admission information or ticket-shaped gigs link. No em dashes, unnecessary numbering or decorative arrows were added.
+
+- Changed only `rewards/index.php` decorative SVG and `rewards/assets/rewards.css`.
+- Exact tested and deployed source: `5876db65126c5027fe6c0153a324888cf4b3372c`.
+- Independent server worker: `validated` at 17:29:37 GMT, then `deployed` at 17:30:03 GMT using the laptop-independent deployment mechanism.
+- The public Rewards landing page was still available after deployment. The authenticated badge layout has **not** been inspected after this release in a genuine signed-in session. Anthony's mobile screenshot review is the next visual acceptance step.
+- Existing registration, universal QR, check-in and reward issuance behaviour are unchanged.
