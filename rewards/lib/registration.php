@@ -270,7 +270,7 @@ function rewards_schedule(): array {
         if ($raw === false || strlen($raw) > 2000000) throw new RuntimeException('Invalid gig register');
     } finally { flock($fh, LOCK_UN); fclose($fh); }
     $events = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-    if (!is_array($events) || !array_is_list($events)) throw new RuntimeException('Invalid gig register');
+    if (!is_array($events) || array_values($events)!==$events) throw new RuntimeException('Invalid gig register');
     return $events;
 }
 function loyalty_event_for_checkin(string $eventId, DateTimeImmutable $at): array {
