@@ -23,7 +23,7 @@ try {
  // Lucky Seven backend: no staff confirmation, no account per guest.
  $events=[];
  $times=[];
- for ($i=0;$i<7;$i++) {
+ for ($i=0;$i<13;$i++) {
      $date=(new DateTimeImmutable('2027-01-07 20:00:00',new DateTimeZone('Europe/London')))->modify("+".$i." months");
      $id='test-'.$date->format('Y-m-d');
      $events[]=['id'=>$id,'name'=>'Test comedy night','loyalty_eligible'=>true,
@@ -44,7 +44,40 @@ try {
      check($i===5 || $result['reward']===null,'Premature free ticket issued');
  }
  check($result['reward']['quantity']===3,'Six gigs and 18 paid admissions should yield 3 free tickets');
- check(loyalty_card($rows[0]['member_id'])['current_card_visits']===0,'Completed card should roll over');
+ $complete=loyalty_card($rows[0]['member_id']);
+ check($complete['current_card_visits']===6,'Sixth check-in must keep all six stamps visible');
+ check($complete['current_card_paid_admissions']===18,'Completed pass must retain its paid admission count');
+ check(count($complete['current_card'])===6 && $complete['current_card'][0]['paid_admissions']===4
+     && $complete['current_card'][5]['paid_admissions']===2,'Completed pass must show the six actual visits');
+ check(count($complete['rewards_issued'])===1 && $complete['rewards_issued'][0]['quantity']===3,
+     'Completion must issue three free tickets exactly once');
+
+ $firstOfNext=loyalty_checkin($rows[0]['member_id'],$times[6]['id'],2,$times[6]['at']);
+ $nextPass=loyalty_card($rows[0]['member_id']);
+ check($firstOfNext['reward']===null && $firstOfNext['visits_on_card']===1,
+     'Seventh check-in must begin the next pass, not issue more tickets');
+ check($nextPass['current_card_visits']===1 && $nextPass['current_card_paid_admissions']===2
+     && count($nextPass['current_card'])===1
+     && $nextPass['current_card'][0]['id']===$firstOfNext['checkin']['id'],
+     'Seventh check-in must display one new completed stamp');
+ check(count($nextPass['rewards_issued'])===1,
+     'Starting a second pass must preserve the previous free-ticket award');
+
+ for ($i=7;$i<12;$i++) {
+     $secondCycleResult=loyalty_checkin($rows[0]['member_id'],$times[$i]['id'],1,$times[$i]['at']);
+ }
+ $secondComplete=loyalty_card($rows[0]['member_id']);
+ check($secondCycleResult['reward']['quantity']===1,'Second six-gig pass must issue one more free ticket');
+ check($secondComplete['current_card_visits']===6 && $secondComplete['current_card_paid_admissions']===7,
+     'Twelfth check-in must retain the completed second pass');
+ check(count($secondComplete['rewards_issued'])===2,
+     'Each completed pass must issue its own reward without losing the first');
+
+ $nextAgain=loyalty_checkin($rows[0]['member_id'],$times[12]['id'],3,$times[12]['at']);
+ $thirdPass=loyalty_card($rows[0]['member_id']);
+ check($nextAgain['reward']===null && $thirdPass['current_card_visits']===1
+     && $thirdPass['current_card_paid_admissions']===3 && count($thirdPass['rewards_issued'])===2,
+     'Thirteenth gig must start with one stamp and keep both prior rewards');
  $duplicateBlocked=false;
  try {loyalty_checkin($rows[0]['member_id'],$times[0]['id'],40,$times[0]['at']);}
  catch (DomainException $e) {$duplicateBlocked=true;}
@@ -65,7 +98,7 @@ try {
  check($unusual['checkin']['review_flag']===true,'Large claims must be flagged');
  check((fileperms(loyalty_path('ledger.jsonl'))&0777)===0600,'Ledger file permissions');
  check(rewards_consume_signin(str_repeat('b',64),$now)===null,'Invalid sign-in token accepted');
- echo "PASS: Lucky Seven check-ins, group sizes, distinct gigs, reward calculation, duplicate protection, eligibility and review flags\n";
+ echo "PASS: Reward Pass six-stamp retention, seventh and thirteenth visit rollover, reward history, group sizes, duplicate protection and eligibility\n";
 
  echo "PASS: deduplication, consent, event window, unverified attendance, file permissions\n";
 } finally {foreach (glob($base.'/private/*')?:[] as $file) { if (is_file($file)) unlink($file); } if(is_dir($base.'/private'))rmdir($base.'/private');rmdir($base.'/public');rmdir($base);}
