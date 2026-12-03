@@ -185,17 +185,24 @@ if ($member) {
       <path d="M24 29 L34 41" fill="none" stroke="#e4e0d0" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
   </div>
-<section class="loyalty-card" aria-labelledby="pass-title">
+<section class="loyalty-card<?= (int)$card['current_card_visits']===6 ? ' pass-complete' : '' ?>" aria-labelledby="pass-title">
   <span class="pass-slot" aria-hidden="true"></span>
   <?php
     $visits=(int)$card['current_card_visits'];
+    $latestReward=$visits===6 && $card['rewards_issued']
+      ? $card['rewards_issued'][array_key_last($card['rewards_issued'])]
+      : null;
+    $earnedTickets=$latestReward ? (int)$latestReward['quantity'] : 0;
     $progressMessage=match ($visits) {
-      0 => $card['rewards_issued'] ? 'Ready for another round?' : 'Your first stamp awaits',
+      0 => 'Your first stamp awaits',
       1 => 'First stamp collected',
       2 => 'You\'re on your way',
       3 => 'Halfway to free tickets',
       4 => 'Just two more gigs',
       5 => 'Just one more gig',
+      6 => $earnedTickets>0
+        ? 'You\'ve earned '.$earnedTickets.' free '.($earnedTickets===1?'ticket!':'tickets!')
+        : 'All six stamps collected!',
       default => 'Your free tickets are close',
     };
   ?>
@@ -205,7 +212,7 @@ if ($member) {
     <div class="stamp-counter" aria-label="<?=esc((string)$visits)?> of six gigs completed"><?=esc((string)$visits)?> / 6 gigs</div>
   </div>
   <p class="card-progress"><?=esc($progressMessage)?></p>
-  <p class="card-subtitle">Six comedy nights. Free tickets for your seventh.</p>
+  <p class="card-subtitle"><?= $visits===6 ? 'All six stamps collected. Your next eligible check-in starts a fresh pass.' : 'Six comedy nights. Free tickets for your seventh.' ?></p>
   <div class="stamp-caption"><span>Your stamps</span></div>
   <div class="stamps" role="list">
   <?php for ($i=0;$i<6;$i++): ?>
