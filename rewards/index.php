@@ -18,7 +18,8 @@ $_SESSION['csrf']??=bin2hex(random_bytes(32));
 require __DIR__.'/lib/registration.php';
 function esc(string $s): string {return htmlspecialchars($s, ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function field(string $key): string {return is_string($_POST[$key]??null)?trim($_POST[$key]):'';}
-function go_card(): void {header('Location: ./?view=card',true,303);exit;}
+function go_card(bool $fromScan=false): void {header('Location: '.($fromScan?'./?checkin=1':'./?view=card'),true,303);exit;}
+$checkinRequested=(($_GET['checkin']??null)==='1');
 $now=new DateTimeImmutable('now',new DateTimeZone('Europe/London'));
 $error='';$notice='';$name='';$email='';$consent=false;
 $receipt=($_SESSION['receipt']??false)===true;
@@ -32,13 +33,10 @@ if (isset($_GET['verify'])) {
         session_regenerate_id(true);
         $_SESSION['member_id']=$identified;
         rewards_set_member_cookie($identified,$now);
-        go_card();
+        go_card($checkinRequested);
     } catch (Throwable $exception) {
         $error='That sign-in link has expired or was already used. Please request a fresh link.';
     }
-}
-if (isset($_GET['view']) && $_GET['view']==='card' && !isset($_GET['verify'])) {
-    $notice='You can check your loyalty card at any time. Checking in is only available during our gigs.';
 }
 try {
     $member=rewards_current_member($now);
@@ -59,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         setcookie('rc_rewards_member','',['expires'=>time()-3600,'path'=>'/rewards/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);
         session_regenerate_id(true);
         header('Location: ./',true,303);exit;
-    } elseif ($action==='checkin' && $member) {
+    } elseif ($action==='checkin' && $member && $checkinRequested) {
         $eventId=field('event_id');
         $amount=filter_var(field('paid_admissions'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
         if ($amount===false) $error='Please enter how many paid admissions are in your group.';
@@ -90,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         } else {
             $_SESSION['last_link']=time();
             try {
-                $sent=rewards_request_signin($email,$now);
+                $sent=rewards_request_signin($email,$now,$checkinRequested);
                 $notice=$sent
                     ? 'If that email is registered, we have sent a secure sign-in link. Check your inbox and spam folder.'
                     : 'We could not send a sign-in email right now. Please try again shortly.';
@@ -109,11 +107,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $_SESSION['last_submit']=time();
             try {
                 register_member($name,$email,$consent,$now);
-                $sent=rewards_request_signin($email,$now);
+                $sent=rewards_request_signin($email,$now,$checkinRequested);
                 $_SESSION['receipt']=true;
                 $_SESSION['receipt_email_sent']=$sent;
                 $_SESSION['csrf']=bin2hex(random_bytes(32));
-                header('Location: ./',true,303);exit;
+                header('Location: '.($checkinRequested?'./?checkin=1':'./'),true,303);exit;
             } catch (Throwable $e) {
                 error_log('RockCentral Rewards sign-up storage unavailable');
                 http_response_code(503);
@@ -184,11 +182,12 @@ if ($member) {
 </section>
 <?php endif; ?>
 
+<?php if ($checkinRequested): ?>
 <section class="checkin" aria-labelledby="checkin-title">
   <h2 id="checkin-title">At a gig? Check in</h2>
   <?php if ($gigs): ?>
   <p>One person can check in for the whole group. Just count the paid tickets.</p>
-  <form method="post" class="checkin-form">
+  <form method="post" action="./?checkin=1" class="checkin-form">
   <input type="hidden" name="action" value="checkin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
   <?php if (count($gigs)===1): ?>
     <input type="hidden" name="event_id" value="<?=esc((string)$gigs[0]['id'])?>"><p class="gig-name"><?=esc((string)$gigs[0]['name'])?></p>
@@ -206,13 +205,14 @@ if ($member) {
     <p>Check-in opens at our comedy nights. Your card is here whenever you want to see it.</p>
   <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <?php elseif ($receipt): ?>
 <section class="receipt"><span class="eyebrow">RockCentral Rewards</span><h1>You're in</h1>
 <p class="lead">Welcome to the club</p><p>You're a founding member. Keep an eye out for your Christmas gift.</p>
-<?php if ($receiptEmail): ?><p>We've sent you a secure link to open your digital loyalty card. Check your inbox, and your spam folder if necessary.</p>
+<?php if ($receiptEmail): ?><p><?= $checkinRequested ? 'Check your email for your card link, then collect your stamp.' : 'We have emailed you a secure link to open your digital loyalty card.' ?> Check your spam folder if you cannot see it.</p>
 <?php else: ?><p>We couldn't send your card link just now. Your registration is saved. You can request another link below.</p><?php endif; ?>
-<a class="button" href="./?view=card#signin-title">Get my loyalty card</a></section>
+<a class="button" href="<?= $checkinRequested ? './?checkin=1#signin-title' : './?view=card#signin-title' ?>"><?= $checkinRequested ? 'Request another card link' : 'Get my loyalty card' ?></a></section>
 
 <?php else: ?>
 <div class="layout">
@@ -225,7 +225,7 @@ if ($member) {
 </section>
 <div class="signup">
 <div class="gift"><span class="gift-tag">Founding member gift</span><h2>A little extra for joining</h2><p>Sign up now and we'll send you a special Christmas gift.</p></div>
-<form method="post" action="./">
+<form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>">
 <input type="hidden" name="action" value="register"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
 <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
@@ -240,7 +240,7 @@ if ($member) {
 <?php if (!$member): ?>
 <section class="signin" aria-labelledby="signin-title">
 <h2 id="signin-title">Already a member?</h2><p>Want to see your stamps? Enter your email and we'll send you a link to your card.</p>
-<form method="post" class="signin-form"><input type="hidden" name="action" value="signin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
+<form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>" class="signin-form"><input type="hidden" name="action" value="signin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <label for="member-email">Your email address</label><input id="member-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
 <button type="submit">Email my card link</button>
 </form></section>
