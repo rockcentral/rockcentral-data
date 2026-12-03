@@ -84,6 +84,10 @@ try {
     exec($cmd);
 } catch (Throwable $error) {
     record_delivery($private, 'error');
+    // Private diagnostic only. Do not return exceptions or signed payloads to callers.
+    $detail = gmdate(DATE_ATOM) . ' ' . get_class($error) . ': ' . substr($error->getMessage(), 0, 600) . "\n";
+    @file_put_contents($private . '/last-hook-error.log', $detail, LOCK_EX);
+    @chmod($private . '/last-hook-error.log', 0600);
     error_log('RockCentral deploy hook: ' . $error->getMessage());
     http_response_code(503);
     echo '{"error":"Deployment service unavailable"}';
