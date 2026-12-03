@@ -27,12 +27,15 @@
 - Private receipt and public status: **validated**, source prefix `554d3b57ccb9`, mode `check`, at `2026-12-03T14:21:27+00:00`
 - The immutable control request moved to `processed/`; queue empty and failed queue empty
 - No production website files changed by this test; customer records untouched
+- Second acceptance run: **HTTP 401** for deliberately invalid signature, **HTTP 202 ignored** for wrong repository and wrong ref, **HTTP 200** for valid signed ping, **HTTP 202** for replayed valid push
+- Isolated file publication regression: **PASS** for exact allowlist, atomic publishing, previous-content snapshot, symlink safety rejection and automatic rollback after a later-file failure
+- Replayed previously processed signed event left the last successful check result unchanged. No production deployment was requested
 
 ## Remaining steps
 
 - Configure a GitHub push webhook on **rockcentral/rockcentral-data** using the private secret and URL `https://rockcentralpromotions.com/rc-ops/hook.php`
 - Verify real GitHub `ping` delivery and a subsequent `ops-control` check-only push
-- Verify idempotency and wrong-ref signed payload handling in an explicit acceptance test
+- Reconfirm idempotency and wrong-ref handling with **real GitHub deliveries** once the webhook is configured
 - Obtain explicit approval for an exact production release before changing `mode` to `deploy`
 - Prove a laptop-off request is received and the live result appears in public status
 - After passing those checks, add narrowly scoped contracts for Backstage and performer sites; LearningSetlist needs separate database safeguards
