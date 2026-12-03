@@ -24,7 +24,7 @@ function rewards_store(): string {
     if (is_link($path)) throw new RuntimeException('Unsafe data file');
     return $path;
 }
-function register_member(string $firstName,string $lastName,string $email,bool $consent,DateTimeImmutable $now): void {
+function register_member(string $firstName,string $lastName,string $email,bool $consent,DateTimeImmutable $now,?string $eventId=null): ?array {
     $path=rewards_store();
     $old=umask(0077);
     try {$fh=fopen($path,'c+b');} finally {umask($old);}
@@ -36,24 +36,40 @@ function register_member(string $firstName,string $lastName,string $email,bool $
             $row=json_decode($line,true,512,JSON_THROW_ON_ERROR);
             if (!is_array($row)||!isset($row['email'])) throw new RuntimeException('Invalid record');
             // Do not expose membership or change existing permissions via an unauthenticated form.
-            if ($row['email']===$email) return;
+            if ($row['email']===$email) return null;
         }
         if (!feof($fh)) throw new RuntimeException('Cannot read store');
         $row=['member_id'=>bin2hex(random_bytes(16)),'first_name'=>$firstName,'last_name'=>$lastName,'email'=>$email,
             'registered_at'=>$now->format(DATE_ATOM),'founding_member'=>true,'gift_status'=>'pending',
             'marketing_opt_in'=>$consent,'consent_version'=>'2026-12-03-v1',
             'marketing_consent_at'=>$consent?$now->format(DATE_ATOM):null,
-            'event_candidate'=>event_candidate($now),'attendance_verified'=>false,'email_verified'=>false];
+            'event_candidate'=>$eventId ?? event_candidate($now),'attendance_verified'=>false,'email_verified'=>false];
         $line=json_encode($row,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\n";
         fseek($fh,0,SEEK_END); $offset=ftell($fh);
         if ($offset===false) throw new RuntimeException('Cannot locate store end');
         if (fwrite($fh,$line)!==strlen($line)||!fflush($fh)) {
             ftruncate($fh,$offset); fflush($fh); throw new RuntimeException('Cannot save');
         }
+        return $row;
     } finally {flock($fh,LOCK_UN); fclose($fh);}
 }
 
 
+
+/** A first-time member signing up during an open gig collects the first stamp in the same flow.
+ * An already-registered email does not create a second stamp or change membership details.
+ */
+function rewards_register_and_stamp(string $firstName,string $lastName,string $email,bool $consent,
+    ?string $eventId,int $paidAdmissions,DateTimeImmutable $now): array {
+    if ($eventId !== null) {
+        if ($paidAdmissions < 1 || $paidAdmissions > 100) throw new InvalidArgumentException('Invalid paid admissions');
+        loyalty_event_for_checkin($eventId,$now);
+    }
+    $created=register_member($firstName,$lastName,$email,$consent,$now,$eventId);
+    if ($created===null) return ['created'=>false,'stamped'=>false];
+    if ($eventId!==null) loyalty_checkin($created['member_id'],$eventId,$paidAdmissions,$now);
+    return ['created'=>true,'stamped'=>$eventId!==null];
+}
 
 /** Member card identity. Bare email addresses never authorise an attendance check-in. */
 function rewards_member_by_email(string $email): ?array {
@@ -136,7 +152,7 @@ function rewards_request_signin(string $email,DateTimeImmutable $now,bool $fromS
             if ($row['kind']==='issued' && ($row['member_id']??'')===$member['member_id']
                  && ($row['issued_at']??0)>$when-3600) $recent++;
         }
-        if ($recent>=3) return false;
+        if ($recent>=6) return false;
         rewards_append_locked($fh,[
             'kind'=>'issued','member_id'=>$member['member_id'],'hash'=>$hash,
             'issued_at'=>$when,'expires_at'=>$when+1200
@@ -156,6 +172,22 @@ function rewards_request_signin(string $email,DateTimeImmutable $now,bool $fromS
         return false;
     }
     return true;
+}
+/** Inspect an emailed sign-in link without consuming it (email scanners perform GET requests). */
+function rewards_signin_link_valid(string $token,DateTimeImmutable $now): bool {
+    if (!preg_match('/^[a-f0-9]{64}$/D',$token)) return false;
+    $hash=hash('sha256',$token);
+    $at=$now->getTimestamp();
+    return rewards_auth_log(static function($fh,$rows) use ($hash,$at): bool {
+        $issued=null;
+        $used=false;
+        foreach ($rows as $row) {
+            if (($row['hash']??'')!==$hash) continue;
+            if ($row['kind']==='issued') $issued=$row;
+            if ($row['kind']==='consumed') $used=true;
+        }
+        return $issued!==null && !$used && (int)($issued['expires_at']??0)>=$at;
+    });
 }
 function rewards_consume_signin(string $token,DateTimeImmutable $now): ?string {
     if (!preg_match('/^[a-f0-9]{64}$/D',$token)) return null;
