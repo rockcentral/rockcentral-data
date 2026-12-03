@@ -35,13 +35,15 @@
 - New signed form-format simulation: **HTTP 202**, private state `queued`
 - **REAL GitHub push after fix:** `ops-control` commit `6a636e60088c333afd5b87e53ef95bfc75f8940f` for request `rewards-check-real-webhook-form-support-d` at 14:42 UTC. The webhook queued the job at **2026-12-03T14:42:10Z**, the server worker completed tests and wrote **status validated** at **14:42:11Z**, then moved request to processed with empty queue and empty failed queue
 - Source revision checked `554d3b57ccb99a7ee43e81c385b17e917948b287`. No production files or customer data were modified by this check-only request
+- **Second real independent run without Desktop Commander calls:** `ops-control` commit `031d436351bbef11b927ada9aaceda739ead2deb`, request `rewards-check-20261203-no-desktop-e`, mode `check`. GitHub connector submitted it, and an external public HTTP fetch confirmed `validated` at **2026-12-03T14:43:40Z**. No SSH, Desktop Commander, Docker or scheduled tasks were used for this run. The laptop was still powered on, so physically powered-off acceptance remains unverified
+
 
 
 ## Remaining steps
 
 - Optional: review GitHub Recent Deliveries and verify ping delivery and branch filtering in GitHub's own UI. Simulated signed negative cases already passed
 - Obtain explicit approval for an exact production release before changing `mode` to `deploy`
-- Prove a laptop-off request is received and the live result appears in public status
+- Prove a request succeeds with the laptop physically powered off. GitHub-triggered independent check-only request has already passed, but this separate physical-off acceptance remains outstanding
 - After passing those checks, add narrowly scoped contracts for Backstage and performer sites; LearningSetlist needs separate database safeguards
 
 ## One-time webhook setup
