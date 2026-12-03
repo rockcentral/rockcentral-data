@@ -457,3 +457,51 @@ button:active,.button:active{transform:translateY(0)}
  .loyalty-card .stamp,.loyalty-card{animation:none!important;opacity:1!important;transform:none!important}
  .loyalty-card .ticket-link{transition:none!important;transform:none!important}
 }
+
+
+/* Physical backstage pass. Decorative only, never a control or loading step. */
+.reward-pass-display{
+  position:relative;max-width:950px;margin:0 auto;
+  padding-top:47px;isolation:isolate;
+}
+.reward-pass-display .loyalty-card{width:100%;padding-top:clamp(46px,4.7vw,64px)}
+.reward-pass-display .pass-lanyard{
+  position:absolute;z-index:4;pointer-events:none;
+  top:0;left:50%;transform:translateX(-50%);
+  width:64px;height:94px;
+  filter:drop-shadow(1px 3px 3px rgba(0,0,0,.65));
+}
+.pass-lanyard .pass-webbing{
+  position:absolute;left:19px;top:-9px;width:27px;height:49px;
+  border:1px solid #4d4d49;border-radius:2px;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.045) 3px 4px,transparent 4px 7px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+    linear-gradient(90deg,#0b0b0b,#343434 47%,#101010);
+  box-shadow:inset 2px 0 1px rgba(255,255,255,.065),inset -2px 0 2px #000,0 3px 8px #000;
+  transform:rotate(-7deg);transform-origin:top center;
+}
+.pass-lanyard .pass-hardware{
+  position:absolute;left:0;top:20px;width:64px;height:80px;
+  overflow:visible;transform:rotate(7deg);
+}
+.reward-pass-display .pass-slot{
+  display:block;position:absolute;top:12px;left:50%;
+  transform:translateX(-50%);width:64px;height:19px;
+  border-radius:999px;border:1px solid #777;
+  background:#070707;
+  box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.14);
+  z-index:1;pointer-events:none;
+}
+.reward-pass-display .pass-identity{margin-top:0}
+@media(max-width:550px){
+  .reward-pass-display{padding-top:36px}
+  .reward-pass-display .loyalty-card{padding-top:45px}
+  .reward-pass-display .pass-lanyard{height:82px}
+  .pass-lanyard .pass-webbing{top:-16px;height:45px}
+  .pass-lanyard .pass-hardware{top:10px;width:61px;height:76px;left:2px}
+  .reward-pass-display .pass-slot{width:55px;height:16px;top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .reward-pass-display .pass-lanyard{animation:none}
+}
