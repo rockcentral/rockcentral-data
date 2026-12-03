@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "e69eb8d421a0001136aebb4c66f9b9ebb1dcfacf",
-  "request_id": "rewards-lucky-seven-check-20261203-2",
+  "revision": "2cb59a8f6b4fd105ae410a2dd6a2b9dd85fd1dfc",
+  "request_id": "rewards-lucky-seven-php80-check-3",
   "mode": "check"
 }
