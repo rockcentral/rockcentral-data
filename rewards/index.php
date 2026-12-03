@@ -42,7 +42,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><style nonce="<?=esc($styleNonce)?>"><?= $cssContent ?></style></head>
-<body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a><span class="brand-label">Rewards 2027</span></div></header><main class="shell main-content">
+<body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a>
+<nav class="site-nav" aria-label="RockCentral navigation">
+<a href="/#shows">UPCOMING SHOWS</a><a href="/#locations">LOCATIONS</a><a href="/venues/">FOR VENUES</a><a class="nav-tickets" href="/#shows">FIND TICKETS</a>
+</nav>
+<details class="mobile-nav"><summary>Menu</summary><nav aria-label="RockCentral mobile navigation"><a href="/#shows">Upcoming shows</a><a href="/#locations">Locations</a><a href="/venues/">For venues</a><a class="nav-tickets" href="/#shows">Find tickets</a></nav></details>
+</div></header><main class="shell main-content">
 <?php if ($success): ?>
 <section class="receipt"><span class="eyebrow">Founding members</span><h1>You’re in</h1><p class="lead">Welcome to the Club</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
 <?php else: ?>
