@@ -43,3 +43,11 @@ These are explicit requirements for Rewards and future RockCentral work. Do not 
 - **No decorative dashes or strokes:** no em dashes in copy and no pseudo-element yellow bars as replacement for numbered bullets. Use spacing and hierarchy instead.
 - **No full stops at the end of headings:** applies to hero headlines, cards, slide headings, and confirmation titles. Normal sentences in body copy can keep punctuation.
 - Keep the black and yellow official RockCentral brand. Do not redesign unrelated application flows or alter registration data.
+
+## Customer-facing marketing refresh, 3 December 2026
+
+The public front end now sells the benefit first: **"Six comedy nights. Free tickets for your seventh."** Registration remains free and keeps the separate, unchecked marketing opt-in. The founding-member Christmas gift promise remains. The page no longer describes group check-in mechanics, remote card access, or system features as if they were customer benefits.
+
+For members, the earned-ticket section appears only when a reward exists. Check-in retains the exact paid-admissions eligibility rule but moves detailed exclusions into expandable help. The customer receipt and returning-member sign-in copy are shorter. The projection/QR screen uses the same benefit-led message. Backend, event windows, reward maths, private storage, CSRF, email links and duplicate checks are unchanged.
+
+Release discipline: the edits to index.php, CSS and screen/index.html must pass PHP syntax and isolated Rewards tests via the laptop-independent check request. Keep the existing permanent QR URL. Production publishing is a distinct action; confirm its status separately and verify that the real landing page still displays all form fields before declaring this live.
