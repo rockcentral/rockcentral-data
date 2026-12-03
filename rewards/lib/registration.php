@@ -341,10 +341,19 @@ function loyalty_checkin(string $memberId, string $eventId, int $paidAdmissions,
         if (!chmod($path, 0600) || !flock($handle, LOCK_EX)) throw new RuntimeException('Ledger unavailable');
         $rows = loyalty_ledger_rows($handle);
         $visits = [];
+        $issued = [];
+        $redeemed = [];
         foreach ($rows as $row) {
-            if ($row['kind'] !== 'checkin' || $row['member_id'] !== $memberId) continue;
-            if (($row['event_id'] ?? null) === $eventId) throw new DomainException('Already checked in to this gig');
-            $visits[] = $row;
+            if ($row['member_id'] !== $memberId) continue;
+            if ($row['kind'] === 'checkin') {
+                if (($row['event_id'] ?? null) === $eventId) throw new DomainException('Already checked in to this gig');
+                $visits[] = $row;
+            }
+            if ($row['kind'] === 'reward_issued') $issued[$row['id']] = true;
+            if ($row['kind'] === 'reward_redeemed') $redeemed[$row['reward_id']] = true;
+        }
+        if (array_diff_key($issued,$redeemed)) {
+            throw new DomainException('Please redeem your earned tickets before collecting your next stamp');
         }
         $number = count($visits);
         $cycle = intdiv($number, LOYALTY_VISITS_PER_CARD) + 1;
@@ -404,6 +413,54 @@ function loyalty_checkin(string $memberId, string $eventId, int $paidAdmissions,
     }
 }
 
+/**
+ * Redemption is a separate, explicit one-time staff-witnessed gesture.
+ * It does not itself check the member into a show, nor block a later free-ticket visit.
+ * Its record is appended atomically under the same lock as check-ins and rewards.
+ */
+function loyalty_redeem_reward(string $memberId,string $rewardId,DateTimeImmutable $at): array {
+    if (!loyalty_member_exists($memberId)) throw new DomainException('Unknown member');
+    if (!preg_match('/^[a-f0-9]{32}$/D',$rewardId)) throw new DomainException('Invalid reward');
+    $path = loyalty_path('ledger.jsonl');
+    if (is_link($path)) throw new RuntimeException('Unsafe ledger');
+    $old = umask(0077);
+    try { $handle = fopen($path,'c+b'); } finally { umask($old); }
+    if ($handle === false) throw new RuntimeException('Ledger unavailable');
+    try {
+        if (!chmod($path,0600) || !flock($handle,LOCK_EX)) throw new RuntimeException('Ledger unavailable');
+        $rows = loyalty_ledger_rows($handle);
+        $issued = null;
+        foreach ($rows as $row) {
+            if ($row['member_id'] !== $memberId) continue;
+            if ($row['kind'] === 'reward_issued' && ($row['id'] ?? '') === $rewardId) $issued = $row;
+            if ($row['kind'] === 'reward_redeemed' && ($row['reward_id'] ?? '') === $rewardId) {
+                throw new DomainException('These tickets have already been redeemed');
+            }
+        }
+        if (!$issued) throw new DomainException('Reward unavailable');
+        $entry = [
+            'kind' => 'reward_redeemed',
+            'id' => bin2hex(random_bytes(16)),
+            'reward_id' => $rewardId,
+            'member_id' => $memberId,
+            'quantity' => (int)$issued['quantity'],
+            'redeemed_at' => $at->format(DATE_ATOM),
+        ];
+        $payload = json_encode($entry,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\n";
+        fseek($handle,0,SEEK_END);
+        $offset = ftell($handle);
+        if ($offset === false) throw new RuntimeException('Cannot append redemption');
+        if (fwrite($handle,$payload)!==strlen($payload) || !fflush($handle)) {
+            ftruncate($handle,$offset); fflush($handle);
+            throw new RuntimeException('Unable to record redemption');
+        }
+        return $entry;
+    } finally {
+        flock($handle,LOCK_UN);
+        fclose($handle);
+    }
+}
+
 /** Read model for the future passwordless member card and admin audit screen. */
 function loyalty_card(string $memberId): array {
     if (!loyalty_member_exists($memberId)) throw new DomainException('Unknown member');
@@ -423,22 +480,33 @@ function loyalty_card(string $memberId): array {
     }
     $visits = [];
     $issued = [];
+    $redemptions = [];
     foreach ($rows as $row) {
         if ($row['member_id'] !== $memberId) continue;
         if ($row['kind'] === 'checkin') $visits[] = $row;
         if ($row['kind'] === 'reward_issued') $issued[] = $row;
+        if ($row['kind'] === 'reward_redeemed') $redemptions[$row['reward_id']] = $row;
     }
-    // A completed pass stays fully stamped until the next distinct gig.
-    // Visit 7 then opens the next pass with its first stamp, without altering issued rewards.
+    $pending = array_values(array_filter($issued,static fn(array $reward): bool => !isset($redemptions[$reward['id']])));
+    // Six stamps remain until the earned reward is explicitly redeemed.
+    // Redemption clears the display; the next check-in starts with one new stamp.
     $totalVisits = count($visits);
     $shownVisits = $totalVisits === 0 ? 0 : (($totalVisits - 1) % LOYALTY_VISITS_PER_CARD) + 1;
-    $remaining = $shownVisits ? array_slice($visits, -$shownVisits) : [];
+    $cycleComplete = $totalVisits > 0 && $totalVisits % LOYALTY_VISITS_PER_CARD === 0;
+    if ($cycleComplete && $issued) {
+        $latestReward = $issued[array_key_last($issued)];
+        if (isset($redemptions[$latestReward['id']])) $shownVisits = 0;
+    }
+    $remaining = $shownVisits ? array_slice($visits,-$shownVisits) : [];
     return [
         'total_visits' => $totalVisits,
         'current_card_visits' => count($remaining),
-        'current_card_paid_admissions' => array_sum(array_column($remaining, 'paid_admissions')),
+        'current_card_paid_admissions' => array_sum(array_column($remaining,'paid_admissions')),
         'current_card' => $remaining,
         'rewards_issued' => $issued,
-        'review_flags' => count(array_filter($visits, static fn(array $row): bool => ($row['review_flag'] ?? false) === true)),
+        'rewards_pending' => $pending,
+        'rewards_redeemed' => array_values($redemptions),
+        'last_redemption' => $redemptions ? end($redemptions) : null,
+        'review_flags' => count(array_filter($visits,static fn(array $row): bool => ($row['review_flag'] ?? false) === true)),
     ];
 }
