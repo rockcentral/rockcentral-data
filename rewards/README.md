@@ -190,3 +190,13 @@ No authentication, email, QR, check-in, redemption, reward or data-store code pa
 - Server status: `validated` 17:48:05 GMT; `deployed` 17:48:20 GMT, Thursday 3 December 2026.
 - Confirmed the live public page shows the revised hero text, pass preview, registration heading, founding-member gift and returning-member sign-in. The server validation covered the existing PHP/regression suite. A signed-in session was not used for this visual verification and a human mobile design review remains desirable.
 
+## First name and surname registration, 3 December 2026
+
+New members enter their first name, surname and email address. The surname is required for new registrations (including check-in-QR registrations) and stored in the private `registrations.jsonl` record as `last_name` alongside the existing `first_name`. Email remains the unique membership key; two different people may legitimately share a first name or full name. Registration checks the surname using the same control-character, UTF-8 and maximum-length rules as the first name.
+
+The signed-in greeting remains `Hi, [first name]`. The existing public sign-in-by-email flow, opt-in and security controls are unchanged. Historic member records created without `last_name` continue to load and check in normally; no forced migration or modification of real customer data was performed. **The existing first member's surname has not been silently populated**. Any private-record backfill can be handled separately using a secure, authorised process rather than changing identities based only on a first name.
+
+Files changed: `rewards/index.php`, `rewards/lib/registration.php`, `rewards/tests/registration-test.php`. Regression checks include two Daves with different surnames/emails, duplicate-email de-duplication and continued use of a pre-change surname-free record, in addition to the existing rewards tests. Source revision `7d2a8378eb9963d8c59ea53f22e92d288474dfbf` passed the independent server check at **18:03:39 GMT**, then deployed at **18:03:56 GMT**, Thursday 3 December 2026. The public sign-up page remained available.
+
+Note: the live storage is a protected JSON-lines file, not an SQL database. A future admin member lookup should display full names **and** email addresses, and support searching by both. No new admin interface or membership search was added in this release.
+
