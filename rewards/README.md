@@ -91,3 +91,10 @@ This is a presentation-only refresh with no changes to registration, magic links
 The member card immediately renders all six stamp positions from server data. A brief, visual-only “Check one, two...” soundcheck line transitions into “Your stamps” while the six positions rise in sequentially over well under one second. There is **no fake network loading**, no additional network request and no JS dependency. An earned stamp is a filled yellow roundel with a tick and the number of *paid admissions on that particular gig*, shown as “N paid”. It does **not** represent N individually checked-in accounts. Empty positions are dark numbered roundels. The total paid admissions and visit count remain visible. The check-in form still only appears on `?checkin=1`.
 
 Animations respect `prefers-reduced-motion`, in which all information displays immediately with no movement. The card, forms, keyboard focus and server-side errors remain accessible without animation. Check this on the customer's phone, including the no-stamp and earned-stamp states. Do not claim to have seen a live earned stamp until an authenticated test is completed.
+
+## Visual polish deployment receipt, 3 December 2026
+
+- Server-side `check` validated exact source `28f4b1b158e0c3662dba2115b0a689f4eb1964a0` at **16:55:48 GMT**. Production deployment of the same revision reported **deployed** at **16:56:08 GMT**.
+- Confirmed the normal public Rewards landing page was still available with sign-up and returning-member copy after deployment. No customer record was accessed or changed.
+- New decorative animation uses CSS and is automatically bypassed for reduced-motion preferences. No altered magic-link handling, backend stamp calculations, event schedule, or QR target.
+- **Outstanding visual acceptance:** the authenticated member card's six animated stamps have not been inspected with a real signed-in browser session. The user's current zero-stamp card is ideal for this check. After a genuine gig check-in, separately verify a single yellow stamped roundel appears with the group's recorded paid admissions.
