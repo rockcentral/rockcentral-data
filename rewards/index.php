@@ -322,7 +322,7 @@ if ($member) {
 <div class="layout signup-layout">
 <section class="hero signup-hero" aria-labelledby="signup-heading">
   <span class="eyebrow">RockCentral Rewards</span>
-  <h1 id="signup-heading">Six gigs.<br><span class="yellow">Free tickets.</span></h1>
+  <h1 id="signup-heading">Six gigs<br><span class="yellow">Free tickets</span></h1>
   <p class="lead">Every gig gets you closer to your next free night out.</p>
   <p>Join for free, collect a stamp whenever you come to a RockCentral show, and earn free tickets for your seventh.</p>
   <div class="signup-pass-preview" aria-label="Preview of your digital Reward Pass with six empty stamp spaces">
@@ -337,7 +337,7 @@ if ($member) {
       <span class="signup-preview-stamp"><?=$preview?></span>
       <?php endfor; ?>
     </div>
-    <p>All your stamps. One handy place.</p>
+    <p>All your stamps in one place</p>
   </div>
 </section>
 <section class="signup" aria-labelledby="signup-title">
