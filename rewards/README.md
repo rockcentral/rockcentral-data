@@ -131,3 +131,13 @@ Release acceptance: server syntax/tests must pass. Verify public registration an
 - Same revision reported **deployed** at **17:19:00 GMT** using the laptop-independent deployment worker.
 - External public verification returned `RockCentral Rewards | Reward Pass` and updated member-facing promotional copy on both `/rewards/` and the universal QR destination `/rewards/?checkin=1`.
 - User authentication, real check-in and payment counts were not touched in this release. The private member-only card's final lanyard dimensions and visibility still require visual review by a signed-in user.
+
+## Reward Pass lettering and clip refinement, 3 December 2026
+
+Anthony requested a straighter, more plausible lanyard clip and the Reward Pass label in Bebas Neue, black on the existing yellow title panel. Replaced the earlier bent rotating metal hook with a centred, closed metal loop and straight webbing. Changed only the title font styling and decorative SVG/CSS; retained the six-spoke stamps, ticket notches, yellow border, ticket-shaped gig button and reduced-motion styling.
+
+- Production code revision: `6db6ce390138764379431750bfbab3cb1add3f01`.
+- Server-side check: `validated` at 17:24:21 GMT.
+- Production deployment: `deployed` at 17:25:04 GMT, same revision, via the laptop-independent signed webhook.
+- Public landing page checked after deployment: registration fields, marketing opt-in and returning-member email sign-in still appear. This does **not** verify the protected pass visually; its final size/alignment remains for the user to inspect in their authenticated session.
+- No changes to member storage, registration, permissions, consent, email links, QR, check-in mechanics or reward calculations.
