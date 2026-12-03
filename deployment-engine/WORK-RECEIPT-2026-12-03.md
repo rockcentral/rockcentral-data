@@ -1,7 +1,7 @@
 # RockCentral Ops work receipt
 
 **Date:** Thursday 3 December 2026
-**State:** PAUSED pending one-time GitHub webhook configuration and laptop-off acceptance
+**State:** Real GitHub check-only webhook VERIFIED; production deployment and laptop-off acceptance remain outstanding
 **Scope:** RockCentral Rewards only
 
 ## Completed
@@ -30,13 +30,16 @@
 - Second acceptance run: **HTTP 401** for deliberately invalid signature, **HTTP 202 ignored** for wrong repository and wrong ref, **HTTP 200** for valid signed ping, **HTTP 202** for replayed valid push
 - Isolated file publication regression: **PASS** for exact allowlist, atomic publishing, previous-content snapshot, symlink safety rejection and automatic rollback after a later-file failure
 - Replayed previously processed signed event left the last successful check result unchanged. No production deployment was requested
+- Real GitHub webhook was saved by the account owner and initially returned **HTTP 503** for check-only pushes. Private diagnostics identified a `JsonException: Syntax error` at 2026-12-03T14:41:35+00:00
+- Cause: GitHub was delivering **application/x-www-form-urlencoded** rather than JSON. The original parser tried `json_decode` on the signed form body. Fixed by verifying HMAC against raw body, then decoding either standard `application/json` or form `payload` as JSON
+- New signed form-format simulation: **HTTP 202**, private state `queued`
+- **REAL GitHub push after fix:** `ops-control` commit `6a636e60088c333afd5b87e53ef95bfc75f8940f` for request `rewards-check-real-webhook-form-support-d` at 14:42 UTC. The webhook queued the job at **2026-12-03T14:42:10Z**, the server worker completed tests and wrote **status validated** at **14:42:11Z**, then moved request to processed with empty queue and empty failed queue
+- Source revision checked `554d3b57ccb99a7ee43e81c385b17e917948b287`. No production files or customer data were modified by this check-only request
+
 
 ## Remaining steps
 
-- GitHub settings page was opened on RockCentral-2, and the private webhook secret was successfully copied to the local clipboard. **Still confirm that the webhook was saved**. The secret was not printed to chat.
-- Configure a GitHub push webhook on **rockcentral/rockcentral-data** using the private secret and URL `https://rockcentralpromotions.com/rc-ops/hook.php`
-- Verify real GitHub `ping` delivery and a subsequent `ops-control` check-only push
-- Reconfirm idempotency and wrong-ref handling with **real GitHub deliveries** once the webhook is configured
+- Optional: review GitHub Recent Deliveries and verify ping delivery and branch filtering in GitHub's own UI. Simulated signed negative cases already passed
 - Obtain explicit approval for an exact production release before changing `mode` to `deploy`
 - Prove a laptop-off request is received and the live result appears in public status
 - After passing those checks, add narrowly scoped contracts for Backstage and performer sites; LearningSetlist needs separate database safeguards
