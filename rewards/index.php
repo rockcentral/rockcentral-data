@@ -162,10 +162,14 @@ if ($member) {
 <section class="loyalty-card" aria-labelledby="lucky-title">
   <div class="card-top"><div><span class="eyebrow">Your loyalty card</span><h2 id="lucky-title">Lucky Seven</h2></div><div class="stamp-counter"><?=esc((string)$card['current_card_visits'])?> / 6 gigs</div></div>
   <p>Six comedy nights. Free tickets for your seventh.</p>
-  <div class="stamps">
+  <div class="stamp-caption" aria-label="Your stamps">
+    <span class="soundcheck" aria-hidden="true">Check one, two...</span>
+    <span class="ready" aria-hidden="true">Your stamps</span>
+  </div>
+  <div class="stamps" role="list">
   <?php for ($i=0;$i<6;$i++): ?>
     <?php $visit=$card['current_card'][$i]??null; ?>
-    <div class="stamp <?=$visit?'stamped':''?>" aria-label="<?= $visit ? 'Visit '.($i+1).': '.(int)$visit['paid_admissions'].' paid admissions' : 'Visit '.($i+1).': not yet checked in' ?>">
+    <div class="stamp <?=$visit?'stamped':''?>" role="listitem" aria-label="<?= $visit ? 'Gig '.($i+1).': '.(int)$visit['paid_admissions'].' paid tickets recorded' : 'Gig '.($i+1).': no stamp yet' ?>">
     <?php if ($visit): ?><strong>✓</strong><small><?=esc((string)$visit['paid_admissions'])?> paid</small><?php else: ?><span><?=esc((string)($i+1))?></span><?php endif; ?>
     </div>
   <?php endfor; ?>
@@ -208,7 +212,7 @@ if ($member) {
 <?php endif; ?>
 
 <?php elseif ($receipt): ?>
-<section class="receipt"><span class="eyebrow">RockCentral Rewards</span><h1>You're in</h1>
+<section class="receipt"><div class="receipt-mark" aria-hidden="true">✓</div><span class="eyebrow">RockCentral Rewards</span><h1>You're in</h1>
 <p class="lead">Welcome to the club</p><p>You're a founding member. Keep an eye out for your Christmas gift.</p>
 <?php if ($receiptEmail): ?><p><?= $checkinRequested ? 'Check your email for your card link, then collect your stamp.' : 'We have emailed you a secure link to open your digital loyalty card.' ?> Check your spam folder if you cannot see it.</p>
 <?php else: ?><p>We couldn't send your card link just now. Your registration is saved. You can request another link below.</p><?php endif; ?>
