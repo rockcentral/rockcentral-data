@@ -11,6 +11,8 @@ private="$base/rockcentral-ops/engine"
 public="$base/public_html/rc-ops"
 mkdir -p "$private" "$private/queue" "$private/processed" "$private/failed" "$private/logs" "$private/staging" "$private/backups" "$public"
 chmod 700 "$private" "$private/queue" "$private/processed" "$private/failed" "$private/logs" "$private/staging" "$private/backups"
+# Apache needs directory traversal for the public entrypoints; keep private dirs 0700.
+chmod 755 "$public"
 cp "$src/lib.php" "$private/lib.php"
 cp "$src/worker.php" "$private/worker.php"
 cp "$src/public/hook.php" "$public/hook.php"
