@@ -82,6 +82,19 @@ Simulate the GitHub webhook after installing the server and creating ops-control
 
 The simulation signs a minimal test payload using the private secret without printing it.
 
+Additional signed acceptance scenarios, all CLI-only:
+
+    /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA bad-signature
+    /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA wrong-ref
+    /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA wrong-repo
+    /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA ping
+
+File publishing and rollback acceptance uses a **disposable** temporary public_html tree and does not touch the live site:
+
+    /usr/bin/php ~/rockcentral-ops/engine-source/deployment-engine/tests/publish-test.php
+
+This tests exact allowlists, previous-version snapshot, symlink rejection and rollback if a later replacement fails.
+
 Required acceptance evidence:
 - PHP syntax checks
 - Public status returns 200 with no secrets or private paths
