@@ -47,6 +47,10 @@ Use unique, stable event IDs. The final check-in page must only show gigs curren
 6. Review privacy retention, export/deletion, backups and rollback. The existing file-only deployer cannot migrate private member records or publish new libraries until its narrowly scoped release contract and tests are expanded.
 7. Execute a **check-only** release against the exact new version and independently verify the intended live state before enabling customer-facing check-ins.
 
+## BAFF reservations are separate from attendance
+
+See [BAFF-RESERVATIONS.md](BAFF-RESERVATIONS.md) for the complete agreed journey, capacity guarantees, state changes, reporting, acceptance tests and launch order. An email offer is **not** a seat reservation. A member explicitly reserves 0, 1 or 2 offered free places in advance, with an atomic quota check; the existing permanent QR then supports a separate Lucky Seven check-in at the venue. A reserved BAFF reward is shown below the card and **swiped to redeem** in front of staff. Reserving, checking in and redeeming are separate operations; free guest places must not count as paid Lucky Seven admissions. The BAFF backend and member-facing functionality have not been built or deployed.
+
 ## Next capabilities
 
 **BAFF campaigns:** Target a named gig and selected opted-in/otherwise lawfully contactable recipients. Issue each member a fixed quantity of event-bound free-admission entitlements, valid only through that event's expiry. Display them below the card; use a simple customer swipe in front of staff to redeem and record used/expired status. Redemptions and BAFF free admissions never create Lucky Seven paid-admission credits.
