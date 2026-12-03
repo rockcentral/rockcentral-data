@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "6db6ce390138764379431750bfbab3cb1add3f01",
-  "request_id": "rewards-bebas-clip-live-20261203-a",
-  "mode": "deploy"
+  "revision": "5876db65126c5027fe6c0153a324888cf4b3372c",
+  "request_id": "rewards-layout-clip-check-20261203-b",
+  "mode": "check"
 }
