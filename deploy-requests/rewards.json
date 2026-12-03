@@ -2,6 +2,6 @@
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
   "revision": "e7c294b3675cb37a42ec25cc156275dcfb2f6124",
-  "request_id": "rewards-lanyard-rename-check-20261203-a",
-  "mode": "check"
+  "request_id": "rewards-lanyard-rename-live-20261203-a",
+  "mode": "deploy"
 }
