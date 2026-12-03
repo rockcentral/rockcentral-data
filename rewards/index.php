@@ -206,10 +206,7 @@ if ($member) {
   </div>
   <p class="card-progress"><?=esc($progressMessage)?></p>
   <p class="card-subtitle">Six comedy nights. Free tickets for your seventh.</p>
-  <div class="stamp-caption" aria-label="Your stamps">
-    <span class="soundcheck" aria-hidden="true">Check one, two...</span>
-    <span class="ready" aria-hidden="true">Your stamps</span>
-  </div>
+  <div class="stamp-caption"><span>Your stamps</span></div>
   <div class="stamps" role="list">
   <?php for ($i=0;$i<6;$i++): ?>
     <?php $visit=$card['current_card'][$i]??null; ?>
