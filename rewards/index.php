@@ -8,7 +8,7 @@ session_start();
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 function esc(string $s): string {return htmlspecialchars($s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function field(string $k): string {return is_string($_POST[$k]??null)?trim($_POST[$k]):'';}
@@ -38,13 +38,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 }
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><link rel="stylesheet" href="assets/rewards.css"></head>
-<body><main class="shell">
-<header class="brand"><span class="wordmark">RockCentral<span class="dot">.</span></span><span class="brand-label">REWARDS / 2027</span></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>RockCentral Rewards | Join the Club</title><meta name="description" content="Free founding membership. Comedy tickets, first dibs, secret gigs and a special Christmas gift."><link rel="stylesheet" href="assets/rewards.css"></head>
+<body><header class="site-header"><div class="header-inner shell"><a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a><span class="brand-label">REWARDS / 2027</span></div></header><main class="shell main-content">
 <?php if ($success): ?>
-<section class="receipt"><span class="eyebrow">FOUNDING MEMBERS</span><h1>You’re in<span class="dot">.</span></h1><p class="lead">Welcome to the Club.</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
+<section class="receipt"><span class="eyebrow">FOUNDING MEMBERS</span><h1>You’re in<span class="yellow">.</span></h1><p class="lead">Welcome to the Club.</p><p>Thanks for signing up for RockCentral Rewards. If this is your first registration, look out for your very special Christmas gift by email.</p><p>See you at the next comedy night.</p><a class="button" href="https://rockcentralpromotions.com/">Back to RockCentral</a></section>
 <?php else: ?>
-<div class="layout"><section class="hero"><span class="eyebrow"><span class="spark">✦</span> SOMETHING BIG IS COMING IN 2027</span><h1>Join<br>the Club<span class="dot">.</span></h1><p class="lead">Good things come to those who laugh.</p><p>Introducing RockCentral Rewards, our free membership club for people who love live comedy.</p>
+<div class="layout"><section class="hero"><span class="eyebrow"><span class="spark">✦</span> SOMETHING BIG IS COMING IN 2027</span><h1>Join<br>the <span class="yellow">Club.</span></h1><p class="lead">Good things come to those who laugh.</p><p>Introducing RockCentral Rewards, our free membership club for people who love live comedy.</p>
 <ul class="benefits">
 <li><span class="symbol" aria-hidden="true">01</span><span><strong>Free comedy tickets</strong><small>Earn rewards just for coming to our shows.</small></span></li>
 <li><span class="symbol" aria-hidden="true">02</span><span><strong>First dibs</strong><small>Early access to selected shows and big announcements.</small></span></li>
@@ -62,4 +61,4 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 <details><summary>How we use your information</summary><p>RockCentral Promotions uses your name and email to register your founding membership, send your promised Christmas gift and administer Rewards. We may associate your registration with a comedy night when sign-up takes place during a configured event. Marketing emails are optional and separate. We keep registration details for as long as needed to administer membership, and review inactive records. To access, correct or delete your details, withdraw marketing permission or ask about your data, contact <a href="mailto:bookings@rockcentralpromotions.com">bookings@rockcentralpromotions.com</a>.</p></details>
 </form></section></div>
 <?php endif; ?>
-<footer>ROCKCENTRAL PROMOTIONS <span>LIVE COMEDY. GOOD COMPANY.</span></footer></main></body></html>
+</main><footer class="shell">ROCKCENTRAL PROMOTIONS <span>LIVE COMEDY. NEAR YOU.</span></footer></body></html>
