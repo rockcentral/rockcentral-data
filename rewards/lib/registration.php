@@ -24,7 +24,7 @@ function rewards_store(): string {
     if (is_link($path)) throw new RuntimeException('Unsafe data file');
     return $path;
 }
-function register_member(string $name,string $email,bool $consent,DateTimeImmutable $now): void {
+function register_member(string $firstName,string $lastName,string $email,bool $consent,DateTimeImmutable $now): void {
     $path=rewards_store();
     $old=umask(0077);
     try {$fh=fopen($path,'c+b');} finally {umask($old);}
@@ -39,7 +39,7 @@ function register_member(string $name,string $email,bool $consent,DateTimeImmuta
             if ($row['email']===$email) return;
         }
         if (!feof($fh)) throw new RuntimeException('Cannot read store');
-        $row=['member_id'=>bin2hex(random_bytes(16)),'first_name'=>$name,'email'=>$email,
+        $row=['member_id'=>bin2hex(random_bytes(16)),'first_name'=>$firstName,'last_name'=>$lastName,'email'=>$email,
             'registered_at'=>$now->format(DATE_ATOM),'founding_member'=>true,'gift_status'=>'pending',
             'marketing_opt_in'=>$consent,'consent_version'=>'2026-12-03-v1',
             'marketing_consent_at'=>$consent?$now->format(DATE_ATOM):null,
