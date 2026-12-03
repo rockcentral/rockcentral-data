@@ -52,3 +52,389 @@ function register_member(string $name,string $email,bool $consent,DateTimeImmuta
         }
     } finally {flock($fh,LOCK_UN); fclose($fh);}
 }
+
+
+
+/** Member card identity. Bare email addresses never authorise an attendance check-in. */
+function rewards_member_by_email(string $email): ?array {
+    $path = rewards_store();
+    if (!is_file($path)) return null;
+    $fh = fopen($path,'rb');
+    if (!$fh) throw new RuntimeException('Member records unavailable');
+    try {
+        if (!flock($fh,LOCK_SH)) throw new RuntimeException('Member records unavailable');
+        while (($line=fgets($fh))!==false) {
+            $row=json_decode($line,true,512,JSON_THROW_ON_ERROR);
+            if (!is_array($row) || !isset($row['email'])) throw new RuntimeException('Invalid member record');
+            if (hash_equals((string)$row['email'],$email)) return $row;
+        }
+        if (!feof($fh)) throw new RuntimeException('Cannot read members');
+    } finally {flock($fh,LOCK_UN);fclose($fh);}
+    return null;
+}
+function rewards_member_by_id(string $memberId): ?array {
+    if (!preg_match('/^[a-f0-9]{32}$/D',$memberId)) return null;
+    $path=rewards_store();
+    if (!is_file($path)) return null;
+    $fh=fopen($path,'rb');
+    if (!$fh) throw new RuntimeException('Member records unavailable');
+    try {
+        if (!flock($fh,LOCK_SH)) throw new RuntimeException('Member records unavailable');
+        while (($line=fgets($fh))!==false) {
+            $row=json_decode($line,true,512,JSON_THROW_ON_ERROR);
+            if (!is_array($row)||!isset($row['member_id'])) throw new RuntimeException('Invalid member record');
+            if (hash_equals((string)$row['member_id'],$memberId)) return $row;
+        }
+        if (!feof($fh)) throw new RuntimeException('Cannot read members');
+    } finally {flock($fh,LOCK_UN);fclose($fh);}
+    return null;
+}
+function rewards_private_file(string $name): string {
+    if (!in_array($name,['auth_links.jsonl','cookie-key.bin'],true)) throw new InvalidArgumentException('Unexpected file');
+    return dirname(rewards_store()).'/'.$name;
+}
+function rewards_append_locked($fh,array $row): void {
+    fseek($fh,0,SEEK_END);
+    $offset=ftell($fh);
+    if ($offset===false) throw new RuntimeException('Cannot find ledger end');
+    $line=json_encode($row,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE)."\n";
+    if (fwrite($fh,$line)!==strlen($line)||!fflush($fh)) {
+        ftruncate($fh,$offset);fflush($fh);throw new RuntimeException('Unable to save');
+    }
+}
+function rewards_auth_log(callable $callback) {
+    $path=rewards_private_file('auth_links.jsonl');
+    if (is_link($path)) throw new RuntimeException('Unsafe sign-in store');
+    $mask=umask(0077);
+    try {$fh=fopen($path,'c+b');} finally {umask($mask);}
+    if (!$fh) throw new RuntimeException('Sign-in unavailable');
+    try {
+        if (!chmod($path,0600)||!flock($fh,LOCK_EX)) throw new RuntimeException('Sign-in unavailable');
+        rewind($fh);
+        $rows=[];
+        while (($line=fgets($fh))!==false) {
+            $row=json_decode($line,true,512,JSON_THROW_ON_ERROR);
+            if (!is_array($row)||!isset($row['kind'])) throw new RuntimeException('Invalid sign-in record');
+            $rows[]=$row;
+        }
+        if (!feof($fh)) throw new RuntimeException('Cannot read sign-in records');
+        return $callback($fh,$rows);
+    } finally {flock($fh,LOCK_UN);fclose($fh);}
+}
+function rewards_request_signin(string $email,DateTimeImmutable $now): bool {
+    $email=strtolower(trim($email));
+    if (!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254) throw new InvalidArgumentException('Invalid email');
+    $member=rewards_member_by_email($email);
+    // Same message for unknown and registered emails to prevent account enumeration.
+    if ($member===null) return true;
+    $when=$now->getTimestamp();
+    $token=bin2hex(random_bytes(32));
+    $hash=hash('sha256',$token);
+    $issue=rewards_auth_log(static function($fh,$rows) use ($member,$hash,$when): bool {
+        $recent=0;
+        foreach ($rows as $row) {
+            if ($row['kind']==='issued' && ($row['member_id']??'')===$member['member_id']
+                 && ($row['issued_at']??0)>$when-3600) $recent++;
+        }
+        if ($recent>=3) return false;
+        rewards_append_locked($fh,[
+            'kind'=>'issued','member_id'=>$member['member_id'],'hash'=>$hash,
+            'issued_at'=>$when,'expires_at'=>$when+1200
+        ]);
+        return true;
+    });
+    if (!$issue) return true;
+    $link='https://rockcentralpromotions.com/rewards/?verify='.$token;
+    $subject='Your RockCentral Rewards sign-in link';
+    $message="Hello,\n\nUse this secure link to open your RockCentral Rewards loyalty card:\n\n".
+        $link."\n\nIt expires in 20 minutes and can only be used once.\n\n".
+        "If you did not request it, you can ignore this email.\n\nRockCentral Promotions";
+    $headers=['From: RockCentral Rewards <bookings@rockcentralpromotions.com>',
+        'Reply-To: bookings@rockcentralpromotions.com','Content-Type: text/plain; charset=UTF-8'];
+    if (!mail($email,$subject,$message,implode("\r\n",$headers))) {
+        error_log('RockCentral Rewards sign-in mail transport failed');
+        return false;
+    }
+    return true;
+}
+function rewards_consume_signin(string $token,DateTimeImmutable $now): ?string {
+    if (!preg_match('/^[a-f0-9]{64}$/D',$token)) return null;
+    $hash=hash('sha256',$token);
+    $nowSeconds=$now->getTimestamp();
+    return rewards_auth_log(static function($fh,$rows) use ($hash,$nowSeconds): ?string {
+        $found=null;$used=false;
+        foreach ($rows as $row) {
+            if (($row['hash']??'')!==$hash) continue;
+            if ($row['kind']==='issued') $found=$row;
+            if ($row['kind']==='consumed') $used=true;
+        }
+        if ($found===null||$used||($found['expires_at']??0)<$nowSeconds) return null;
+        rewards_append_locked($fh,['kind'=>'consumed','hash'=>$hash,'used_at'=>$nowSeconds]);
+        return (string)$found['member_id'];
+    });
+}
+function rewards_cookie_key(): string {
+    $path=rewards_private_file('cookie-key.bin');
+    if (is_link($path)) throw new RuntimeException('Unsafe sign-in key');
+    if (!file_exists($path)) {
+        $mask=umask(0077);
+        try {$fh=@fopen($path,'xb');} finally {umask($mask);}
+        if ($fh) {
+            $secret=random_bytes(32);
+            try {
+                if (fwrite($fh,$secret)!==32||!fflush($fh)) throw new RuntimeException('Could not create sign-in key');
+            } finally {fclose($fh);}
+        }
+    }
+    if (is_link($path)||!is_file($path)||!chmod($path,0600)) throw new RuntimeException('Sign-in key unavailable');
+    $secret=file_get_contents($path);
+    if (!is_string($secret)||strlen($secret)!==32) throw new RuntimeException('Invalid sign-in key');
+    return $secret;
+}
+function rewards_set_member_cookie(string $memberId,DateTimeImmutable $now): void {
+    $expiry=$now->getTimestamp()+60*60*24*30;
+    $body=$memberId.'.'.$expiry;
+    $signed=$body.'.'.hash_hmac('sha256',$body,rewards_cookie_key());
+    setcookie('rc_rewards_member',$signed,[
+        'expires'=>$expiry,'path'=>'/rewards/','secure'=>true,
+        'httponly'=>true,'samesite'=>'Lax'
+    ]);
+}
+function rewards_current_member(DateTimeImmutable $now): ?array {
+    $cookie=$_COOKIE['rc_rewards_member']??'';
+    if (!is_string($cookie)||strlen($cookie)>200) return null;
+    $parts=explode('.',$cookie);
+    if (count($parts)!==3||!preg_match('/^[a-f0-9]{32}$/D',$parts[0])
+        ||!ctype_digit($parts[1])||strlen($parts[1])>12||!preg_match('/^[a-f0-9]{64}$/D',$parts[2])) return null;
+    if ((int)$parts[1]<$now->getTimestamp()) return null;
+    $body=$parts[0].'.'.$parts[1];
+    if (!hash_equals(hash_hmac('sha256',$body,rewards_cookie_key()),$parts[2])) return null;
+    return rewards_member_by_id($parts[0]);
+}
+
+/**
+ * Lucky Seven domain and private JSONL ledger.
+ *
+ * No HTTP endpoint is included. Call these functions only after a member's
+ * email has been verified. The existing public sign-up form remains unchanged.
+ */
+
+
+const LOYALTY_VISITS_PER_CARD = 6;
+
+function loyalty_path(string $filename): string {
+    if (!in_array($filename, ['events.json', 'ledger.jsonl'], true)) {
+        throw new InvalidArgumentException('Unsupported private file');
+    }
+    return dirname(rewards_store()).'/'.$filename;
+}
+
+function loyalty_member_exists(string $memberId): bool {
+    if (!preg_match('/^[a-f0-9]{32}$/D', $memberId)) return false;
+    $handle = fopen(rewards_store(), 'rb');
+    if ($handle === false) throw new RuntimeException('Member store unavailable');
+    try {
+        if (!flock($handle, LOCK_SH)) throw new RuntimeException('Member store unavailable');
+        while (($line = fgets($handle)) !== false) {
+            $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+            if (!is_array($row)) throw new RuntimeException('Invalid member record');
+            if (isset($row['member_id']) && hash_equals((string)$row['member_id'], $memberId)) return true;
+        }
+        if (!feof($handle)) throw new RuntimeException('Cannot read member store');
+        return false;
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+
+/** Pilot show register: override with private events.json when schedule sync is ready. */
+function rewards_schedule(): array {
+    $path = loyalty_path('events.json');
+    if (!file_exists($path)) {
+        return [[
+            'id'=>'belper-2026-12-03',
+            'name'=>'Belper Comedy Club',
+            'loyalty_eligible'=>true,
+            'checkin_opens_at'=>'2026-12-03T18:00:00+00:00',
+            'checkin_closes_at'=>'2026-12-04T00:00:00+00:00',
+        ]];
+    }
+    if (is_link($path)) throw new RuntimeException('Unsafe gig register');
+    $fh = fopen($path, 'rb');
+    if ($fh === false) throw new RuntimeException('Gig register unavailable');
+    try {
+        if (!flock($fh, LOCK_SH)) throw new RuntimeException('Gig register unavailable');
+        $raw = stream_get_contents($fh, 2000001);
+        if ($raw === false || strlen($raw) > 2000000) throw new RuntimeException('Invalid gig register');
+    } finally { flock($fh, LOCK_UN); fclose($fh); }
+    $events = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($events) || !array_is_list($events)) throw new RuntimeException('Invalid gig register');
+    return $events;
+}
+function loyalty_event_for_checkin(string $eventId, DateTimeImmutable $at): array {
+    if (!preg_match('/^[a-z0-9][a-z0-9_-]{2,79}$/D', $eventId)) throw new InvalidArgumentException('Invalid gig identifier');
+    foreach (rewards_schedule() as $event) {
+        if (!is_array($event) || ($event['id'] ?? '') !== $eventId) continue;
+        if (($event['loyalty_eligible'] ?? false) !== true) throw new DomainException('Gig is not eligible');
+        if (!isset($event['checkin_opens_at'],$event['checkin_closes_at'])) throw new RuntimeException('Missing check-in window');
+        $opens = new DateTimeImmutable((string)$event['checkin_opens_at']);
+        $closes = new DateTimeImmutable((string)$event['checkin_closes_at']);
+        if ($closes <= $opens) throw new RuntimeException('Invalid check-in window');
+        if ($at < $opens || $at >= $closes) throw new DomainException('Check-in is closed');
+        return $event;
+    }
+    throw new DomainException('Unknown gig');
+}
+function rewards_open_gigs(DateTimeImmutable $at): array {
+    $open = [];
+    foreach (rewards_schedule() as $event) {
+        if (!is_array($event) || ($event['loyalty_eligible'] ?? false) !== true) continue;
+        if (!isset($event['id'],$event['name'],$event['checkin_opens_at'],$event['checkin_closes_at'])) continue;
+        $opens = new DateTimeImmutable((string)$event['checkin_opens_at']);
+        $closes = new DateTimeImmutable((string)$event['checkin_closes_at']);
+        if ($closes > $opens && $at >= $opens && $at < $closes) $open[]=$event;
+    }
+    return $open;
+}
+
+/** Half-up rounding means 9 admissions over 6 visits earns 2 free tickets. */
+function loyalty_ticket_quantity(int $paidAdmissions): int {
+    if ($paidAdmissions < LOYALTY_VISITS_PER_CARD) {
+        throw new InvalidArgumentException('Each visit needs at least one paid admission');
+    }
+    return intdiv($paidAdmissions + intdiv(LOYALTY_VISITS_PER_CARD, 2), LOYALTY_VISITS_PER_CARD);
+}
+
+function loyalty_ledger_rows($handle): array {
+    rewind($handle);
+    $rows = [];
+    while (($line = fgets($handle)) !== false) {
+        $row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($row) || !isset($row['kind'], $row['member_id'])) {
+            throw new RuntimeException('Invalid loyalty record');
+        }
+        $rows[] = $row;
+    }
+    if (!feof($handle)) throw new RuntimeException('Cannot read loyalty ledger');
+    return $rows;
+}
+
+/**
+ * The group leader makes one self-reported, paid-admissions check-in per gig.
+ * A whole six-gig cycle is awarded in the SAME locked append as visit six.
+ * Guest counts are reviewed, not blocked, when unusually high.
+ */
+function loyalty_checkin(string $memberId, string $eventId, int $paidAdmissions, DateTimeImmutable $at): array {
+    if ($paidAdmissions < 1 || $paidAdmissions > 100) {
+        throw new InvalidArgumentException('Invalid paid admissions');
+    }
+    if (!loyalty_member_exists($memberId)) throw new DomainException('Unknown member');
+    loyalty_event_for_checkin($eventId, $at);
+    $path = loyalty_path('ledger.jsonl');
+    if (is_link($path)) throw new RuntimeException('Unsafe ledger');
+    $old = umask(0077);
+    try { $handle = fopen($path, 'c+b'); } finally { umask($old); }
+    if ($handle === false) throw new RuntimeException('Ledger unavailable');
+    try {
+        if (!chmod($path, 0600) || !flock($handle, LOCK_EX)) throw new RuntimeException('Ledger unavailable');
+        $rows = loyalty_ledger_rows($handle);
+        $visits = [];
+        foreach ($rows as $row) {
+            if ($row['kind'] !== 'checkin' || $row['member_id'] !== $memberId) continue;
+            if (($row['event_id'] ?? null) === $eventId) throw new DomainException('Already checked in to this gig');
+            $visits[] = $row;
+        }
+        $number = count($visits);
+        $cycle = intdiv($number, LOYALTY_VISITS_PER_CARD) + 1;
+        $position = $number % LOYALTY_VISITS_PER_CARD + 1;
+        $prior = array_slice($visits, -5);
+        $priorCounts = array_map(static fn(array $visit): int => (int)$visit['paid_admissions'], $prior);
+        sort($priorCounts, SORT_NUMERIC);
+        $median = count($priorCounts) ? $priorCounts[intdiv(count($priorCounts), 2)] : 0;
+        $review = $paidAdmissions >= 10 ||
+            ($median > 0 && $paidAdmissions >= 2 * $median && $paidAdmissions - $median >= 4);
+        $entry = [
+            'kind' => 'checkin',
+            'id' => bin2hex(random_bytes(16)),
+            'member_id' => $memberId,
+            'event_id' => $eventId,
+            'paid_admissions' => $paidAdmissions,
+            'cycle' => $cycle,
+            'cycle_visit' => $position,
+            'review_flag' => $review,
+            'recorded_at' => $at->format(DATE_ATOM),
+        ];
+        $newRows = [$entry];
+        $reward = null;
+        if ($position === LOYALTY_VISITS_PER_CARD) {
+            $cycleRows = array_slice($visits, -5);
+            $sum = $paidAdmissions;
+            foreach ($cycleRows as $row) $sum += (int)$row['paid_admissions'];
+            $reward = [
+                'kind' => 'reward_issued',
+                'id' => bin2hex(random_bytes(16)),
+                'member_id' => $memberId,
+                'type' => 'lucky_seven',
+                'quantity' => loyalty_ticket_quantity($sum),
+                'paid_admissions_in_cycle' => $sum,
+                'cycle' => $cycle,
+                'issued_at' => $at->format(DATE_ATOM),
+                'expires_at' => null,
+                'eligible_event_id' => null,
+            ];
+            $newRows[] = $reward;
+        }
+        $payload = '';
+        foreach ($newRows as $row) $payload .= json_encode($row, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)."\n";
+        fseek($handle, 0, SEEK_END);
+        $offset = ftell($handle);
+        if ($offset === false) throw new RuntimeException('Cannot append loyalty record');
+        $written = fwrite($handle, $payload);
+        if ($written !== strlen($payload) || !fflush($handle)) {
+            ftruncate($handle, $offset);
+            fflush($handle);
+            throw new RuntimeException('Unable to save check-in');
+        }
+        return ['checkin' => $entry, 'reward' => $reward, 'visits_on_card' => $position];
+    } finally {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+}
+
+/** Read model for the future passwordless member card and admin audit screen. */
+function loyalty_card(string $memberId): array {
+    if (!loyalty_member_exists($memberId)) throw new DomainException('Unknown member');
+    $path = loyalty_path('ledger.jsonl');
+    if (!file_exists($path)) $rows = [];
+    else {
+        if (is_link($path)) throw new RuntimeException('Unsafe ledger');
+        $handle = fopen($path, 'rb');
+        if ($handle === false) throw new RuntimeException('Ledger unavailable');
+        try {
+            if (!flock($handle, LOCK_SH)) throw new RuntimeException('Ledger unavailable');
+            $rows = loyalty_ledger_rows($handle);
+        } finally {
+            flock($handle, LOCK_UN);
+            fclose($handle);
+        }
+    }
+    $visits = [];
+    $issued = [];
+    foreach ($rows as $row) {
+        if ($row['member_id'] !== $memberId) continue;
+        if ($row['kind'] === 'checkin') $visits[] = $row;
+        if ($row['kind'] === 'reward_issued') $issued[] = $row;
+    }
+    $remaining = array_slice($visits, intdiv(count($visits), LOYALTY_VISITS_PER_CARD) * LOYALTY_VISITS_PER_CARD);
+    return [
+        'total_visits' => count($visits),
+        'current_card_visits' => count($remaining),
+        'current_card_paid_admissions' => array_sum(array_column($remaining, 'paid_admissions')),
+        'current_card' => $remaining,
+        'rewards_issued' => $issued,
+        'review_flags' => count(array_filter($visits, static fn(array $row): bool => ($row['review_flag'] ?? false) === true)),
+    ];
+}
