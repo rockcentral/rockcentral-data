@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "e8eb42500cb4309684c8a755914b7b0becdc5d5b",
-  "request_id": "rewards-signup-punctuation-live-20261203-a",
-  "mode": "deploy"
+  "revision": "7d2a8378eb9963d8c59ea53f22e92d288474dfbf",
+  "request_id": "rewards-surname-check-20261203-a",
+  "mode": "check"
 }
