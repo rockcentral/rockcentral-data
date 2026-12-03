@@ -177,3 +177,16 @@ Engineering:
 - Exact validation: source `4ecc1952bc5bf9d702fc012f6e39e1b82b462c80` `validated` **17:40:56 GMT**, `deployed` **17:41:13 GMT** on Thursday 3 December 2026 through the laptop-independent worker.
 - Public unauthenticated sign-up and QR entry remain available after deploy. **Not yet visually accepted**: the real signed-in six-stamp card, swipe gesture, receipt handover, and actual live data path. The server tests used disposable member/ledger fixtures, not genuine customer rewards.
 
+## Guest sign-up page visual alignment, 3 December 2026
+
+The public registration view now matches the established black-and-yellow physical Reward Pass design instead of reading as a generic promotion. The desktop layout has a concise invitation on the left and a bordered, high-contrast sign-up card on the right. The invitation includes a scaled down **empty** pass preview with a punched slot, a yellow Bebas Neue title, a `0 / 6 gigs` counter, six RockCentral spoke-style stamp slots, and ticket-edge notches. It is a decorative preview, **not** a logged-in member balance.
+
+The sign-up card has the same yellow title panel, restrained founder's Christmas gift callout, and a notched yellow **Get my free Reward Pass** button. Returning members have a streamlined sign-in panel below. On mobile the layout stacks with reduced headline sizes, a compact preview, an easy-to-use form and a full-width returning-member email button. The guest page continues to use the existing main RockCentral menu.
+
+No authentication, email, QR, check-in, redemption, reward or data-store code paths were changed in this release. The original fields, mandatory first name/email, optional unchecked marketing opt-in, spam-protection field, consent details, CSRF and sign-in entry remain intact. The gift remains the promised Christmas gift, not a draw or a discount.
+
+- Changed files: `rewards/index.php` guest-markup only and `rewards/assets/rewards.css` scoped responsive guest styles.
+- Exact production code revision: `287ef922190c36ee1a711586e2e42e0c54a43d69`.
+- Server status: `validated` 17:48:05 GMT; `deployed` 17:48:20 GMT, Thursday 3 December 2026.
+- Confirmed the live public page shows the revised hero text, pass preview, registration heading, founding-member gift and returning-member sign-in. The server validation covered the existing PHP/regression suite. A signed-in session was not used for this visual verification and a human mobile design review remains desirable.
+
