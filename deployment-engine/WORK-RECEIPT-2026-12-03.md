@@ -33,6 +33,7 @@
 
 ## Remaining steps
 
+- GitHub settings page was opened on RockCentral-2, and the private webhook secret was successfully copied to the local clipboard. **Still confirm that the webhook was saved**. The secret was not printed to chat.
 - Configure a GitHub push webhook on **rockcentral/rockcentral-data** using the private secret and URL `https://rockcentralpromotions.com/rc-ops/hook.php`
 - Verify real GitHub `ping` delivery and a subsequent `ops-control` check-only push
 - Reconfirm idempotency and wrong-ref handling with **real GitHub deliveries** once the webhook is configured
