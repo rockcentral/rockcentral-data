@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "0b95b98d5f7d4121713589093860087ca7209a3b",
-  "request_id": "rewards-lucky-seven-pilot-live-20261203",
-  "mode": "deploy"
+  "revision": "19adcf763395454724bdab0093236a7f7a96be72",
+  "request_id": "rewards-marketing-refresh-check-20261203-a",
+  "mode": "check"
 }
