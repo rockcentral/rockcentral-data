@@ -428,9 +428,13 @@ function loyalty_card(string $memberId): array {
         if ($row['kind'] === 'checkin') $visits[] = $row;
         if ($row['kind'] === 'reward_issued') $issued[] = $row;
     }
-    $remaining = array_slice($visits, intdiv(count($visits), LOYALTY_VISITS_PER_CARD) * LOYALTY_VISITS_PER_CARD);
+    // A completed pass stays fully stamped until the next distinct gig.
+    // Visit 7 then opens the next pass with its first stamp, without altering issued rewards.
+    $totalVisits = count($visits);
+    $shownVisits = $totalVisits === 0 ? 0 : (($totalVisits - 1) % LOYALTY_VISITS_PER_CARD) + 1;
+    $remaining = $shownVisits ? array_slice($visits, -$shownVisits) : [];
     return [
-        'total_visits' => count($visits),
+        'total_visits' => $totalVisits,
         'current_card_visits' => count($remaining),
         'current_card_paid_admissions' => array_sum(array_column($remaining, 'paid_admissions')),
         'current_card' => $remaining,
