@@ -124,3 +124,10 @@ The approved customer-facing name is now **Reward Pass**, as part of RockCentral
 The previously approved physical-pass treatment is restored as lightweight, decorative inline SVG metal clip, woven CSS lanyard and a punched slot in the top of the ticket-style border. It does not add an image asset, permission, network request, app dependency, clickable control or loading delay. It is decorative and hidden from accessibility APIs. Spoke-pattern stamps, ticket-shaped upcoming-gigs link, group paid-admissions records, reduced-motion support and mobile layout remain.
 
 Release acceptance: server syntax/tests must pass. Verify public registration and QR endpoints remain available after deploy. The signed-in pass's visual fit on a real phone must be confirmed in the user's authenticated browser session, not inferred from the mock-up. Do not claim that unverified visual acceptance is complete.
+
+## Reward Pass naming and lanyard live deployment receipt
+
+- Source revision `e7c294b3675cb37a42ec25cc156275dcfb2f6124` passed the independent server-side `check` at **17:18:49 GMT on 3 December 2026**.
+- Same revision reported **deployed** at **17:19:00 GMT** using the laptop-independent deployment worker.
+- External public verification returned `RockCentral Rewards | Reward Pass` and updated member-facing promotional copy on both `/rewards/` and the universal QR destination `/rewards/?checkin=1`.
+- User authentication, real check-in and payment counts were not touched in this release. The private member-only card's final lanyard dimensions and visibility still require visual review by a signed-in user.
