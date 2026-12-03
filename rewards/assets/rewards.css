@@ -257,7 +257,7 @@ button:active,.button:active{transform:translateY(0)}
 .has-member-card .member-head{align-items:flex-start;margin-bottom:21px}
 .has-member-card .member-head .eyebrow{font-size:14px;color:var(--yellow);letter-spacing:0}
 .has-member-card .member-head h1{
-  font:800 clamp(29px,4.5vw,49px)/1.14 var(--font);
+  font:800 clamp(28px,3.9vw,44px)/1.14 var(--font);
   letter-spacing:-.055em;text-transform:none;margin:8px 0 7px;overflow-wrap:anywhere;
 }
 .has-member-card .member-head p{font-size:14px;line-height:1.45;max-width:420px}
@@ -299,7 +299,7 @@ button:active,.button:active{transform:translateY(0)}
   display:inline-flex;align-items:center;min-width:0;flex:none;margin:0;
   padding:10px clamp(12px,2.4vw,24px) 8px;
   background:var(--yellow);color:#080808;
-  font:400 clamp(36px,6.4vw,74px)/.94 var(--display);
+  font:400 clamp(42px,7.2vw,82px)/.94 var(--display);
   letter-spacing:0;text-transform:none;white-space:nowrap;
   border-radius:2px;
 }
@@ -315,12 +315,12 @@ button:active,.button:active{transform:translateY(0)}
   letter-spacing:-.03em;color:#fff;margin:12px 0 7px;
 }
 .loyalty-card p.card-subtitle{
-  max-width:100%;margin:0 0 29px;color:#d3d3d3;
+  max-width:100%;margin:0 0 17px;color:#d3d3d3;
   font-size:clamp(12px,1.7vw,16px);line-height:1.5;
 }
 .loyalty-card .stamp-caption{
   position:relative;display:flex;align-items:center;justify-content:center;
-  height:33px;margin:0 0 20px;text-align:center;
+  height:33px;margin:0 0 12px;text-align:center;
   font:700 clamp(14px,2.1vw,21px)/33px var(--font);color:#f5f5f5;
 }
 .loyalty-card .stamp-caption::before,.loyalty-card .stamp-caption::after{
@@ -345,7 +345,7 @@ button:active,.button:active{transform:translateY(0)}
 @keyframes rc-pass-label{from{opacity:0}to{opacity:1}}
 .loyalty-card .stamps{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
-  align-items:center;gap:clamp(4px,1.25vw,12px);margin:0 0 30px;
+  align-items:center;gap:clamp(4px,1.25vw,12px);margin:0 0 19px;
 }
 .loyalty-card .stamp{
   width:100%;max-width:115px;min-height:0;aspect-ratio:1;
@@ -378,7 +378,7 @@ button:active,.button:active{transform:translateY(0)}
 }
 .loyalty-card .card-bottom{
   display:flex;align-items:center;justify-content:space-between;
-  gap:13px;padding:21px 0 4px;margin:0;border-top:1px solid #595959;
+  gap:13px;padding:17px 0 4px;margin:0;border-top:1px solid #595959;
   line-height:1.35;
 }
 .loyalty-card .card-bottom strong{font-size:clamp(11px,1.45vw,15px);color:#f0f0f0}
@@ -416,30 +416,30 @@ button:active,.button:active{transform:translateY(0)}
  .has-member-card .brand-wordmark small{font-size:15px}
  .has-member-card .mobile-nav>summary{font-size:13px;min-height:42px;padding:8px 11px}
  .has-member-card .main-content{padding-top:23px}
- .has-member-card .member-head{margin-bottom:18px}
+ .has-member-card .member-head{margin-bottom:14px}
  .has-member-card .member-head .eyebrow{font-size:12px}
- .has-member-card .member-head h1{font-size:clamp(27px,8vw,35px);margin:7px 0 6px}
+ .has-member-card .member-head h1{font-size:clamp(26px,7.9vw,32px);margin:7px 0 6px}
  .has-member-card .member-head p{font-size:12px}
  .has-member-card .logout button.signout-link{font-size:11px}
  .loyalty-card{border-radius:17px;padding:22px 18px 23px}
  .loyalty-card .pass-identity{font-size:13px;margin-bottom:16px}
  .loyalty-card .card-top{gap:7px;margin-bottom:15px}
- .loyalty-card h2{font-size:clamp(34px,9vw,45px);padding:8px 11px 6px}
+ .loyalty-card h2{font-size:clamp(40px,11.4vw,50px);padding:8px 11px 6px}
  .loyalty-card .stamp-counter{font-size:clamp(10px,2.75vw,13px);padding:8px 10px;border-width:1.5px}
  .loyalty-card p.card-progress{font-size:clamp(18px,5.1vw,22px);margin:9px 0 5px}
- .loyalty-card p.card-subtitle{font-size:12px;margin-bottom:22px}
- .loyalty-card .stamp-caption{font-size:14px;height:30px;line-height:30px;margin-bottom:14px}
+ .loyalty-card p.card-subtitle{font-size:12px;margin-bottom:12px}
+ .loyalty-card .stamp-caption{font-size:14px;height:30px;line-height:30px;margin-bottom:10px}
  .loyalty-card .stamp-caption span{height:30px;line-height:30px}
  .loyalty-card .stamp-caption::before{margin-right:11px}
  .loyalty-card .stamp-caption::after{margin-left:11px}
- .loyalty-card .stamps{gap:4px;margin-bottom:24px}
+ .loyalty-card .stamps{gap:4px;margin-bottom:16px}
  .loyalty-card .stamp{border-width:1.5px;box-shadow:inset 0 0 0 2px #1b1b1b,inset 0 0 0 3px #686868}
  .loyalty-card .stamp>span{font-size:clamp(17px,5vw,25px)}
  .loyalty-card .stamp.stamped strong{font-size:clamp(14px,4.1vw,21px)}
  .loyalty-card .stamp.stamped small{font-size:clamp(7px,2vw,9px)}
- .loyalty-card .card-bottom{gap:8px;padding-top:16px}
+ .loyalty-card .card-bottom{gap:8px;padding-top:12px}
  .loyalty-card .card-bottom strong,.loyalty-card .card-bottom span{font-size:11px}
- .loyalty-card .card-action{margin-top:20px;padding-top:20px}
+ .loyalty-card .card-action{margin-top:18px;padding-top:18px}
  .loyalty-card a.ticket-link{min-height:52px;font-size:15px;padding:12px 23px}
  .loyalty-card::before,.loyalty-card::after{width:22px;height:22px}
  .loyalty-card::before{left:-13px}
@@ -447,7 +447,7 @@ button:active,.button:active{transform:translateY(0)}
 }
 @media(max-width:370px){
  .loyalty-card{padding-inline:13px}
- .loyalty-card h2{font-size:clamp(30px,8.5vw,35px);padding:7px 9px 5px}
+ .loyalty-card h2{font-size:clamp(35px,11.4vw,42px);padding:7px 9px 5px}
  .loyalty-card .stamp-counter{font-size:10px;padding:7px 8px}
  .loyalty-card .stamp.stamped small{font-size:7px}
 }
@@ -468,11 +468,11 @@ button:active,.button:active{transform:translateY(0)}
 .reward-pass-display .pass-lanyard{
   position:absolute;z-index:4;pointer-events:none;
   top:0;left:50%;transform:translateX(-50%);
-  width:64px;height:94px;
+  width:48px;height:70px;
   filter:drop-shadow(1px 3px 3px rgba(0,0,0,.65));
 }
 .pass-lanyard .pass-webbing{
-  position:absolute;left:20px;top:-9px;width:24px;height:42px;
+  position:absolute;left:15px;top:-9px;width:18px;height:32px;
   border:1px solid #4d4d49;border-radius:2px;
   background:
     repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.045) 3px 4px,transparent 4px 7px),
@@ -482,12 +482,12 @@ button:active,.button:active{transform:translateY(0)}
   transform:none;
 }
 .pass-lanyard .pass-hardware{
-  position:absolute;left:0;top:20px;width:64px;height:78px;
+  position:absolute;left:0;top:20px;width:48px;height:55px;
   overflow:visible;transform:none;
 }
 .reward-pass-display .pass-slot{
   display:block;position:absolute;top:12px;left:50%;
-  transform:translateX(-50%);width:64px;height:19px;
+  transform:translateX(-50%);width:40px;height:12px;
   border-radius:999px;border:1px solid #777;
   background:#070707;
   box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.14);
@@ -497,10 +497,10 @@ button:active,.button:active{transform:translateY(0)}
 @media(max-width:550px){
   .reward-pass-display{padding-top:36px}
   .reward-pass-display .loyalty-card{padding-top:45px}
-  .reward-pass-display .pass-lanyard{height:82px}
-  .pass-lanyard .pass-webbing{top:-16px;height:42px}
-  .pass-lanyard .pass-hardware{top:10px;width:61px;height:75px;left:2px}
-  .reward-pass-display .pass-slot{width:55px;height:16px;top:10px}
+  .reward-pass-display .pass-lanyard{height:70px}
+  .pass-lanyard .pass-webbing{top:-12px;height:32px}
+  .pass-lanyard .pass-hardware{top:12px;width:48px;height:55px;left:0}
+  .reward-pass-display .pass-slot{width:38px;height:12px;top:10px}
 }
 @media(prefers-reduced-motion:reduce){
   .reward-pass-display .pass-lanyard{animation:none}
