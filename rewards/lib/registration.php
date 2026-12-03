@@ -331,6 +331,11 @@ function rewards_open_gigs(DateTimeImmutable $at): array {
     return $open;
 }
 
+/** The permanent QR uses /rewards/. During an eligible gig it must offer check-in directly. */
+function rewards_should_show_checkin(bool $fromScan,array $openGigs): bool {
+    return $fromScan || $openGigs!==[];
+}
+
 /** Half-up rounding means 9 admissions over 6 visits earns 2 free tickets. */
 function loyalty_ticket_quantity(int $paidAdmissions): int {
     if ($paidAdmissions < LOYALTY_VISITS_PER_CARD) {
