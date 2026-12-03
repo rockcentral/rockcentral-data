@@ -88,6 +88,7 @@ Additional signed acceptance scenarios, all CLI-only:
     /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA wrong-ref
     /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA wrong-repo
     /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA ping
+    /usr/bin/php ~/rockcentral-ops/engine/simulate-hook.php THE_SHA form
 
 File publishing and rollback acceptance uses a **disposable** temporary public_html tree and does not touch the live site:
 
@@ -115,6 +116,10 @@ Before overwriting each changed file, the worker copies its previous content to 
 Manual rollback: identify the specific private release snapshot, verify its files, then restore only those exact files to public_html/rewards/, keeping the current state as another snapshot first. Record the rollback result in the work receipt.
 
 ## Security and operational limits
+
+The GitHub push webhook accepts either `application/json` or GitHub's `application/x-www-form-urlencoded` encoding. In both cases, verify HMAC SHA-256 against the exact unmodified raw HTTP request body **before** parsing anything. For form encoding, decode the `payload` value as JSON after HMAC validation. This was added after actual GitHub webhooks returned 503 due to a JSON syntax error in the initial parser.
+
+The public hook writes a bounded last-delivery state to `~/rockcentral-ops/engine/last-delivery.json`. Exceptions are recorded only in private `last-hook-error.log`; neither includes the signed request body or secret. When troubleshooting, compare these with the immutable processed queue receipt and public status. Never expose the private diagnostic files through HTTP.
 
 The webhook shared secret and control files stay outside all public web roots. The public status endpoint exposes only project, state, time, revision prefix and mode. Public hook accepts POST only. All executable commands are fixed argv arrays. The allowlisted repository and branch are hardcoded.
 
