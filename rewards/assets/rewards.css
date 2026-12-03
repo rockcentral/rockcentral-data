@@ -302,6 +302,14 @@ button:active,.button:active{transform:translateY(0)}
   max-width:100%;font:800 clamp(19px,2.8vw,31px)/1.27 var(--font);
   letter-spacing:-.03em;color:#fff;margin:12px 0 7px;
 }
+.loyalty-card.pass-complete p.card-progress{
+  color:var(--yellow);
+  animation:rc-pass-earned .5s cubic-bezier(.22,1,.36,1) 2.3s both;
+}
+@keyframes rc-pass-earned{
+  from{opacity:0;transform:translateY(7px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
 .loyalty-card p.card-subtitle{
   max-width:100%;margin:0 0 17px;color:#d3d3d3;
   font-size:clamp(12px,1.7vw,16px);line-height:1.5;
@@ -431,6 +439,7 @@ button:active,.button:active{transform:translateY(0)}
 }
 @media(prefers-reduced-motion:reduce){
  .loyalty-card .stamp,.loyalty-card{animation:none!important;opacity:1!important;transform:none!important}
+ .loyalty-card.pass-complete p.card-progress{animation:none!important;opacity:1!important;transform:none!important}
  .loyalty-card .ticket-link{transition:none!important;transform:none!important}
 }
 
