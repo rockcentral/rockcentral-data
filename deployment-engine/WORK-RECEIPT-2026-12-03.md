@@ -1,7 +1,7 @@
 # RockCentral Ops work receipt
 
 **Date:** Thursday 3 December 2026
-**State:** Real GitHub check-only webhook VERIFIED; production deployment and laptop-off acceptance remain outstanding
+**State:** LAPTOP-OFF CHECK AND FIRST PRODUCTION RELEASE VERIFIED; ongoing per-project hardening remains
 **Scope:** RockCentral Rewards only
 
 ## Completed
@@ -39,11 +39,24 @@
 
 
 
+## First laptop-off production release
+
+The user confirmed that RockCentral-2 laptop was physically switched off, then asked to add the RockCentral homepage menu to Rewards. No Remote Desktop Commander, SSH, Docker, StackCP scheduled tasks or GitHub Actions were used for the change or verification.
+
+- Updated `rewards/index.php` to show the homepage navigation links for Upcoming Shows, Locations, For Venues and Find Tickets. Added a native `details/summary` menu for narrower screens without JavaScript. Added responsive styling to `rewards/assets/rewards.css`. Customer registration logic and private records were not changed
+- Reviewed the live homepage navigation to match actual destinations: `/#shows`, `/#locations`, `/venues/`, and `/#shows` for tickets
+- New source revision: `89c64ebb5412c6db117f788c434a260f70918090`
+- A check-only request on `ops-control` commit `75a0202675fb67e920400025d0b36517b0411bd3` automatically ran the server tests, returning `validated` at **2026-12-03 15:14:37 UTC**
+- With the user's explicit instruction to make the live change, a production request on `ops-control` commit `2050dcaac6666b3d70f9987fa8570cac5ee44d4d` deployed the exact validated revision. Public status reported **deployed** at **2026-12-03 15:15:00 UTC** (revision prefix `89c64ebb5412`, mode `deploy`)
+- Independently fetched the live Rewards page, confirmed the RockCentral desktop nav links and the original registration form fields remained present. The mobile menu markup is in the deployed source but its expanded behaviour has not been visually tested on a narrow device
+- The worker is configured to keep private prior-file snapshots and roll back partial failures. Its snapshot for this specific production run has **not** been inspected directly because the test deliberately avoided SSH and the switched-off laptop. Disposable rollback tests previously passed
+- GitHub and public HTTPS were sufficient to take a request from chat through validation and **live production**. This satisfies the laptop-off deployment goal for Rewards. Other products are not yet wired into the worker
+
 ## Remaining steps
 
 - Optional: review GitHub Recent Deliveries and verify ping delivery and branch filtering in GitHub's own UI. Simulated signed negative cases already passed
 - Obtain explicit approval for an exact production release before changing `mode` to `deploy`
-- Prove a request succeeds with the laptop physically powered off. GitHub-triggered independent check-only request has already passed, but this separate physical-off acceptance remains outstanding
+- Laptop-off acceptance completed by user-reported powered-off run and published Rewards menu. A future follow-up should verify a private production backup snapshot and mobile-menu usability
 - After passing those checks, add narrowly scoped contracts for Backstage and performer sites; LearningSetlist needs separate database safeguards
 
 ## One-time webhook setup
