@@ -140,11 +140,11 @@ if ($member) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <title>RockCentral Rewards | Lucky Seven</title>
 <meta name="description" content="Join RockCentral Rewards, check in to comedy nights and see your Lucky Seven loyalty card.">
 <style nonce="<?=esc($styleNonce)?>"><?= $cssContent ?></style></head>
-<body>
+<body class="<?= $member && $card ? 'has-member-card' : '' ?>">
 <header class="site-header"><div class="header-inner shell">
 <a class="brand" href="/" aria-label="RockCentral Promotions home"><img src="/assets/rockcentral-logox.png?v=3" alt="RockCentral emblem"><span class="brand-wordmark" aria-hidden="true"><strong>ROCK<span>CENTRAL</span></strong><small>PROMOTIONS</small></span></a>
 <nav class="site-nav" aria-label="RockCentral navigation"><a href="/#shows">UPCOMING SHOWS</a><a href="/#locations">LOCATIONS</a><a href="/venues/">FOR VENUES</a><a class="nav-tickets" href="/#shows">FIND TICKETS</a></nav>
@@ -157,11 +157,28 @@ if ($member) {
 <?php if ($member && $card): ?>
 <div class="member-head">
   <div><span class="eyebrow">RockCentral Rewards</span><h1>Hi, <?=esc((string)$member['first_name'])?></h1><p>Your next free night is getting closer</p></div>
-  <form method="post" class="logout"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>"><button type="submit" class="quiet">Sign out</button></form>
+  <form method="post" class="logout"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>"><button type="submit" class="quiet signout-link">Sign out</button></form>
 </div>
 <section class="loyalty-card" aria-labelledby="lucky-title">
-  <div class="card-top"><div><span class="eyebrow">Your loyalty card</span><h2 id="lucky-title">Lucky Seven</h2></div><div class="stamp-counter"><?=esc((string)$card['current_card_visits'])?> / 6 gigs</div></div>
-  <p>Six comedy nights. Free tickets for your seventh.</p>
+  <?php
+    $visits=(int)$card['current_card_visits'];
+    $progressMessage=match ($visits) {
+      0 => $card['rewards_issued'] ? 'Ready for another round?' : 'Your first stamp awaits',
+      1 => 'First stamp collected',
+      2 => 'You\'re on your way',
+      3 => 'Halfway to free tickets',
+      4 => 'Just two more gigs',
+      5 => 'Just one more gig',
+      default => 'Your free tickets are close',
+    };
+  ?>
+  <div class="pass-identity">RockCentral Rewards</div>
+  <div class="card-top">
+    <h2 id="lucky-title"><span>Lucky Seven</span></h2>
+    <div class="stamp-counter" aria-label="<?=esc((string)$visits)?> of six gigs completed"><?=esc((string)$visits)?> / 6 gigs</div>
+  </div>
+  <p class="card-progress"><?=esc($progressMessage)?></p>
+  <p class="card-subtitle">Six comedy nights. Free tickets for your seventh.</p>
   <div class="stamp-caption" aria-label="Your stamps">
     <span class="soundcheck" aria-hidden="true">Check one, two...</span>
     <span class="ready" aria-hidden="true">Your stamps</span>
@@ -175,6 +192,9 @@ if ($member) {
   <?php endfor; ?>
   </div>
   <div class="card-bottom"><strong><?=esc((string)$card['current_card_paid_admissions'])?> paid tickets counted</strong><span>One stamp per gig</span></div>
+  <?php if (!$checkinRequested || !$gigs): ?>
+    <div class="card-action"><a class="ticket-link" href="/#shows">See upcoming gigs</a></div>
+  <?php endif; ?>
 </section>
 
 <?php if ($card['rewards_issued']): ?>
