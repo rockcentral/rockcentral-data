@@ -116,3 +116,11 @@ Acceptance: the live sign-in and QR routes should remain intact. Verify the mobi
 - Independently fetched both the ordinary public `/rewards/` and QR entry `/rewards/?checkin=1` after the release. Both served the normal registration and returning-member experience.
 - The protected member card itself cannot be independently visually inspected without a member's active verified session. The on-device visual review of the ticket frame, stamp sizing, typography and ticket-shaped gigs link is therefore awaiting Anthony's review; do not claim this was visually accepted already.
 - No registration, sign-in, QR, private storage, check-in or reward-calculation code was changed in this release. CSS and member-facing HTML only.
+
+## Customer naming update and backstage lanyard, 3 December 2026
+
+The approved customer-facing name is now **Reward Pass**, as part of RockCentral Rewards. **Lucky Seven was a working title and must not appear in public headings, confirmation messages, email marketing, or the pass itself.** The underlying six-attendance / seventh-night reward calculation is unchanged. The pass interior reads “RockCentral Promotions” above a prominent “Reward Pass” title; the member greeting still identifies the programme as RockCentral Rewards.
+
+The previously approved physical-pass treatment is restored as lightweight, decorative inline SVG metal clip, woven CSS lanyard and a punched slot in the top of the ticket-style border. It does not add an image asset, permission, network request, app dependency, clickable control or loading delay. It is decorative and hidden from accessibility APIs. Spoke-pattern stamps, ticket-shaped upcoming-gigs link, group paid-admissions records, reduced-motion support and mobile layout remain.
+
+Release acceptance: server syntax/tests must pass. Verify public registration and QR endpoints remain available after deploy. The signed-in pass's visual fit on a real phone must be confirmed in the user's authenticated browser session, not inferred from the mock-up. Do not claim that unverified visual acceptance is complete.
