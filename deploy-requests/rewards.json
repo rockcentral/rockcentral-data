@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "28f4b1b158e0c3662dba2115b0a689f4eb1964a0",
-  "request_id": "rewards-motion-polish-live-20261203-a",
-  "mode": "deploy"
+  "revision": "4b3f470da66104311ce0f7e4376037c103381f04",
+  "request_id": "rewards-ticket-card-check-20261203-a",
+  "mode": "check"
 }
