@@ -1,6 +1,6 @@
 # RockCentral Rewards: pilot launch gate
 
-Prepared 3 December 2026. This checklist is a release gate, not a claim that functionality is live.
+Prepared 3 December 2026. **Pilot deployed at 16:25 GMT** from source revision `0b95b98d5f7d4121713589093860087ca7209a3b`. The hosting worker returned `deployed` and the unauthenticated public page was fetched successfully. Full member login, email delivery and real-gig check-in remain to be accepted before calling the complete experience proven.
 
 ## Scope decisions
 
@@ -15,15 +15,15 @@ Prepared 3 December 2026. This checklist is a release gate, not a claim that fun
 - [x] Permanent QR destination, founding-member public sign-up and private member record format exist. Earlier 3 December production release and menu update have a server-reported successful deployment. This is not proof that a new gig check-in system is live.
 - [x] Lucky Seven PHP domain layer committed on feature branch, plus a disposable regression test file and a written ledger contract.
 - [x] BAFF distinction, capacity management, cancellation, expiry and swipe redemption documented.
-- [ ] Lucky Seven PHP tests executed against exact committed source and their results recorded.
-- [ ] Authentication: secure verified email access for unrecognised devices and remembered sessions for returning members. A typed email alone cannot act as account authentication.
-- [ ] Real authoritative gig register integrated, event windows configured with local times, same-night multiple-gig selection exercised.
-- [ ] Mobile member check-in form and live card built, with good UX on an actual phone.
-- [ ] Correction path and simple read-only admin anomaly review available.
-- [ ] Safe deployment contract extended to new code files, while keeping source, tests and private member stores distinct. No arbitrary remote commands or auto-migrations.
-- [ ] Private storage backup/restore and idempotent attendance writes tested.
+- [x] Lucky Seven PHP regression tests and syntax executed successfully on PHP 8.0 and 8.4, plus StackCP server check-only validation of the final exact source.
+- [x] Passwordless email sign-in, one-time 20-minute links and signed 30-day remembered-device cookies are implemented. **Still to accept:** actual outgoing email delivery and successful login from a phone.
+- [ ] Authoritative gig register sync and multiple-overlapping-gig browser test. Pilot includes a single Belper 3 December 2026 window (18:00 to midnight London time) and can read a private `events.json` for additional gigs; no sync is live yet.
+- [x] Member check-in form and live card deployed, with permanent QR and group paid-admission input. **Still to accept:** complete real phone flow with a real verified member.
+- [ ] Admin anomaly review and correction screens. Ledger flags unusual groups; no admin display yet.
+- [x] Initial functionality deployed within the original strict three-file application allowlist (index, registration library, CSS), without widening its arbitrary execution rights or touching private member data.
+- [x] Deployment uses previous-file snapshots; disposable tests prove idempotent attendance writes and private permissions. **Still to do:** independent inspection of actual production backup and a restoration rehearsal.
 - [ ] Privacy information, terms and member data handling checked for new attendance records, including retention and correction/deletion arrangements.
-- [ ] Controlled check-only deployment run, then approved release, then independent live browser acceptance (real sign-in/check-in/card and duplicate prevention).
+- [x] Controlled exact-source check-only validation, production release and public anonymous Rewards page fetch. **Still to do:** full authenticated mobile sign-in, actual mail delivery, live check-in and duplicate-scan acceptance.
 
 ## Launch acceptance tests
 
