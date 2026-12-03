@@ -2,6 +2,6 @@
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
   "revision": "554d3b57ccb99a7ee43e81c385b17e917948b287",
-  "request_id": "rewards-check-20261203-webhook-diagnostic-b",
+  "request_id": "rewards-check-webhook-503-diagnostic-c",
   "mode": "check"
 }
