@@ -65,9 +65,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             try {
                 $event=loyalty_event_for_checkin($eventId,$now);
                 $record=loyalty_checkin($member['member_id'],$eventId,$amount,$now);
-                $_SESSION['flash']='Checked in to '.$event['name'].'. Your Lucky Seven card has been updated.';
+                $_SESSION['flash']='Checked in to '.$event['name'].'. Your Reward Pass has been updated.';
                 if ($record['reward']) {
-                    $_SESSION['flash']='Lucky Seven complete! You have earned '.$record['reward']['quantity'].' free '.($record['reward']['quantity']===1?'ticket':'tickets').'.';
+                    $_SESSION['flash']='Reward Pass complete! You have earned '.$record['reward']['quantity'].' free '.($record['reward']['quantity']===1?'ticket':'tickets').'.';
                 }
                 go_card();
             } catch (DomainException $e) {
@@ -141,8 +141,8 @@ if ($member) {
 <meta name="theme-color" content="#090909"><link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
-<title>RockCentral Rewards | Lucky Seven</title>
-<meta name="description" content="Join RockCentral Rewards, check in to comedy nights and see your Lucky Seven loyalty card.">
+<title>RockCentral Rewards | Reward Pass</title>
+<meta name="description" content="Join RockCentral Rewards, check in to comedy nights and see your Reward Pass.">
 <style nonce="<?=esc($styleNonce)?>"><?= $cssContent ?></style></head>
 <body class="<?= $member && $card ? 'has-member-card' : '' ?>">
 <header class="site-header"><div class="header-inner shell">
@@ -182,7 +182,7 @@ if ($member) {
       <path d="M32 41 L42 55" stroke="#c9cbc4" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
   </div>
-<section class="loyalty-card" aria-labelledby="lucky-title">
+<section class="loyalty-card" aria-labelledby="pass-title">
   <span class="pass-slot" aria-hidden="true"></span>
   <?php
     $visits=(int)$card['current_card_visits'];
@@ -196,9 +196,9 @@ if ($member) {
       default => 'Your free tickets are close',
     };
   ?>
-  <div class="pass-identity">Your RockCentral Reward Pass</div>
+  <div class="pass-identity">RockCentral Promotions</div>
   <div class="card-top">
-    <h2 id="lucky-title"><span>Lucky Seven</span></h2>
+    <h2 id="pass-title"><span>Reward Pass</span></h2>
     <div class="stamp-counter" aria-label="<?=esc((string)$visits)?> of six gigs completed"><?=esc((string)$visits)?> / 6 gigs</div>
   </div>
   <p class="card-progress"><?=esc($progressMessage)?></p>
@@ -269,7 +269,7 @@ if ($member) {
 <span class="eyebrow">RockCentral Rewards</span>
 <h1>More laughs<br><span class="yellow">More rewards</span></h1>
 <p class="lead">Six comedy nights. Free tickets for your seventh.</p>
-<p>Love live comedy? Join free, collect your Lucky Seven stamps and make your next night out even better.</p>
+<p>Love live comedy? Join free, collect stamps on your Reward Pass and make your next night out even better.</p>
 <div class="perk-row" aria-label="Member benefits"><span>Free tickets</span><span>Special treats</span><span>No app needed</span></div>
 </section>
 <div class="signup">
