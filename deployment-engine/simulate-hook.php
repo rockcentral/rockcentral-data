@@ -5,21 +5,24 @@ if (PHP_SAPI !== 'cli' || !isset($argv[1]) || !preg_match('/^[a-f0-9]{40}$/D', $
     fwrite(STDERR, "Usage: php simulate-hook.php <ops-control-head-sha>\n");
     exit(2);
 }
+$scenario = $argv[2] ?? 'valid';
+if (!in_array($scenario, ['valid', 'wrong-ref', 'wrong-repo', 'bad-signature', 'ping'], true)) { fwrite(STDERR, "Unknown test scenario\n"); exit(2); }
 $config = require __DIR__ . '/config.php';
 $body = json_encode([
     'after' => $argv[1],
-    'ref' => 'refs/heads/ops-control',
+    'ref' => $scenario === 'wrong-ref' ? 'refs/heads/main' : 'refs/heads/ops-control',
     'deleted' => false,
-    'repository' => ['full_name' => 'rockcentral/rockcentral-data'],
+    'repository' => ['full_name' => $scenario === 'wrong-repo' ? 'rockcentral/other-project' : 'rockcentral/rockcentral-data'],
 ], JSON_THROW_ON_ERROR);
 $signature = 'sha256=' . hash_hmac('sha256', $body, $config['webhook_secret']);
+if ($scenario === 'bad-signature') $signature = 'sha256=' . str_repeat('0', 64);
 $curl = curl_init('https://rockcentralpromotions.com/rc-ops/hook.php');
 curl_setopt_array($curl, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => $body,
     CURLOPT_HTTPHEADER => [
         'Content-Type: application/json',
-        'X-GitHub-Event: push',
+        'X-GitHub-Event: ' . ($scenario === 'ping' ? 'ping' : 'push'),
         'X-Hub-Signature-256: ' . $signature,
     ],
     CURLOPT_RETURNTRANSFER => true,
@@ -30,8 +33,9 @@ $response = curl_exec($curl);
 $http = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 $error = curl_error($curl);
 curl_close($curl);
-if ($http !== 202) {
+$expectedStatus = $scenario === 'bad-signature' ? 401 : ($scenario === 'ping' ? 200 : 202);
+if ($http !== $expectedStatus) {
     fwrite(STDERR, "Hook test failed: HTTP $http " . substr($error, 0, 160) . "\n");
     exit(1);
 }
-echo "Signed hook accepted: HTTP 202\n";
+echo "Hook scenario $scenario accepted: HTTP $http\n";
