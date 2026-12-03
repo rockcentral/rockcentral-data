@@ -319,31 +319,54 @@ if ($member) {
 <a class="button" href="<?= $checkinRequested ? './?checkin=1#signin-title' : './?view=card#signin-title' ?>"><?= $checkinRequested ? 'Request another card link' : 'Get my loyalty card' ?></a></section>
 
 <?php else: ?>
-<div class="layout">
-<section class="hero">
-<span class="eyebrow">RockCentral Rewards</span>
-<h1>More laughs<br><span class="yellow">More rewards</span></h1>
-<p class="lead">Six comedy nights. Free tickets for your seventh.</p>
-<p>Love live comedy? Join free, collect stamps on your Reward Pass and make your next night out even better.</p>
-<div class="perk-row" aria-label="Member benefits"><span>Free tickets</span><span>Special treats</span><span>No app needed</span></div>
+<div class="layout signup-layout">
+<section class="hero signup-hero" aria-labelledby="signup-heading">
+  <span class="eyebrow">RockCentral Rewards</span>
+  <h1 id="signup-heading">Six comedy nights.<br><span class="yellow">Free tickets.</span></h1>
+  <p class="lead">Every gig gets you closer to your next free night out.</p>
+  <p>Join for free, collect a stamp whenever you come to a RockCentral show, and earn free tickets for your seventh.</p>
+  <div class="signup-pass-preview" aria-label="Preview of your digital Reward Pass with six empty stamp spaces">
+    <span class="signup-preview-slot" aria-hidden="true"></span>
+    <div class="signup-preview-identity">RockCentral Promotions</div>
+    <div class="signup-preview-top">
+      <strong>Reward Pass</strong>
+      <span>0 / 6 gigs</span>
+    </div>
+    <div class="signup-preview-stamps" aria-hidden="true">
+      <?php for ($preview=1;$preview<=6;$preview++): ?>
+      <span class="signup-preview-stamp"><?=$preview?></span>
+      <?php endfor; ?>
+    </div>
+    <p>All your stamps. One handy place.</p>
+  </div>
 </section>
-<div class="signup">
-<div class="gift"><span class="gift-tag">Founding member gift</span><h2>A little extra for joining</h2><p>Sign up now and we'll send you a special Christmas gift.</p></div>
-<form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>">
-<input type="hidden" name="action" value="register"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
-<label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
-<label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
-<div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-<label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, I'd like comedy news, offers and member treats by email. I can unsubscribe any time.</span></label>
-<button type="submit">Join for free</button><p class="fine">It's free. No app to download.</p>
-<details><summary>How we use your information</summary><p>RockCentral Promotions uses your name and email to administer your membership, send a secure sign-in link, deliver your founding-member gift and record loyalty visits, reported paid admissions and earned rewards. Marketing is optional and separate. To access, correct or delete your details or change marketing preferences, contact <a href="mailto:bookings@rockcentralpromotions.com">bookings@rockcentralpromotions.com</a>.</p></details>
-</form>
-</div></div>
+<section class="signup" aria-labelledby="signup-title">
+  <div class="signup-top">
+    <span class="eyebrow">Your pass starts here</span>
+    <h2 id="signup-title">Get your Reward Pass</h2>
+    <p>Just your first name and email. Nothing to download.</p>
+  </div>
+  <div class="gift">
+    <strong>Founding member Christmas gift</strong>
+    <p>Sign up now and we'll send you a little something extra for Christmas.</p>
+  </div>
+  <form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>">
+    <input type="hidden" name="action" value="register"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
+    <label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="120" required value="<?=esc($name)?>">
+    <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required value="<?=esc($email)?>">
+    <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <label class="choice"><input type="checkbox" name="marketing" value="1" <?=$consent?'checked':''?>><span>Yes, I'd like comedy news, offers and member treats by email. I can unsubscribe any time.</span></label>
+    <button type="submit">Get my free Reward Pass</button>
+    <p class="fine">Free to join. No app to install.</p>
+    <details><summary>How we use your information</summary><p>RockCentral Promotions uses your name and email to administer your membership, send a secure sign-in link, deliver your founding-member gift and record loyalty visits, reported paid admissions and earned rewards. Marketing is optional and separate. To access, correct or delete your details or change marketing preferences, contact <a href="mailto:bookings@rockcentralpromotions.com">bookings@rockcentralpromotions.com</a>.</p></details>
+  </form>
+</section>
+</div>
 <?php endif; ?>
 
 <?php if (!$member): ?>
 <section class="signin" aria-labelledby="signin-title">
-<h2 id="signin-title">Already a member?</h2><p>Want to see your stamps? Enter your email and we'll send you a link to your card.</p>
+<div class="signin-intro"><h2 id="signin-title">Already got a pass?</h2><p>Pick up where you left off. We'll email you a link to your stamps.</p></div>
 <form method="post" action="<?= $checkinRequested ? './?checkin=1' : './' ?>" class="signin-form"><input type="hidden" name="action" value="signin"><input type="hidden" name="csrf" value="<?=esc($_SESSION['csrf'])?>">
 <label for="member-email">Your email address</label><input id="member-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
 <button type="submit">Email my card link</button>
