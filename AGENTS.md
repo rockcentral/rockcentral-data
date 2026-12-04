@@ -23,6 +23,14 @@ Use the simplest workable customer journey proportionate to the actual risk. For
 
 Always verify the **exact URL given to the customer**, from an unauthenticated customer context, including a real submit-and-reload test, before advising the owner to send that URL.
 
+## Cross-project deployment is laptop-independent
+
+The owner requires **all RockCentral projects** to be deployable through a shared remote mechanism without his laptop or Desktop Commander being on. The Rewards-only signed GitHub worker was a first pilot, not an acceptable final scope or a reason to block Belfry, Backstage, performer sites or LearningSetlist releases. Never assume the owner wants laptop-free deployment for some projects but manual SSH for others.
+
+Build a project-agnostic, reviewed release contract with verified source commit, appropriate tests, production backup, rollback and precise live acceptance. Different technologies can use separate adapters (e.g. simple PHP file releases versus Laravel database migrations) but must share the owner-facing deployment workflow and status. Do not expose a general unauthenticated shell, leak hosting credentials, or use an existing restricted worker outside its verified contract. One-time remote-host upgrade may require bootstrap access; describe that as an implementation gap, not as a user requirement to turn on the laptop each time.
+
+Do not label a release deployed because code exists in a repository, or because tests on disposable CI pass. Only live receipts and end-to-end customer checks establish completion. Canonical design and rollout status: `deployment-engine/MULTI-PROJECT.md` on branch `feat/rc-deploy-multiproject-20261204`.
+
 ## RockCentral Rewards specifics
 - Read `rewards/DECISION-AND-IMPLEMENTATION-AUDIT-2026-12-04.md` on the active Rewards branch, `rewards/README.md` critically as a historical chronological record, and GitHub issues #9 and #10.
 - The one-permanent-QR decision is locked. Printed venue-specific or rotating codes were explicitly rejected. The original explicit check-in intent was `/rewards/?checkin=1`, separate from the membership URL `/rewards/`; later emergency changes broadened this, and the intended final behaviour must be agreed and verified rather than assumed.
