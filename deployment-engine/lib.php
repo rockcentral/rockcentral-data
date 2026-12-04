@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Restricted release engine. Readable public source; configuration and receipts
  * live in a server-private installation directory.
  */
+require_once __DIR__ . '/multiproject.php';
 
 function ops_config(): array
 {
@@ -63,7 +64,7 @@ function write_json_atomic(string $path, array $record): void
 function record_result(array $result): void
 {
     $public = [
-        'project' => 'rockcentral-rewards',
+        'project' => $result['project'] ?? 'rockcentral-rewards',
         'status' => $result['status'] ?? 'unknown',
         'at' => $result['at'] ?? gmdate(DATE_ATOM),
         'revision' => substr((string)($result['revision'] ?? ''), 0, 12),
@@ -107,6 +108,29 @@ function process_push(string $after): array
     $head = trim(command(['/usr/bin/git', '-C', $repo, 'rev-parse', 'FETCH_HEAD']));
     if (!hash_equals($head, $after)) {
         throw new RuntimeException('Control branch changed before request was processed');
+    }
+
+    // A reviewed v2 release request supports any RockCentral-owned website
+    // through an exact, signed source revision and explicit file map.
+    // Keep the proven Rewards v1 path for existing control requests.
+    $multiManifest = null;
+    try {
+        $multiManifest = command(['/usr/bin/git', '-C', $repo,
+            'show', $after . ':deploy-requests/release.json']);
+    } catch (RuntimeException $error) {
+        // Missing new manifest: retain the existing Rewards release flow.
+        // This fallback is only for the v1 control branch.
+    }
+    if ($multiManifest !== null) {
+        $candidate = rc_release_request($multiManifest);
+        $lastProject = is_file(__DIR__ . '/last-project-request.json')
+            ? json_decode((string)file_get_contents(__DIR__ . '/last-project-request.json'), true)
+            : null;
+        // A new v2 request takes priority. If it has already run, continue to
+        // check the original Rewards request so the pilot still deploys normally.
+        if (($lastProject['request_id'] ?? '') !== $candidate['request_id']) {
+            return rc_process_release($multiManifest, $config);
+        }
     }
 
     $manifestText = command(['/usr/bin/git', '-C', $repo, 'show', $after . ':deploy-requests/rewards.json']);

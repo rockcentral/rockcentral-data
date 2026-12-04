@@ -14,12 +14,13 @@ chmod 700 "$private" "$private/queue" "$private/processed" "$private/failed" "$p
 # Apache needs directory traversal for the public entrypoints; keep private dirs 0700.
 chmod 755 "$public"
 cp "$src/lib.php" "$private/lib.php"
+cp "$src/multiproject.php" "$private/multiproject.php"
 cp "$src/worker.php" "$private/worker.php"
 cp "$src/simulate-hook.php" "$private/simulate-hook.php"
 cp "$src/public/hook.php" "$public/hook.php"
 cp "$src/public/status.php" "$public/status.php"
 cp "$src/public/.htaccess" "$public/.htaccess"
-chmod 600 "$private/lib.php" "$private/worker.php" "$private/simulate-hook.php"
+chmod 600 "$private/lib.php" "$private/multiproject.php" "$private/worker.php" "$private/simulate-hook.php"
 chmod 644 "$public/hook.php" "$public/status.php" "$public/.htaccess"
 if [[ ! -f "$private/config.php" ]]; then
   secret="$(/usr/bin/php -r 'echo bin2hex(random_bytes(32));')"
@@ -38,6 +39,7 @@ EOC
 else
   echo 'Existing webhook secret preserved'
 fi
+/usr/bin/php -l "$private/multiproject.php"
 /usr/bin/php -l "$private/lib.php"
 /usr/bin/php -l "$private/worker.php"
 /usr/bin/php -l "$private/simulate-hook.php"

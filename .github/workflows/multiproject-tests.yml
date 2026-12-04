@@ -1,0 +1,29 @@
+name: RockCentral Ops multi-project validation
+
+on:
+  push:
+    branches:
+      - feat/rc-deploy-multiproject-20261204
+  pull_request:
+    paths:
+      - 'deployment-engine/**'
+      - '.github/workflows/multiproject-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP lint and isolated publishing tests
+        run: |
+          php -v
+          php -l deployment-engine/multiproject.php
+          php -l deployment-engine/lib.php
+          php -l deployment-engine/worker.php
+          php -l deployment-engine/public/status.php
+          php -l deployment-engine/public/hook.php
+          php deployment-engine/tests/multiproject-test.php
+          bash deployment-engine/tests/belfry-lifecycle-test.sh
