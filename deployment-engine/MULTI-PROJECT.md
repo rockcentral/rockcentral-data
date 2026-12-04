@@ -50,11 +50,15 @@ Run check-only, inspect receipt, deploy the **same source revision** on explicit
 
 **Do not update ops-control for Belfry until the new server worker has been installed and checked.** The old server worker knows only Rewards; a premature control-branch push would trigger the old worker instead.
 
-## Outstanding server bootstrap
+## Hosting bootstrap and verified first release
 
-The new adapter is **not live** merely because GitHub tests pass. The existing worker's PHP files under `~/rockcentral-ops/engine/` must be upgraded once through an authorised hosting connection. This requires a server-side installation action, not ongoing laptop-based deployment. Preserve the webhook secret and private receipts; perform PHP lint and disposable tests on the host before enabling a v2 request. Verify the installed worker's files and version, rather than assuming the source was updated.
+**Completed 4 December 2026.** The upgraded worker was installed on the existing StackCP account using the already-authorised SSH connection. Existing webhook secret and Rewards files were preserved. A private backup of the original worker and Belfry pages was recorded. The host-side PHP lint and disposable regression tests passed.
 
-We have not established an authorised hosting write connection that can perform this one-time upgrade while the user's laptop is off. Do not claim this obstacle is solved.
+A real signed GitHub push triggered the host worker without using the laptop for publishing. The Belfry **check** was validated at 14:48:30 UTC and the subsequent **deploy** completed at 14:49:12 UTC. Both Belfry URLs returned HTTP 200. A real anonymous HTTPS submission persisted, reloaded into the form, updated public details while hiding the private contact field, and test data was cleaned. Notification emails reached bookings Gmail.
+
+After finding a compatibility issue with future Rewards requests, the installed worker was upgraded again with the source fix. The original Rewards v1 route subsequently processed a real signed **check-only** request from `ops-control` and reported `validated` at **14:54:12 UTC**, source prefix `d3e4b285f768`, without publishing any Rewards changes. Both v1 and v2 manifests may now coexist.
+
+See [WORK-RECEIPT-2026-12-04.md](WORK-RECEIPT-2026-12-04.md) for detailed evidence, backup locations and release identifiers. This shows laptop-independent deployment for a second PHP website, not automatic readiness for all future application stacks.
 
 ## Additional adapters required before the *whole* requirement is complete
 
@@ -67,12 +71,11 @@ We have not established an authorised hosting write connection that can perform 
 
 ## Status, as of 4 December 2026
 
-- Requirement corrected and recorded: yes
-- Multi-project file-only release code: implemented in GitHub branch
-- Automated tests on disposable runner: passed at candidate run 47347813176, including Belfry submit/reload
-- Server upgrade: NOT DONE
-- Belfry published: NOT DONE
-- Multi-project live deployment accepted: NOT DONE
-- LearningSetlist migration adapter: NOT DONE
+- Owner requirement of laptop-free deployment across all projects: documented
+- Multi-project file-only release worker: installed and proven on hosting
+- Belfry Christmas briefing and organiser form: **published and end-to-end tested**
+- Existing Rewards release path: **check-only tested after multi-project rollout**, no production Rewards change
+- Original server worker and Belfry files: privately backed up
+- Remaining: scoped onboarding for other static/PHP websites, automatic release reporting per project, large-file/private-repo support and a database-safe LearningSetlist Laravel adapter
 
-The only correct user-facing completion claim for now is **coded and tested in isolation, not installed or deployed**.
+**Current honest completion claim:** laptop-independent file-based publishing has been proven beyond Rewards. The entire multi-stack deployment roadmap is not yet complete.
