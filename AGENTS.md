@@ -31,6 +31,12 @@ Build a project-agnostic, reviewed release contract with verified source commit,
 
 Do not label a release deployed because code exists in a repository, or because tests on disposable CI pass. Only live receipts and end-to-end customer checks establish completion. Canonical design and rollout status: `deployment-engine/MULTI-PROJECT.md` on branch `feat/rc-deploy-multiproject-20261204`.
 
+## Richard Morton laptop-independent release
+
+**Current performer homepage:** `https://rockcentralpromotions.com/performers/richard-morton/`. The authoritative release source is `site-packages/richard-morton/index.html` on the persistent `release/richard-morton` branch of `rockcentral/rockcentral-data`. **Do not overwrite it using the older `site-publisher/files/Richard/index.html` on main** or confuse the separate `/Richard/` preview with the current performer site. The older source was materially stale when checked on 4 December 2026.
+
+A minor header spacing adjustment was checked, deployed and verified in production through RockCentral Ops v2 and the GitHub `ops-control` webhook **without using the laptop for release**. The permanent release branch was subsequently checked and deployed again successfully, with the current site and EPK verified. For routine typography, spacing and layout changes, edit that authoritative source, use the signed v2 file-map release for `performers/richard-morton/index.html`, and verify the actual live page. See `richard-site/REMOTE-DEPLOYMENT.md` on `release/richard-morton` for exact checks and release history. Photos hosted only in private systems, private Backstage/PHP data, and large binaries are not covered by this single HTML proof.
+
 ## RockCentral Rewards specifics
 - Read `rewards/DECISION-AND-IMPLEMENTATION-AUDIT-2026-12-04.md` on the active Rewards branch, `rewards/README.md` critically as a historical chronological record, and GitHub issues #9 and #10.
 - The one-permanent-QR decision is locked. Printed venue-specific or rotating codes were explicitly rejected. The original explicit check-in intent was `/rewards/?checkin=1`, separate from the membership URL `/rewards/`; later emergency changes broadened this, and the intended final behaviour must be agreed and verified rather than assumed.
