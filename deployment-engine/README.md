@@ -1,6 +1,6 @@
 # RockCentral Ops deployment engine
 
-**Current owner requirement: laptop-independent deployment across all RockCentral projects.** The Rewards-only design below is the verified **v1 pilot**, not the intended final scope. A v2, project-agnostic file release adapter and its current status are documented in [MULTI-PROJECT.md](MULTI-PROJECT.md). Neither v2 installation nor live Belfry deployment has yet been verified. Do not read the v1 seven-file restriction as a permanent user requirement.
+**Current owner requirement: laptop-independent deployment across all RockCentral projects.** The Rewards-only design below is the verified **v1 pilot**, not the intended final scope. A v2, project-agnostic file release adapter and its current status are documented in [MULTI-PROJECT.md](MULTI-PROJECT.md). **V2 is now installed**, and the Belfry form was published and end-to-end tested on 4 December 2026. The legacy Rewards check also passed after the compatibility fix. See [the verified rollout receipt](WORK-RECEIPT-2026-12-04.md). The Laravel/other-project adapters remain future work. Do not read the v1 seven-file restriction as a permanent user requirement.
 
 
 **Owner:** RockCentral Promotions
