@@ -1,5 +1,8 @@
 # RockCentral Ops deployment engine
 
+**Current owner requirement: laptop-independent deployment across all RockCentral projects.** The Rewards-only design below is the verified **v1 pilot**, not the intended final scope. A v2, project-agnostic file release adapter and its current status are documented in [MULTI-PROJECT.md](MULTI-PROJECT.md). Neither v2 installation nor live Belfry deployment has yet been verified. Do not read the v1 seven-file restriction as a permanent user requirement.
+
+
 **Owner:** RockCentral Promotions
 **Purpose:** Deploy approved code without Anthony's laptop, StackCP scheduled tasks, GitHub Actions or Desktop Commander
 **Scope:** Rewards only at first. This is not a general remote terminal or a fourth product platform
