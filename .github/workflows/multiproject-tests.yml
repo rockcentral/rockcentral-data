@@ -26,3 +26,4 @@ jobs:
           php -l deployment-engine/public/status.php
           php -l deployment-engine/public/hook.php
           php deployment-engine/tests/multiproject-test.php
+          bash deployment-engine/tests/belfry-lifecycle-test.sh
