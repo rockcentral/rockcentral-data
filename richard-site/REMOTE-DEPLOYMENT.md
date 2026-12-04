@@ -1,0 +1,37 @@
+# Richard Morton: laptop-independent site releases
+
+Updated 4 December 2026.
+
+## Purpose
+
+A routine change to Richard's performer homepage must be made, tested, published and verified without Anthony switching on his laptop. **Use the existing RockCentral Ops v2 signed GitHub webhook**, not a separate laptop-based SSH process.
+
+## Current site and source of truth
+
+The current performer website is **https://rockcentralpromotions.com/performers/richard-morton/**. The older https://rockcentralpromotions.com/Richard/ preview exists separately and has different content; do not publish to it when updating the current performer site.
+
+Current homepage source for laptop-independent releases: `site-packages/richard-morton/index.html` on `feat/richard-remote-publish-20261204` in `rockcentral/rockcentral-data`.
+
+This file was captured from the actual live `public_html/performers/richard-morton/index.html` on 4 December 2026, before the proof change. The live baseline was 60,611 bytes, SHA-256 `d421f43f2c34ff827a1a3a2b1108a08400c3307490085c8ffb68a834e440c675`. The captured source was compared byte-for-byte at decoded-text level to the candidate with only the deliberate 2px change reversed. Do not replace it with `site-publisher/files/Richard/index.html` on `main`; that file represents an earlier design and would overwrite substantial current content.
+
+The source retains the current dynamic widgets, mobile/site motion scripts, hero image, press information and EPK links. This file is UTF-8. Published media assets, dynamically generated content, private databases and Backstage editing systems remain unchanged.
+
+## Smoke-test release
+
+The first non-destructive proof change is `.topbar` desktop `min-height` from `84px` to `82px`, reducing the navigation/header area by 2px. A `data-deploy-check="richard-remote-20261204"` attribute on the existing topbar gives an exact public HTML verification marker without adding visible clutter.
+
+Run `python site-packages/richard-morton/smoke-test.py` on GitHub CI, then send `schema:2` check request to the existing `ops-control` branch's `deploy-requests/release.json`. Release map:
+- `source`: `site-packages/richard-morton/index.html`
+- `target`: `performers/richard-morton/index.html`
+
+The worker must fetch the exact full 40-character source HEAD. On `validated`, submit an explicit `mode:deploy` request with the **same revision** and new request ID. Use the existing signed webhook, hosting worker, atomic writes and private backups. Validate the live URL in an independent HTTP browser using the new `data-deploy-check` marker, preserved navigation/EPK content, and mobile layout. Recheck that `/Richard/` was not touched. Do not perform a separate SSH or Desktop Commander deployment: that would invalidate the laptop-independent publishing proof.
+
+## Workflow after the proof
+
+For routine typography, spacing and layout changes, edit this exact homepage file through GitHub, run CI/check/deploy, and verify the public page. Keep a predictable release receipt and preserve unrelated site files. Photo replacements that are already available online can use separately staged optimised media assets and the same file-map contract, keeping individual files below the current ~1 MiB worker limit; larger originals and private Backstage media need a future asset adapter. Never overwrite photos only on the host without reconciling source.
+
+Do not deploy any Backstage PHP logic, private SQLite database, user credentials or image-originals via this static homepage contract. Such changes need additional per-project release definitions and validation, but the **same laptop-independent GitHub-to-host mechanism** should be reused.
+
+## Status
+
+First live remote acceptance: **not yet completed at the time this document was initially authored**. Only mark `published` after the public endpoint and independent release receipt verify the actual change. Don't claim that the entire Backstage system is independently releasable just because this homepage works.
