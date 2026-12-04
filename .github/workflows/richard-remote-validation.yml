@@ -3,7 +3,7 @@ name: Richard Morton remote homepage validation
 on:
   push:
     branches:
-      - feat/richard-remote-publish-20261204
+      - release/richard-morton
   pull_request:
     paths:
       - 'site-packages/richard-morton/**'
