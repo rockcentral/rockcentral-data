@@ -42,4 +42,6 @@ Do not deploy any Backstage PHP logic, private SQLite database, user credentials
 - No Desktop Commander, laptop SSH or local scripts were used **during the check, deployment or live verification**. An earlier, one-off server-file capture was used to reconcile the stale GitHub homepage with the newer live site.
 - The permanent branch for future edits is now `release/richard-morton`, carrying the same tested homepage. Use this branch for subsequent checked releases, not the original feature branch.
 
+**Permanent-branch release verified at 15:15 UTC, 4 December 2026.** We promoted the exact accepted homepage blob (SHA `d6bcc6c917e5a5a3d9f71f3dfdf9c515df67b613`) into `release/richard-morton`, with no further visual changes. CI run `47362583655` passed. A new signed **check** at 15:14:56 UTC validated revision `7d2498a93594be64109e4edbb66394157a87625f`, and a **deploy** at 15:15:15 UTC published that same revision. Independent HTTP checks confirmed the release marker, current homepage and EPK still load. This stable branch is the canonical starting point for future routine site changes.
+
 **Scope:** Routine edits to this static performer homepage are laptop-independent. Shared Backstage PHP/database changes, large media assets and the older `/Richard/` preview are **not** proven by this test. Preserve private assets and never silently overwrite the other site.
