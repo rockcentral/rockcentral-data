@@ -10,7 +10,7 @@ A routine change to Richard's performer homepage must be made, tested, published
 
 The current performer website is **https://rockcentralpromotions.com/performers/richard-morton/**. The older https://rockcentralpromotions.com/Richard/ preview exists separately and has different content; do not publish to it when updating the current performer site.
 
-Current homepage source for laptop-independent releases: `site-packages/richard-morton/index.html` on `feat/richard-remote-publish-20261204` in `rockcentral/rockcentral-data`.
+Current homepage source for laptop-independent releases: `site-packages/richard-morton/index.html` on `release/richard-morton` in `rockcentral/rockcentral-data`.
 
 This file was captured from the actual live `public_html/performers/richard-morton/index.html` on 4 December 2026, before the proof change. The live baseline was 60,611 bytes, SHA-256 `d421f43f2c34ff827a1a3a2b1108a08400c3307490085c8ffb68a834e440c675`. The captured source was compared byte-for-byte at decoded-text level to the candidate with only the deliberate 2px change reversed. Do not replace it with `site-publisher/files/Richard/index.html` on `main`; that file represents an earlier design and would overwrite substantial current content.
 
@@ -32,6 +32,14 @@ For routine typography, spacing and layout changes, edit this exact homepage fil
 
 Do not deploy any Backstage PHP logic, private SQLite database, user credentials or image-originals via this static homepage contract. Such changes need additional per-project release definitions and validation, but the **same laptop-independent GitHub-to-host mechanism** should be reused.
 
-## Status
+## Verified live acceptance, 4 December 2026
 
-First live remote acceptance: **not yet completed at the time this document was initially authored**. Only mark `published` after the public endpoint and independent release receipt verify the actual change. Don't claim that the entire Backstage system is independently releasable just because this homepage works.
+- CI ran successfully on commit `10cd9462d44554ea67921f9ee414fc065ace9043` of the original staging branch.
+- Signed GitHub webhook issued a **check** and the hosting worker reported `richard-morton-site validated` at 15:12:45 UTC.
+- The same source revision was **deployed** with the server reporting `richard-morton-site deployed` at **15:13:00 UTC**.
+- Independent public-browser inspection confirmed the new `data-deploy-check="richard-remote-20261204"` marker on `/performers/richard-morton/`. The old `/Richard/` page did not acquire the marker, demonstrating it was not overwritten.
+- The current performer homepage retained its news content, EPK link, and dynamic scripts. The published public EPK also loaded.
+- No Desktop Commander, laptop SSH or local scripts were used **during the check, deployment or live verification**. An earlier, one-off server-file capture was used to reconcile the stale GitHub homepage with the newer live site.
+- The permanent branch for future edits is now `release/richard-morton`, carrying the same tested homepage. Use this branch for subsequent checked releases, not the original feature branch.
+
+**Scope:** Routine edits to this static performer homepage are laptop-independent. Shared Backstage PHP/database changes, large media assets and the older `/Richard/` preview are **not** proven by this test. Preserve private assets and never silently overwrite the other site.
