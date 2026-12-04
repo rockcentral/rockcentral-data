@@ -15,6 +15,14 @@
 9. Update the **current** specification and operating notes as part of delivery. Mark stale or contradictory historical notes clearly as superseded. Record new decisions, known limitations and the reasons behind trade-offs, not just code details.
 10. When blocked, name the missing capability precisely. Do not confuse a powered-off laptop with absence of an independent server workflow, or a successful deployment with access to private production records.
 
+## Data sensitivity and proportionate customer friction
+
+Before choosing sign-in, magic links, tokens, passwords, approval flows or other access restrictions for a new customer-facing form, establish what information the form actually collects, whether any of it is sensitive, and which answers may be published. Ask the owner about ambiguous sensitivity and public-display expectations rather than assuming the form requires bank-level authentication.
+
+Use the simplest workable customer journey proportionate to the actual risk. For routine event questionnaires, do not introduce a customer account or private editing link unless it is explicitly needed. Preserve basic correctness and data-integrity safeguards such as HTML escaping, reliable saves and separation of fields intentionally excluded from public pages.
+
+Always verify the **exact URL given to the customer**, from an unauthenticated customer context, including a real submit-and-reload test, before advising the owner to send that URL.
+
 ## RockCentral Rewards specifics
 - Read `rewards/DECISION-AND-IMPLEMENTATION-AUDIT-2026-12-04.md` on the active Rewards branch, `rewards/README.md` critically as a historical chronological record, and GitHub issues #9 and #10.
 - The one-permanent-QR decision is locked. Printed venue-specific or rotating codes were explicitly rejected. The original explicit check-in intent was `/rewards/?checkin=1`, separate from the membership URL `/rewards/`; later emergency changes broadened this, and the intended final behaviour must be agreed and verified rather than assumed.
