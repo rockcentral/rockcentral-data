@@ -1,7 +1,7 @@
 {
   "project": "rockcentral-rewards",
   "source_branch": "feat/rewards-pre-registration-20261203",
-  "revision": "5885cd8275c3528c75bffd332f9d975838d18b4e",
-  "request_id": "rewards-qr-checkin-live-20261203",
-  "mode": "deploy"
+  "revision": "d3e4b285f768782252d5956dfe390fb34cc2096c",
+  "request_id": "rewards-v1-compat-20261204",
+  "mode": "check"
 }
