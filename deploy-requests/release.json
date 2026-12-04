@@ -2,10 +2,10 @@
   "schema": 2,
   "project": "richard-morton-site",
   "repository": "rockcentral/rockcentral-data",
-  "source_branch": "feat/richard-remote-publish-20261204",
-  "revision": "10cd9462d44554ea67921f9ee414fc065ace9043",
-  "request_id": "richard-deploy-20261204-01",
-  "mode": "deploy",
+  "source_branch": "release/richard-morton",
+  "revision": "7d2498a93594be64109e4edbb66394157a87625f",
+  "request_id": "richard-stable-check-20261204-01",
+  "mode": "check",
   "files": [
     {
       "source": "site-packages/richard-morton/index.html",
