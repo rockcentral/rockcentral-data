@@ -16,7 +16,7 @@ if (!is_array($data)) {
 }
 // The private receipt contains details; only this safe summary is public.
 echo json_encode([
-    'project' => 'rockcentral-rewards',
+    'project' => (string)($data['project'] ?? 'rockcentral-rewards'),
     'status' => (string)($data['status'] ?? 'unknown'),
     'at' => (string)($data['at'] ?? ''),
     'revision' => (string)($data['revision'] ?? ''),
