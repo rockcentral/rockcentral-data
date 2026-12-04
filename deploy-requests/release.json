@@ -4,8 +4,8 @@
   "repository": "rockcentral/rockcentral-data",
   "source_branch": "feat/richard-remote-publish-20261204",
   "revision": "10cd9462d44554ea67921f9ee414fc065ace9043",
-  "request_id": "richard-check-20261204-01",
-  "mode": "check",
+  "request_id": "richard-deploy-20261204-01",
+  "mode": "deploy",
   "files": [
     {
       "source": "site-packages/richard-morton/index.html",
