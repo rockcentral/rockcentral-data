@@ -1,19 +1,15 @@
 {
   "schema": 2,
-  "project": "belfry-event",
+  "project": "richard-morton-site",
   "repository": "rockcentral/rockcentral-data",
-  "source_branch": "feat/rc-deploy-multiproject-20261204",
-  "revision": "bbf9a8201b5302219056da6ef947b8ad2e51ce95",
-  "request_id": "belfry-deploy-20261204-01",
-  "mode": "deploy",
+  "source_branch": "feat/richard-remote-publish-20261204",
+  "revision": "10cd9462d44554ea67921f9ee414fc065ace9043",
+  "request_id": "richard-check-20261204-01",
+  "mode": "check",
   "files": [
     {
-      "source": "site-packages/belfry-2026/public/index.php",
-      "target": "belfry/index.php"
-    },
-    {
-      "source": "site-packages/belfry-2026/public/details/index.php",
-      "target": "belfry/details/index.php"
+      "source": "site-packages/richard-morton/index.html",
+      "target": "performers/richard-morton/index.html"
     }
   ]
 }
