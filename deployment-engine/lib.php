@@ -122,7 +122,15 @@ function process_push(string $after): array
         // This fallback is only for the v1 control branch.
     }
     if ($multiManifest !== null) {
-        return rc_process_release($multiManifest, $config);
+        $candidate = rc_release_request($multiManifest);
+        $lastProject = is_file(__DIR__ . '/last-project-request.json')
+            ? json_decode((string)file_get_contents(__DIR__ . '/last-project-request.json'), true)
+            : null;
+        // A new v2 request takes priority. If it has already run, continue to
+        // check the original Rewards request so the pilot still deploys normally.
+        if (($lastProject['request_id'] ?? '') !== $candidate['request_id']) {
+            return rc_process_release($multiManifest, $config);
+        }
     }
 
     $manifestText = command(['/usr/bin/git', '-C', $repo, 'show', $after . ':deploy-requests/rewards.json']);
