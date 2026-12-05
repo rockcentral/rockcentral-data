@@ -1,6 +1,6 @@
 /**
  * ANTHONY GIGS - PROGRESSIVE PUBLICATION
- * VERSION 1.0.1, 12 November 2026
+ * VERSION 1.0.2, 5 December 2026
  *
  * One calendar booking -> provisional public listing -> verified enrichment.
  * Adds a new 15-minute handler and an installable private-register onEdit
@@ -11,7 +11,7 @@
  * Install only after testAnthonyProgressiveRules() passes and the read-only
  * preview has been inspected. Running this source merely saves functions.
  */
-const AW_PROGRESS_VERSION='1.0.1';
+const AW_PROGRESS_VERSION='1.0.2';
 const AW_PROGRESS_VERIFIED_TAG='[ROCKCENTRAL_RESEARCH_VERIFIED]';
 const AW_PROGRESS_PROVISIONAL_TAG='[ROCKCENTRAL_AUTO_PROVISIONAL]';
 const AW_PROGRESS_RUN_FN='anthonyProgressive15MinuteWorkflow';
@@ -33,14 +33,37 @@ function awProgTown_(title){
   if(/\b(?:live|at|the|for|with|club|pub|bar|brewery|lounge|room|hall|stadium|theatre|apollo|venue|house|arts|monkey|show|comedy|night|fest|festival|gig)\b/i.test(place))return '';
   return place.replace(/\b[a-z]/gi,c=>c.toUpperCase());
 }
+/**
+ * A RockCentral-promoted event can be published before an MC is assigned.
+ * Accept only an explicit promoter marker AND a structured venue/town/address.
+ * This does not approve holds, doubles, cancellations or old review rows.
+ */
+function awProgRockCentralVenue_(r){
+  const v=r.v,title=awProgText_(v[AW_COL.title]);
+  if(!/\\s[-–]\\srockcentral promotions$/i.test(title)||
+     /\\b(?:test|fixture|cancelled|canceled|hold|provisional|tentative|tbc|placeholder|double|private)\\b/i.test(title))
+    return null;
+  const hasRole=/\\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline)\\b/i.test(title);
+  if(hasRole&&!awV05Role_(title))return null;
+  const location=awProgText_(v[AW_COL.location]);
+  const parts=location.split(/\\s*,\\s*/).map(x=>x.trim()).filter(Boolean);
+  if(parts.length<4||!awV05Postcode_(location))return null;
+  const venue=parts[0],town=parts[1];
+  if(!/^[A-Za-z0-9 '&().-]{3,80}$/.test(venue)||
+     !/^[A-Za-z][A-Za-z '&-]{2,55}$/.test(town)||
+     /\\b(?:unit|road|street|lane|avenue|business park|tbc|venue)\\b/i.test(town))
+    return null;
+  return {venue,town};
+}
 function awProgCanProvisional_(r,today){
-  const v=r.v,town=awProgTown_(v[AW_COL.title]);
+  const v=r.v,own=awProgRockCentralVenue_(r);
+  const town=own?own.town:awProgTown_(v[AW_COL.title]);
   if(!town||v[AW_COL.sync]!=='Active'||
      v[AW_COL.bookingState]!=='Confirmed'||
      v[AW_COL.date]<today||
      v[AW_COL.review]!=='Needs review'||
      v[AW_COL.publish]!=='No'||
-     !awV05Role_(v[AW_COL.title]))return '';
+     (!own&&!awV05Role_(v[AW_COL.title])))return '';
   return town;
 }
 /** Auto-approve only keys newly inserted by THIS invocation. Never revive old rejected rows. */
@@ -50,9 +73,14 @@ function awProgApproveNew_(beforeKeys,working){
   for(const row of working.rows){
     const v=row.v,key=v[AW_COL.key],town=awProgCanProvisional_(row,now);
     if(!key||beforeKeys.has(key)||!town)continue;
+    const own=awProgRockCentralVenue_(row);
+    const publicTitle=own?
+      'RockCentral Promotions · '+own.venue+
+        (/comedy club/i.test(own.venue)?'':' Comedy Club'):
+      'Comedy night · details to follow';
     const newValues=[
-      'Approved','Yes','Comedy night · details to follow',
-      'Venue TBC',town,'','','Info soon'
+      'Approved','Yes',publicTitle,
+      own?own.venue:'Venue TBC',town,'','','Info soon'
     ];
     working.sheet.getRange(row.sheetRow,AW_COL.review+1,1,8)
       .setValues([newValues]);
@@ -417,6 +445,26 @@ function testAnthonyProgressiveRules(){
   const checks={
     structuredNewGigPublishesInRightTown:
       awProgCanProvisional_(newPrivate,'2026-11-12')==='Ribchester',
+    confirmedRockCentralOwnGigWithoutMcPublishes:(()=>{
+      const x={v:[...newPrivate.v]};
+      x.v[AW_COL.title]='Brookfield Barrow upon Trent - RockCentral Promotions';
+      x.v[AW_COL.location]='Brookfield, Barrow upon Trent, Derby, Derbyshire DE73 7HG';
+      const own=awProgRockCentralVenue_(x);
+      return !!own&&own.venue==='Brookfield'&&own.town==='Barrow upon Trent'&&
+        awProgCanProvisional_(x,'2026-11-12')==='Barrow upon Trent';
+    })(),
+    rockCentralVenueWithoutStructuredLocationHeld:(()=>{
+      const x={v:[...newPrivate.v]};
+      x.v[AW_COL.title]='Brookfield - RockCentral Promotions';
+      x.v[AW_COL.location]='Barrow upon Trent';
+      return !awProgRockCentralVenue_(x)&&!awProgCanProvisional_(x,'2026-11-12');
+    })(),
+    anotherPromoterNotAutoApprovedWithoutRole:(()=>{
+      const x={v:[...newPrivate.v]};
+      x.v[AW_COL.title]='Brookfield - Another Promoter';
+      x.v[AW_COL.location]='Brookfield, Barrow upon Trent, Derby, Derbyshire DE73 7HG';
+      return !awProgCanProvisional_(x,'2026-11-12');
+    })(),
     explicitlyUnapprovedExistingGigNotTouched:(()=>{
       const x={v:[...newPrivate.v]};
       x.v[AW_COL.review]='Ignored';
