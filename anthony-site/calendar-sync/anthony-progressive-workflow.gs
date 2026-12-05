@@ -444,6 +444,7 @@ function testAnthonyProgressiveRules(){
     address:proposal.address},{...proposal,time:'',ticket:'',status:'Info soon'},fake);
   const conflict=awProgMerge_({...base,venue:'Other Pub'},proposal,fake);
   const newPrivate={v:Array(AW_SYNC.columns).fill('')};
+  newPrivate.v[AW_COL.key]='test-key|slot:1';
   newPrivate.v[AW_COL.title]='Gig Ribchester MC';
   newPrivate.v[AW_COL.date]='2026-11-21';
   newPrivate.v[AW_COL.sync]='Active';
@@ -477,17 +478,17 @@ function testAnthonyProgressiveRules(){
       return !!own&&own.venue==='Brookfield'&&own.town==='Barrow upon Trent'&&
         awProgCanProvisional_(x,'2026-11-12')==='Barrow upon Trent';
     })(),
-    rockCentralVenueWithoutStructuredLocationHeld:(()=>{
+    rockCentralVenueWithoutStructuredLocationPublishes:(()=>{
       const x={v:[...newPrivate.v]};
       x.v[AW_COL.title]='Brookfield - RockCentral Promotions';
       x.v[AW_COL.location]='Barrow upon Trent';
-      return !awProgRockCentralVenue_(x)&&!awProgCanProvisional_(x,'2026-11-12');
+      return !awProgRockCentralVenue_(x)&&awProgCanProvisional_(x,'2026-11-12')==='Location TBC';
     })(),
-    anotherPromoterNotAutoApprovedWithoutRole:(()=>{
+    anotherPromoterConfirmedWithoutRolePublishes:(()=>{
       const x={v:[...newPrivate.v]};
       x.v[AW_COL.title]='Brookfield - Another Promoter';
       x.v[AW_COL.location]='Brookfield, Barrow upon Trent, Derby, Derbyshire DE73 7HG';
-      return !awProgCanProvisional_(x,'2026-11-12');
+      return awProgCanProvisional_(x,'2026-11-12')==='Location TBC';
     })(),
     explicitlyUnapprovedExistingGigNotTouched:(()=>{
       const x={v:[...newPrivate.v]};
@@ -510,7 +511,7 @@ function testAnthonyProgressiveRules(){
       upgraded.values[5]===proposal.ticket&&upgraded.values[6]==='Live',
     noTicketRegression:stable.state==='UNCHANGED',
     conflictingVenueHeld:conflict.state==='HOLD',
-    sameTownProvisionalCollision:awProgPossibleCollision_(base,{
+    placeholderDoesNotBlockOtherGig:!awProgPossibleCollision_(base,{
       ...proposal,venue:'Another Pub'}),
     differentTownAllowed:!awProgPossibleCollision_(base,{
       ...proposal,location:'Preston'}),
