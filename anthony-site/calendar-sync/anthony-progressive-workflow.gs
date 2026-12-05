@@ -40,18 +40,18 @@ function awProgTown_(title){
  */
 function awProgRockCentralVenue_(r){
   const v=r.v,title=awProgText_(v[AW_COL.title]);
-  if(!/\\s[-–]\\srockcentral promotions$/i.test(title)||
-     /\\b(?:test|fixture|cancelled|canceled|hold|provisional|tentative|tbc|placeholder|double|private)\\b/i.test(title))
+  if(!/\s[-–]\srockcentral promotions$/i.test(title)||
+     /\b(?:test|fixture|cancelled|canceled|hold|provisional|tentative|tbc|placeholder|double|private)\b/i.test(title))
     return null;
-  const hasRole=/\\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline)\\b/i.test(title);
+  const hasRole=/\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline)\b/i.test(title);
   if(hasRole&&!awV05Role_(title))return null;
   const location=awProgText_(v[AW_COL.location]);
-  const parts=location.split(/\\s*,\\s*/).map(x=>x.trim()).filter(Boolean);
+  const parts=location.split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
   if(parts.length<4||!awV05Postcode_(location))return null;
   const venue=parts[0],town=parts[1];
   if(!/^[A-Za-z0-9 '&().-]{3,80}$/.test(venue)||
      !/^[A-Za-z][A-Za-z '&-]{2,55}$/.test(town)||
-     /\\b(?:unit|road|street|lane|avenue|business park|tbc|venue)\\b/i.test(town))
+     /\b(?:unit|road|street|lane|avenue|business park|tbc|venue)\b/i.test(town))
     return null;
   return {venue,town};
 }
