@@ -1,6 +1,6 @@
 /**
  * ANTHONY GIGS - PROGRESSIVE PUBLICATION
- * VERSION 1.0.2, 5 December 2026
+ * VERSION 1.0.3, 5 December 2026
  *
  * One calendar booking -> provisional public listing -> verified enrichment.
  * Adds a new 15-minute handler and an installable private-register onEdit
@@ -11,7 +11,7 @@
  * Install only after testAnthonyProgressiveRules() passes and the read-only
  * preview has been inspected. Running this source merely saves functions.
  */
-const AW_PROGRESS_VERSION='1.0.2';
+const AW_PROGRESS_VERSION='1.0.3';
 const AW_PROGRESS_VERIFIED_TAG='[ROCKCENTRAL_RESEARCH_VERIFIED]';
 const AW_PROGRESS_PROVISIONAL_TAG='[ROCKCENTRAL_AUTO_PROVISIONAL]';
 const AW_PROGRESS_RUN_FN='anthonyProgressive15MinuteWorkflow';
@@ -55,24 +55,30 @@ function awProgRockCentralVenue_(r){
     return null;
   return {venue,town};
 }
+/**
+ * A gig has already passed the calendar's gig-versus-personal classification
+ * before it reaches the working register. Publish viable confirmed dates even
+ * if venue, town, performance time, host, tickets and lineup are incomplete.
+ * Never auto-approve private, provisional, cancelled or explicitly ignored rows.
+ */
 function awProgCanProvisional_(r,today){
   const v=r.v,own=awProgRockCentralVenue_(r);
-  const town=own?own.town:awProgTown_(v[AW_COL.title]);
-  if(!town||v[AW_COL.sync]!=='Active'||
+  if(!v[AW_COL.key]||v[AW_COL.sync]!=='Active'||
      v[AW_COL.bookingState]!=='Confirmed'||
+     !/^\d{4}-\d{2}-\d{2}$/.test(v[AW_COL.date])||
      v[AW_COL.date]<today||
      v[AW_COL.review]!=='Needs review'||
      v[AW_COL.publish]!=='No'||
-     (!own&&!awV05Role_(v[AW_COL.title])))return '';
-  return town;
+     /\b(?:test|fixture|cancelled|canceled|hold|provisional|tentative|placeholder|holiday|private)\b/i.test(v[AW_COL.title]||''))return '';
+  return own?own.town:(awProgTown_(v[AW_COL.title])||'Location TBC');
 }
-/** Auto-approve only keys newly inserted by THIS invocation. Never revive old rejected rows. */
+/** Publish new AND legacy unresolved viable bookings, but never explicitly ignored ones. */
 function awProgApproveNew_(beforeKeys,working){
   const approved=[];
   const now=awIso_(new Date());
   for(const row of working.rows){
     const v=row.v,key=v[AW_COL.key],town=awProgCanProvisional_(row,now);
-    if(!key||beforeKeys.has(key)||!town)continue;
+    if(!key||!town)continue;
     const own=awProgRockCentralVenue_(row);
     const publicTitle=own?
       'RockCentral Promotions · '+own.venue+
@@ -87,7 +93,7 @@ function awProgApproveNew_(beforeKeys,working){
     const previous=awProgText_(v[AW_COL.note]);
     working.sheet.getRange(row.sheetRow,AW_COL.note+1)
       .setValue((previous?previous+'\n':'')+AW_PROGRESS_PROVISIONAL_TAG+
-        ' Auto-approved from structured confirmed calendar booking; public venue and ticket details await research.');
+        ' Published promptly from confirmed gig register; details to be enriched through Backstage.');
     approved.push({row:row.sheetRow,date:v[AW_COL.date],town});
   }
   if(approved.length)SpreadsheetApp.flush();
@@ -127,9 +133,11 @@ function awProgPossibleCollision_(p,d){
   if(p.date!==d.date)return false;
   const sameTown=awV05Venue_(p.location)===awV05Venue_(d.location);
   if(!sameTown)return false;
-  // Two different venues on the same date can be genuine different bookings.
+  // An unknown venue is not evidence that two distinct source IDs are the
+  // same gig. A false positive can be corrected; withholding a real gig loses
+  // audience. Only block a genuine same-venue or same-postcode collision.
   const ambiguousVenue=awProgPlaceholder_(p.venue)||awProgPlaceholder_(d.venue);
-  if(ambiguousVenue)return true;
+  if(ambiguousVenue)return false;
   return awV05Venue_(p.venue)===awV05Venue_(d.venue)||
     (!!awV05Postcode_(p.address)&&awV05Postcode_(p.address)===awV05Postcode_(d.address));
 }
@@ -445,6 +453,22 @@ function testAnthonyProgressiveRules(){
   const checks={
     structuredNewGigPublishesInRightTown:
       awProgCanProvisional_(newPrivate,'2026-11-12')==='Ribchester',
+    confirmedGigWithoutLocationOrRolePublishes:(()=>{
+      const x={v:[...newPrivate.v]};
+      x.v[AW_COL.title]='Comedy Night at a venue TBC';
+      x.v[AW_COL.location]='';
+      return awProgCanProvisional_(x,'2026-11-12')==='Location TBC';
+    })(),
+    confirmedLegacyUnreviewedGigEligible:(()=>{
+      const x={v:[...newPrivate.v]};
+      x.v[AW_COL.title]='GIG - Unknown Town - Opener';
+      return awProgCanProvisional_(x,'2026-11-12')!=='';
+    })(),
+    missingVenueDoesNotBlockDistinctGig:(()=>{
+      const a={date:'2027-04-10',location:'Location TBC',venue:'Venue TBC'};
+      const b={date:'2027-04-10',location:'Location TBC',venue:'Venue TBC'};
+      return !awProgPossibleCollision_(a,b);
+    })(),
     confirmedRockCentralOwnGigWithoutMcPublishes:(()=>{
       const x={v:[...newPrivate.v]};
       x.v[AW_COL.title]='Brookfield Barrow upon Trent - RockCentral Promotions';
