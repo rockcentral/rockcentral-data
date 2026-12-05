@@ -1,0 +1,23 @@
+name: Anthony gig publish-first checks
+on:
+  push:
+    paths:
+      - 'anthony-site/calendar-sync/*.gs'
+      - 'anthony-site/calendar-sync/tests/**'
+      - '.github/workflows/anthony-gig-sync-tests.yml'
+  pull_request:
+    paths:
+      - 'anthony-site/calendar-sync/*.gs'
+      - 'anthony-site/calendar-sync/tests/**'
+      - '.github/workflows/anthony-gig-sync-tests.yml'
+  workflow_dispatch:
+jobs:
+  publish-first:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate Apps Script logic without Google data
+        run: node anthony-site/calendar-sync/tests/publish-first-node.test.js
