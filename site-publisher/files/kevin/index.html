@@ -1348,7 +1348,7 @@ header .logo,header .logo b{color:#fff}
     </div>
   </div>
 </section>
-<section id="gigs" class="section"><div class="wrap"><div class="sectionhead"><div><h2>See Kevin live</h2></div></div><p class="lead">Find a show, choose your date and book tickets. Upcoming public shows from Kevin's gig register. The listings update from his public Google Sheet; direct booking links appear where available.</p><div id="giglist" class="giglist" aria-live="polite"></div><div class="morewrap"><button type="button" class="more" id="more" hidden>See more dates</button></div></div></section>
+<section id="gigs" class="section"><div class="wrap"><div class="sectionhead"><div><h2>See Kevin live</h2></div></div><p class="lead">Find a show, choose your date and book tickets. Upcoming public shows from Kevin's Backstage gig register. The listings update automatically; direct booking links appear where available.</p><div id="giglist" class="giglist" aria-live="polite"></div><div class="morewrap"><button type="button" class="more" id="more" hidden>See more dates</button></div></div></section>
 
 <section id="about" class="section alt">
   <div class="wrap about-content">
@@ -1524,10 +1524,10 @@ const pad=n=>String(n).padStart(2,'0'),now=new Date(),today=now.getFullYear()+'-
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function render(){const future=gigs.filter(g=>g[0]>=today).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));list.replaceChildren();const show=expanded?future:future.slice(0,6);if(show.length===0)list.append(make('p','muted','More dates to follow.'));show.forEach(g=>{const row=make('article','gig'),date=make('div','date'),dt=new Date(g[0]+'T12:00:00');date.setAttribute('aria-label',dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));date.append(make('span','dow',dt.toLocaleString('en-GB',{weekday:'short'}).toUpperCase()),make('span','num',String(dt.getDate())),make('span','mon',dt.toLocaleString('en-GB',{month:'short'}).toUpperCase()));const details=make('div','details');details.append(make('h3','',g[2]),make('p','',g[3]+' / '+g[1]));const action=make('div','gigaction'),url=typeof g[4]==='string'&&/^https:\/\//i.test(g[4])?g[4]:'';if(g[6]==='Sold out'){action.append(make('span','btn outline','Sold out'))}else if(url){const link=make('a','btn '+(g[5]?'primary':'outline'),g[5]?'Book tickets >':'Booking info >');link.href=url;link.target='_blank';link.rel='noopener noreferrer';action.append(link);if(!g[5])action.append(make('small','','Direct ticket link to be confirmed'))}else{action.append(make('small','','MORE INFO SOON'))}row.append(date,details,action);list.append(row)});more.hidden=future.length<=6;more.textContent=expanded?'Show fewer dates':'Show all dates'}
 render();more.addEventListener('click',()=>{expanded=!expanded;render()});
-// Public-only Google Sheet feed. Routine gig updates no longer need GitHub publication.
-// The published Sheet includes Date, Time, Show, Venue, Location, Ticket Link and Ticket Status only.
+// Single public Backstage feed. Imported Google Sheet listings are enriched within Backstage.
+// Published Backstage CSV includes Date, Time, Show, Venue, Location, Ticket Link and Ticket Status.
 // No historical static gigs are displayed if the Google Sheets feed is unavailable.
-const publicGigCsv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTOUT9632zg2CfAC6WTOb5bapzLUsd_A0dO0pYIju3O88Pdtef7uvzSLEWrStLUPAsFd1XHm9kGazxw/pub?gid=1548267219&single=true&output=csv';
+const publicGigCsv = '/kevin/gigs-data.php?source=backstage';
 function parseGigCSV(csv){
   const rows=[];let row=[],cell='',quoted=false;
   for(let i=0;i<csv.length;i++){

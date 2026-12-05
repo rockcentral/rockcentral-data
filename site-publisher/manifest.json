@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 144,
+  "revision": 145,
   "files": [
     {
       "path": "test/publisher-verification.html",
@@ -168,7 +168,7 @@
     },
     {
       "path": "kevin/index.html",
-      "sha256": "e20c2c73ec72cea128540ff194a01e5003bcc552113362795c6e76e246a83cba"
+      "sha256": "4de2c0930192962c7eb0441dc1a12eae3b21b917ad88b24db5e575bca8f21a70"
     },
     {
       "path": "kevin/privacy/index.html",
