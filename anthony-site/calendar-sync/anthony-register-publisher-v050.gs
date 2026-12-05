@@ -1,6 +1,6 @@
 /**
  * ANTHONY WILLIAMS: REGISTER-LED PUBLIC PUBLISHER
- * VERSION: 0.5.3 (11 November 2026)
+ * VERSION: 0.5.4 (5 December 2026)
  *
  * No venue, show, time or ticket information is hardcoded here.
  * Private register is the source for APPROVED public fields.
@@ -11,7 +11,7 @@
  * Replaces AnthonyAutoPublisher v0.4.2; do NOT retain both scripts.
  * No automatic trigger in v0.5.0. Test + preview before first write.
  */
-const AW_REGISTER_PUBLISH_VERSION='0.5.3';
+const AW_REGISTER_PUBLISH_VERSION='0.5.4';
 const AW_PUBLIC_KEY_HEADER='Listing Sync ID';
 function awV05OpaqueId_(rawKey) {
   const digest=Utilities.computeDigest(
@@ -34,6 +34,13 @@ function awV05Role_(title) {
     [/\b(?:closer|closing|headliner|headline)\b/,'Closer']
   ].filter(x=>x[0].test(t));
   return hits.length===1?hits[0][1]:'';
+}
+/** A confirmed RockCentral show can advertise its date before the host is booked. */
+function awV05OwnShowAwaitingRole_(title,bookingState) {
+  const t=awV05Clean_(title);
+  return bookingState==='Confirmed' &&
+    /\\s[-–]\\srockcentral promotions$/i.test(t) &&
+    !/\\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline|double|hold|tentative|provisional)\\b/i.test(t);
 }
 function awV05PublicRows_(sheet) {
   const data=sheet.getDataRange().getDisplayValues();
@@ -81,7 +88,11 @@ function awV05Proposal_(privateRow,today) {
     return {state:'HOLD',reason:'Invalid ticket URL'};
   if(status==='Live'&&!ticket)
     return {state:'HOLD',reason:'Live requires verified ticket URL'};
-  if(!role)return {state:'HOLD',reason:'No single clear performance role'};
+  // A promoted RockCentral show may exist before Anthony books its MC.
+  // Do not advertise an invented role and do not extend this to other promoters.
+  if(!role&&!awV05OwnShowAwaitingRole_(
+      v[col.title],awV05Clean_(v[col.bookingState])))
+    return {state:'HOLD',reason:'No single clear performance role'};
   return {state:'READY',key,details:{
     date,time,location,venue,
     address:awV05Clean_(v[col.location]),ticket,status,role,
@@ -241,6 +252,22 @@ function testAnthonyRegisterPublisher() {
     liveWithoutTicketHeld:(()=>{const x=sample('a');x.v[AW_COL.ticketStatus]='Live';
       return awV05Proposal_(x,now).state==='HOLD';})(),
     mixedRoleHeld:awV05Proposal_(sample('b','MC and opener'),now).state==='HOLD',
+    confirmedRockCentralShowWithoutRoleReady:(()=>{
+      const x=sample('rc','Brookfield Barrow upon Trent - RockCentral Promotions');
+      x.v[AW_COL.bookingState]='Confirmed';
+      const p=awV05Proposal_(x,now);
+      return p.state==='READY'&&p.details.role==='';
+    })(),
+    otherPromoterWithoutRoleStillHeld:(()=>{
+      const x=sample('other','Brookfield - Other Promoter');
+      x.v[AW_COL.bookingState]='Confirmed';
+      return awV05Proposal_(x,now).state==='HOLD';
+    })(),
+    rockCentralMixedRolesStillHeld:(()=>{
+      const x=sample('rcmix','MC and opener - RockCentral Promotions');
+      x.v[AW_COL.bookingState]='Confirmed';
+      return awV05Proposal_(x,now).state==='HOLD';
+    })(),
     duplicateKeyHeld:awV05Plan_([p,sample('calendar-uid|slot:1')],[],now).review.length===1,
     opaquePublicKeyDiffersFromCalendarUID:
       awV05OpaqueId_('calendar-uid|slot:1')!=='calendar-uid|slot:1',
