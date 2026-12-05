@@ -39,4 +39,4 @@ Other promoters retain the original strict `Gig <town> <role>` logic.
 - Confirm live website view separately from spreadsheet state.
 
 ## Status
-GitHub source committed and private/public Sheet corrections verified on 5 December 2026. **Apps Script code deployment and new-rule tests pending live verification** until the actual project files are replaced and tests run.
+GitHub source committed and private/public Sheet corrections verified on 5 December 2026. **Apps Script code deployment not completed.** On 5 December, a signed-in live browser reached the correct Apps Script project and verified that `AnthonyProgressiveWorkflow.gs` is still v1.0.1. Transfer of the complete GitHub sources into the editor failed due repeated browser content-extraction timeouts. No live script source, tests or triggers were changed. Next deployment must replace the two files with v1.0.2/v0.5.4 and run the specified tests. Both Brookfield dates remain verified approved in private register and present in public sheet.
