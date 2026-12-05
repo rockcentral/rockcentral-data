@@ -39,8 +39,8 @@ function awV05Role_(title) {
 function awV05OwnShowAwaitingRole_(title,bookingState) {
   const t=awV05Clean_(title);
   return bookingState==='Confirmed' &&
-    /\\s[-–]\\srockcentral promotions$/i.test(t) &&
-    !/\\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline|double|hold|tentative|provisional)\\b/i.test(t);
+    /\s[-–]\srockcentral promotions$/i.test(t) &&
+    !/\b(?:mc|compere|host|opener|opening|middle|closer|closing|headliner|headline|double|hold|tentative|provisional)\b/i.test(t);
 }
 function awV05PublicRows_(sheet) {
   const data=sheet.getDataRange().getDisplayValues();
